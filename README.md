@@ -6,7 +6,7 @@
 
 [Training Set](https://drive.google.com/file/d/17ViFAyf-E0ILuVN4ax00aRdBBcF2Zbw-/view)
 
-[Submission Template (Files found in src folder)](https://drive.google.com/file/d/1OCOUS7-zPOPg24X-zjFEqHO4Y4qXYilV/view)
+[Submission Template (.py files and _model file found in root directory)](https://drive.google.com/file/d/1OCOUS7-zPOPg24X-zjFEqHO4Y4qXYilV/view)
 
 ---
 
