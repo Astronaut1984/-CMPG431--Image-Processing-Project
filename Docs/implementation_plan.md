@@ -4,12 +4,12 @@ Classical image processing + classical ML only. CPU only, Python 3.13, no networ
 
 ## Key dates
 
-| Milestone | Date | What it means for us |
-|---|---|---|
-| Phase 0 dry run (10% of hidden test set) | 26 Nov, 11:59 PM | Must have a *working end-to-end submission* by here. Ungraded, but it's the only chance to catch environment bugs. |
-| Final submission (Phase 1) | 10 Dec, 11:59 PM | Latest commit is graded. Don't push after this. |
-| Two-hour extension (Phase 2) | 12 Dec, 2–4 PM | Unknown new requirement; we extend our own pipeline. |
-| Discussion | 13 Dec | Every member may be questioned individually. |
+| Milestone                                | Date             | What it means for us                                                                                               |
+| ---------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Phase 0 dry run (10% of hidden test set) | 26 Nov, 11:59 PM | Must have a _working end-to-end submission_ by here. Ungraded, but it's the only chance to catch environment bugs. |
+| Final submission (Phase 1)               | 10 Dec, 11:59 PM | Latest commit is graded. Don't push after this.                                                                    |
+| Two-hour extension (Phase 2)             | 12 Dec, 2–4 PM   | Unknown new requirement; we extend our own pipeline.                                                               |
+| Discussion                               | 13 Dec           | Every member may be questioned individually.                                                                       |
 
 Today is 5 Oct 2026, so there are about 7 weeks to Phase 0 and 9 weeks to the final deadline.
 
@@ -22,10 +22,10 @@ Today is 5 Oct 2026, so there are about 7 weeks to Phase 0 and 9 weeks to the fi
 
 ## Phase A — Setup and data understanding (Week 1)
 
-- [ ] Create the private GitHub repo; agree on branches and who merges.
-- [ ] Download the dataset and the code template; read the template line by line.
-- [ ] Create a Python 3.13 virtual environment that mirrors the autograder from the start.
-- [ ] Exploratory analysis: image sizes, class counts (imbalance?), file naming, color mode, alpha channel, background style.
+- [x] Create the private GitHub repo; agree on branches and who merges.
+- [x] Download the dataset and the code template; read the template line by line.
+- [x] Create a Python 3.13 virtual environment that mirrors the autograder from the start.
+- [x] Exploratory analysis: image sizes, class counts (imbalance?), file naming, color mode, alpha channel, background style.
 - [ ] Build a contact sheet per class and **catalogue the defects** (uneven lighting, glare, occlusion, blur). Count roughly how common each is.
 - [ ] Create a fixed **stratified train/validation split** with a fixed seed and save the split file. Never tune on the final holdout.
 - [ ] Write `evaluate.py`: weighted F1, per-class precision/recall, confusion matrix.
@@ -34,7 +34,7 @@ Today is 5 Oct 2026, so there are about 7 weeks to Phase 0 and 9 weeks to the fi
 
 ## Phase B — Safe baseline submission (Week 2)
 
-Goal: a complete, boring, *valid* submission well before Phase 0.
+Goal: a complete, boring, _valid_ submission well before Phase 0.
 
 - [ ] Repo layout at root: `requirements.txt`, `predict.py`, model file(s), plus our own `src/` and `train.py`.
 - [ ] `predict.py` accepting **exactly** `--input-dir` and `--output-csv`.
@@ -50,14 +50,14 @@ Goal: a complete, boring, *valid* submission well before Phase 0.
 
 Handle the defects deliberately, one at a time, and measure each addition on the validation set.
 
-| Defect | Candidate fix |
-|---|---|
-| Uneven lighting | CLAHE on the lightness/value channel; illumination normalization |
-| Glare / saturation | Work in HSV/Lab; clip highlights; use hue + chroma rather than raw RGB |
-| Blur | Light denoising; avoid features that depend on fine edges; optionally unsharp mask |
-| Noise | Gaussian / median / bilateral filtering |
-| Partial occlusion | Robust features (histograms, region-wise features); optionally augment training data with synthetic occlusion |
-| Different sizes / margins | Normalize: crop to sign region, resize to a fixed size |
+| Defect                    | Candidate fix                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Uneven lighting           | CLAHE on the lightness/value channel; illumination normalization                                              |
+| Glare / saturation        | Work in HSV/Lab; clip highlights; use hue + chroma rather than raw RGB                                        |
+| Blur                      | Light denoising; avoid features that depend on fine edges; optionally unsharp mask                            |
+| Noise                     | Gaussian / median / bilateral filtering                                                                       |
+| Partial occlusion         | Robust features (histograms, region-wise features); optionally augment training data with synthetic occlusion |
+| Different sizes / margins | Normalize: crop to sign region, resize to a fixed size                                                        |
 
 - [ ] Implement preprocessing as small pure functions in `src/preprocess.py`.
 - [ ] Ablation table: baseline vs each added step (F1 on validation).
@@ -105,7 +105,7 @@ Build features in groups so each group can be ablated:
 - [ ] Run the full autograder simulation again from a clean clone.
 - [ ] Run `predict.py` twice and diff the two CSVs (must be identical).
 - [ ] Test with extra files in the input folder (`.DS_Store`, `.jpg`, `Thumbs.db`) and an empty folder.
-- [ ] Confirm the **latest commit** is the intended one and is pushed *before* 10 Dec, 11:59 PM. Aim for a day early.
+- [ ] Confirm the **latest commit** is the intended one and is pushed _before_ 10 Dec, 11:59 PM. Aim for a day early.
 - [ ] Rotate or revoke the token after grading if appropriate.
 
 ## Phase I — Report and discussion prep (in parallel from Week 5)
@@ -128,28 +128,28 @@ The extension adds an unknown requirement, e.g. new classes, a new defect type, 
 
 ## Suggested team split (up to 4 people)
 
-| Role | Owns |
-|---|---|
-| Data & evaluation | Dataset analysis, splits, `evaluate.py`, error analysis |
-| Preprocessing & segmentation | Defect handling, color masks, morphology, cropping |
-| Features & classifier | Feature groups, model selection, tuning |
-| Integration & submission | `predict.py`, requirements, clean-env tests, Phase 0/final submission, report assembly |
+| Role                         | Owns                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| Data & evaluation            | Dataset analysis, splits, `evaluate.py`, error analysis                                |
+| Preprocessing & segmentation | Defect handling, color masks, morphology, cropping                                     |
+| Features & classifier        | Feature groups, model selection, tuning                                                |
+| Integration & submission     | `predict.py`, requirements, clean-env tests, Phase 0/final submission, report assembly |
 
-Everyone must still understand *all* stages. Rotate code reviews so each person reads another's module.
+Everyone must still understand _all_ stages. Rotate code reviews so each person reads another's module.
 
 ## Risk register
 
-| Risk | Mitigation |
-|---|---|
-| `pip install` fails on Python 3.13 | Test in a clean 3.13 venv; use versions with 3.13 wheels; prefer `opencv-python-headless`; avoid heavy or exotic packages |
-| Model file incompatible with the installed library version | Train with the same pinned scikit-learn version listed in `requirements.txt` |
-| Model too large for GitHub | Commit compressed (`.zip`/`.gz`), decompress at run time inside the code |
-| Crash on one odd image | Per-image `try/except` + fallback label; still write the row |
-| Non-determinism | Fixed seeds, no multithreaded randomness; diff two runs |
-| Hard-coded paths | Use only the two CLI args and relative paths from the script location |
-| Overfitting to validation set | Keep a final untouched holdout; limit the number of tuning rounds |
-| Wrong color order (OpenCV BGR vs RGB) | One loader function; test on sample images |
-| Pushing after the deadline | Freeze a day early; check commit timestamps |
+| Risk                                                       | Mitigation                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pip install` fails on Python 3.13                         | Test in a clean 3.13 venv; use versions with 3.13 wheels; prefer `opencv-python-headless`; avoid heavy or exotic packages |
+| Model file incompatible with the installed library version | Train with the same pinned scikit-learn version listed in `requirements.txt`                                              |
+| Model too large for GitHub                                 | Commit compressed (`.zip`/`.gz`), decompress at run time inside the code                                                  |
+| Crash on one odd image                                     | Per-image `try/except` + fallback label; still write the row                                                              |
+| Non-determinism                                            | Fixed seeds, no multithreaded randomness; diff two runs                                                                   |
+| Hard-coded paths                                           | Use only the two CLI args and relative paths from the script location                                                     |
+| Overfitting to validation set                              | Keep a final untouched holdout; limit the number of tuning rounds                                                         |
+| Wrong color order (OpenCV BGR vs RGB)                      | One loader function; test on sample images                                                                                |
+| Pushing after the deadline                                 | Freeze a day early; check commit timestamps                                                                               |
 
 ## Pre-submission checklist
 
