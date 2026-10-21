@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box{stroke-width:1.5;rx:10}
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .l{stroke:#475569;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+    </style>
+  </defs>
+  <rect width="1000" height="520" rx="16" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Two-stage traffic sign pipeline</text>
+
+  <!-- column headers -->
+  <text x="95" y="70" text-anchor="middle" class="h">INPUT</text>
+  <text x="290" y="70" text-anchor="middle" class="h">PREPROCESS</text>
+  <text x="520" y="70" text-anchor="middle" class="h">FEATURES</text>
+  <text x="790" y="70" text-anchor="middle" class="h">CLASSIFY</text>
+
+  <!-- input -->
+  <rect x="20" y="150" width="150" height="80" class="box" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="95" y="183" text-anchor="middle" class="t">PNG image</text>
+  <text x="95" y="205" text-anchor="middle" class="s">any size, 25–216 px</text>
+
+  <!-- preprocess -->
+  <rect x="205" y="110" width="170" height="70" class="box" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="290" y="140" text-anchor="middle" class="t">Crop 15% border</text>
+  <text x="290" y="161" text-anchor="middle" class="s">drop background margin</text>
+  <rect x="205" y="200" width="170" height="70" class="box" fill="#e0f2fe" stroke="#38bdf8"/>
+  <text x="290" y="230" text-anchor="middle" class="t">Resize 48×48</text>
+  <text x="290" y="251" text-anchor="middle" class="s">area interpolation</text>
+  <path d="M170,190 L203,150" class="l"/>
+  <path d="M290,180 L290,198" class="l"/>
+
+  <!-- features -->
+  <rect x="420" y="95" width="200" height="70" class="box" fill="#ecfccb" stroke="#84cc16"/>
+  <text x="520" y="124" text-anchor="middle" class="t">Gray + equalize → HOG</text>
+  <text x="520" y="145" text-anchor="middle" class="s">shape &amp; digit edges · 900 values</text>
+  <rect x="420" y="185" width="200" height="70" class="box" fill="#fee2e2" stroke="#f87171"/>
+  <text x="520" y="214" text-anchor="middle" class="t">Redness map → HOG</text>
+  <text x="520" y="235" text-anchor="middle" class="s">red ring / symbol · 900 values</text>
+  <path d="M375,230 L418,135" class="l"/>
+  <path d="M375,235 L418,220" class="l"/>
+
+  <!-- stage 1 -->
+  <rect x="680" y="135" width="220" height="80" class="box" fill="#ede9fe" stroke="#8b5cf6"/>
+  <text x="790" y="166" text-anchor="middle" class="t">Stage 1: RBF-SVM</text>
+  <text x="790" y="188" text-anchor="middle" class="s">5 classes · scaled 1800-D vector</text>
+  <path d="M620,130 L678,165" class="l"/>
+  <path d="M620,220 L678,185" class="l"/>
+
+  <!-- decision -->
+  <rect x="700" y="255" width="180" height="56" class="box" fill="#fef9c3" stroke="#eab308"/>
+  <text x="790" y="280" text-anchor="middle" class="t">Speed 20 or 30?</text>
+  <text x="790" y="299" text-anchor="middle" class="s">label 0 or 1</text>
+  <path d="M790,215 L790,253" class="l"/>
+
+  <!-- final -->
+  <rect x="680" y="420" width="220" height="70" class="box" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="790" y="450" text-anchor="middle" class="t">Final label 0–4</text>
+  <text x="790" y="471" text-anchor="middle" class="s">one CSV row per .png</text>
+  <path d="M880,283 C960,283 960,455 902,455" class="l"/>
+  <text x="935" y="370" text-anchor="middle" class="s">no</text>
+
+  <!-- stage 2 -->
+  <rect x="300" y="335" width="320" height="80" class="box" fill="#ffedd5" stroke="#fb923c"/>
+  <text x="460" y="364" text-anchor="middle" class="t">Digit features (64×64 zoom)</text>
+  <text x="460" y="386" text-anchor="middle" class="s">fine HOG of LEFT digit + digit-band thumbnail</text>
+  <text x="460" y="404" text-anchor="middle" class="s">"2" vs "3" is the only difference</text>
+  <rect x="300" y="430" width="320" height="64" class="box" fill="#ede9fe" stroke="#8b5cf6"/>
+  <text x="460" y="458" text-anchor="middle" class="t">Stage 2: binary RBF-SVM</text>
+  <text x="460" y="479" text-anchor="middle" class="s">score &lt; threshold → 20, else 30</text>
+  <path d="M700,290 C650,300 640,330 622,360" class="l"/>
+  <text x="680" y="330" class="s">yes</text>
+  <path d="M460,415 L460,428" class="l"/>
+  <path d="M620,462 L678,458" class="l"/>
+</svg>
