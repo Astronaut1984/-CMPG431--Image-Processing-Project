@@ -2,7 +2,8 @@
 sweep.py — wide search over pipeline variations, one factor at a time.
 
     python sweep.py --data "<Training Set.zip>" --stage features1 --tag run1
-    (stages: features1, model1, augment, features2)
+    (stages: features1, model1, augment, features2, features1b, features2b,
+     and round 3: clean3, features3, families3, model3, features2c, augment3, augment2c)
 
 Protocol (identical for every variant, so they are comparable):
   * 5-fold StratifiedGroupKFold grouped by track, same folds for every variant
@@ -41,6 +42,7 @@ from sklearn.svm import SVC
 import augment as A
 import evaluate as E
 import features as F
+import methods as M
 from data import load_training_set
 
 FOLD_JOBS = 3                       # concurrent folds (memory)
@@ -80,6 +82,10 @@ def _channel(sign, gray, name):
         return cv2.cvtColor(sign, cv2.COLOR_BGR2YCrCb)[..., {"ycc_cr": 1, "ycc_cb": 2}[name]]
     if name == "hsv_s":
         return cv2.cvtColor(sign, cv2.COLOR_BGR2HSV)[..., 1]
+    if name == "blackhat":
+        return M.blackhat(gray)
+    if name == "redclose":
+        return M.red_closed(sign)
     raise ValueError(name)
 
 
@@ -127,7 +133,8 @@ def _ink_projection(gray):
 
 
 BASE1 = dict(crop=0.15, size=48, denoise="none", contrast="eq", channels=("gray", "red"),
-             cell=8, bins=9, signed=False, extras=(), extra_weight=1.0)
+             cell=8, bins=9, signed=False, extras=(), extra_weight=1.0,
+             locate="fixed", clean="none", gray_clean="none", blocks=())     # round-3 options (methods.py)
 
 
 def build(p):
@@ -135,7 +142,11 @@ def build(p):
     p = dict(BASE1, **p)
 
     def fn(img, crop=None):
-        sign = F.crop_border(F.to_bgr(img), p["crop"] if crop is None else crop)
+        cr = p["crop"] if crop is None else crop
+        bgr = F.to_bgr(img)
+        sign = M.hough_crop(bgr, cr) if p["locate"] == "hough" else F.crop_border(bgr, cr)
+        if p["clean"] != "none":
+            sign = M.CLEAN[p["clean"]](sign)
         S = p["size"]
         sign = cv2.resize(sign, (S, S), interpolation=cv2.INTER_AREA)
         if p["denoise"] == "median":
@@ -145,6 +156,8 @@ def build(p):
         elif p["denoise"] == "gauss":
             sign = cv2.GaussianBlur(sign, (3, 3), 0.8)
         gray = cv2.cvtColor(sign, cv2.COLOR_BGR2GRAY)
+        if p["gray_clean"] != "none":
+            gray = M.GRAY_CLEAN[p["gray_clean"]](gray)
         ct = p["contrast"]
         if ct == "eq":
             gray = cv2.equalizeHist(gray)
@@ -186,13 +199,17 @@ def build(p):
         if extra:          # L2-normalised block; its weight is applied AFTER scaling (see make_model)
             e = np.concatenate(extra)
             parts.append(e / (np.linalg.norm(e) + 1e-6) * np.sqrt(len(e)))
+        for b in p["blocks"]:                        # round-3 blocks, each normalised on its own
+            fb, norm = M.BLOCKS[b]
+            v = fb(sign, gray)
+            parts.append(v / (np.linalg.norm(v) + 1e-6) * np.sqrt(len(v)) if norm else v)
         return np.concatenate(parts).astype(np.float32)
     return fn
 
 
 # ============================================================================ stage-2 feature builder
 BASE2 = dict(crop=0.15, zoom=64, band=(.2, .8, .08, .92), part="left", cells=(4,), bins=9,
-             thumb=(24, 14), contrast="minmax", interp="cubic", symbol=False)
+             thumb=(24, 14), contrast="minmax", interp="cubic", symbol=False, extras2=(), whole=None)
 
 
 def build2(p):
@@ -221,7 +238,13 @@ def build2(p):
             parts.append(cv2.resize(band, p["thumb"], interpolation=cv2.INTER_AREA).ravel())
         if p["symbol"]:
             parts.append(F.symbol_features(img, cr))
+        if p["extras2"]:                             # round 3: LBP / zoning / Gabor / Hu of the digit
+            parts.append(M.digit_extras(band, band[:, :band.shape[1] // 2 + 2], p["extras2"]))
+        if p["whole"]:                               # round 3: whole-sign stage-1 style features too
+            parts.append(whole(img, crop))
         return np.concatenate(parts).astype(np.float32)
+
+    whole = build(p["whole"]) if p["whole"] else None
     return fn
 
 
@@ -246,6 +269,10 @@ def make_model(m, n_feat, cw):
     pre = [StandardScaler()] if m.get("scale", True) else []
     if m.get("l2"):
         pre = [Normalizer()] + pre
+    if m.get("sqrt"):                                # Hellinger map of histogram features
+        pre = [FunctionTransformer(M.hellinger)] + pre
+    if m.get("bovw"):                                # dense SIFT -> visual-word histograms (fit per fold)
+        pre = [M.BoVW(m["bovw"])] + pre
     if m.get("extra_weight", 1.0) != 1.0 or m.get("col_weights"):   # weights applied AFTER scaling
         w = np.ones(n_feat, np.float32)
         if m.get("extra_weight", 1.0) != 1.0:
@@ -272,6 +299,8 @@ def make_model(m, n_feat, cw):
         est = ExtraTreesClassifier(500, class_weight=cw, n_jobs=2, random_state=0)
     elif name == "hist_gboost":
         est = HistGradientBoostingClassifier(max_iter=300, class_weight=cw, random_state=0)
+    elif name in M.CLASSIFIERS:
+        est = M.make_classifier(name, C, cw, m)
     else:
         raise ValueError(name)
     return make_pipeline(*pre, est)
@@ -322,17 +351,36 @@ class Ctx:
                 base = A.jitter(im, rng) if lab == 0 else im
                 pool.append(A.corrupt(base, rng)); src.append(i); kind.append("defect"); rank.append(j)
             pool.append(mild_jitter(im, rng)); src.append(i); kind.append("all_mild"); rank.append(0)
+        # round 3: digit transplants (own rng, appended last, so the pool above is unchanged).
+        # src = the image whose digit (and label) is used, src2 = the host sign; a transplant
+        # is used only when BOTH come from training-fold tracks.
+        src2 = [-1] * len(pool)
+        rng = np.random.default_rng(7)
+        i20, i30 = np.flatnonzero(y == 0), np.flatnonzero(y == 1)
+        for i in i20:
+            for j in range(10):                      # this sign's "2" pasted into a Speed 30 sign
+                h = int(rng.choice(i30))
+                pool.append(A.transplant(self.images[h], self.images[i])); src.append(i); src2.append(h)
+                kind.append("tp20"); rank.append(j)
+            for j in range(10):                      # a Speed 30 "3" pasted into this Speed 20 sign
+                d = int(rng.choice(i30))
+                pool.append(A.transplant(self.images[i], self.images[d])); src.append(d); src2.append(i)
+                kind.append("tp30"); rank.append(j)
+        self.src2 = np.array(src2)
         self.pool, self.src, self.kind, self.rank = pool, np.array(src), np.array(kind), np.array(rank)
         rng = np.random.default_rng(123)
         names = list(A.DEFECTS)
         sk = np.array([names[i % len(names)] for i in range(len(y))]); rng.shuffle(sk)
         self.stress = [A.corrupt(im, rng, k) for im, k in zip(self.images, sk)]
+        self.stress_kind = sk
 
     def pool_mask(self, aug):
-        a = dict(dict(rare=10, rare_kind="rare", defect=1, all_mild=0), **aug)
+        a = dict(dict(rare=10, rare_kind="rare", defect=1, all_mild=0, tp20=0, tp30=0), **aug)
         return (((self.kind == a["rare_kind"]) & (self.rank < a["rare"])) |
                 ((self.kind == "defect") & (self.rank < a["defect"])) |
-                ((self.kind == "all_mild") & (self.rank < a["all_mild"])))
+                ((self.kind == "all_mild") & (self.rank < a["all_mild"])) |
+                ((self.kind == "tp20") & (self.rank < a["tp20"])) |
+                ((self.kind == "tp30") & (self.rank < a["tp30"])))
 
 
 def screen(ctx, fn, model=None, aug=None, classes=None, seed=0):
@@ -343,13 +391,13 @@ def screen(ctx, fn, model=None, aug=None, classes=None, seed=0):
     X = E.feats(ctx.images, fn)
     XA = E.feats([ctx.pool[i] for i in pool_idx], fn)
     XS = E.feats(ctx.stress, fn)
-    psrc = src[pool_idx]
+    psrc, psrc2 = src[pool_idx], ctx.src2[pool_idx]
     idx = np.flatnonzero(keep)
     cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
 
     def fold(tr, te):
         tr, te = idx[tr], idx[te]
-        sel = np.isin(psrc, tr)
+        sel = np.isin(psrc, tr) & ((psrc2 < 0) | np.isin(psrc2, tr))
         cw = class_weights(y[tr], model.get("cw", "balanced"), model.get("w0", 1.0))
         clf = _fit_with_gamma(make_model(model, X.shape[1], cw), np.vstack([X[tr], XA[sel]]),
                               np.concatenate([y[tr], y[psrc[sel]]]))
@@ -359,9 +407,10 @@ def screen(ctx, fn, model=None, aug=None, classes=None, seed=0):
     for te, p, s in Parallel(n_jobs=FOLD_JOBS, backend="threading")(
             delayed(fold)(tr, te) for tr, te in cv.split(idx, y[idx], g[idx])):
         pred[te], sp[te] = p, s
-    yy, pp, ss = y[idx], pred[idx], sp[idx]
+    yy, pp, ss, sk = y[idx], pred[idx], sp[idx], ctx.stress_kind[idx]
     return {"wF1": float(f1_score(yy, pp, average="weighted")), "errors": int((yy != pp).sum()),
             "stress_wF1": float(f1_score(yy, ss, average="weighted")), "dims": int(X.shape[1]),
+            "stress_acc": {k: float(np.mean(ss[sk == k] == yy[sk == k])) for k in A.DEFECTS},
             "20->30": int(((yy == 0) & (pp == 1)).sum()), "30->20": int(((yy == 1) & (pp == 0)).sum()),
             "30->2": int(((yy == 1) & (pp == 2)).sum()),
             "pred": pp.tolist()}
@@ -480,6 +529,107 @@ def features1b_variants():
     return V
 
 
+# ============================================================================ round 3 (methods.py)
+P3B = dict(channels=("gray:s18", "red:s18"), extras=("lbp_r2_g4",))   # final stage-1 features (= F.stage1_features_signed_lbp)
+D2 = dict(contrast="eq", cells=(8,), symbol=True)                      # final digit features (= F.stage2_features_v2)
+
+
+def clean3_variants():
+    """Image clean-up and localisation in front of the final stage-1 features."""
+    V = {"P3 base": P3B}
+    for c in ("grayworld", "retinex_color", "inpaint_glare", "unsharp", "nlmeans"):
+        V[f"clean {c}"] = dict(P3B, clean=c)
+    for c in ("retinex", "wiener"):
+        V[f"gray clean {c}"] = dict(P3B, gray_clean=c)
+    V["hough circle crop"] = dict(P3B, locate="hough")
+    return V
+
+
+N_P3 = 4544                                                            # length of the P3 stage-1 vector
+
+
+def features3_variants():
+    """One new feature family added to the final stage-1 features. A small block next to 4,544
+    HOG/LBP numbers barely moves PCA, so small blocks are also tried at "equal share": after
+    scaling, the block is up-weighted to the total variance of one HOG channel (1,800 numbers)."""
+    V = {"P3 base": (P3B, {})}
+    for b in ("gabor", "glcm", "dct", "dsift", "hu_shape", "canny"):
+        V[f"+ {b}"] = (dict(P3B, blocks=(b,)), {})
+    for b, n in (("gabor", 128), ("glcm", 240), ("dct", 100), ("hu_shape", 36), ("canny", 36)):
+        V[f"+ {b} (equal share)"] = (dict(P3B, blocks=(b,)),
+                                     {"col_weights": [(N_P3, N_P3 + n, float(np.sqrt(1800 / n)))]})
+    V["+ blackhat HOG"] = (dict(P3B, channels=P3B["channels"] + ("blackhat:s18",)), {})
+    V["red HOG on closed redness"] = (dict(P3B, channels=("gray:s18", "redclose:s18")), {})
+    return V
+
+
+def families3_variants():
+    """Each feature family ALONE, same scaler -> PCA 192 -> RBF SVM: which cue carries the signal."""
+    none = dict(channels=())
+    return {
+        "HOG gray (signed)":      (dict(channels=("gray:s18",)), {}),
+        "HOG redness (signed)":   (dict(channels=("red:s18",)), {}),
+        "HOG gray + redness":     (dict(channels=("gray:s18", "red:s18")), {}),
+        "LBP":                    (dict(none, extras=("lbp_r2_g4",)), {}),
+        "Gabor":                  (dict(none, blocks=("gabor",)), {}),
+        "GLCM (Haralick)":        (dict(none, blocks=("glcm",)), {}),
+        "DCT":                    (dict(none, blocks=("dct",)), {}),
+        "dense SIFT grid":        (dict(none, blocks=("dsift",)), {}),
+        "bag of words (SIFT)":    (dict(none, blocks=("dsift_desc",)), {"bovw": 100, "pca": 0}),
+        "Hu moments + shape":     (dict(none, blocks=("hu_shape",)), {}),
+        "Canny edge density":     (dict(none, blocks=("canny",)), {}),
+        "colour histogram":       (dict(none, extras=("colorhist2x2",)), {}),
+        "raw pixels 16x16 RGB":   (dict(none, blocks=("thumb_rgb",)), {}),
+    }
+
+
+def model3_variants():
+    """Other classical classifiers on the final stage-1 features (same scaled + PCA input)."""
+    V = {"P3 base svm_rbf": {}}
+    for c in ("lda", "lda_knn", "qda", "gnb", "rf", "adaboost", "nearest_centroid", "ridge",
+              "svm_ovr", "vote3"):
+        V[c] = dict(clf=c)
+    V["rf on raw features (no PCA)"] = dict(clf="rf", pca=0)          # trees prefer unrotated features
+    V["hellinger + svm_rbf"] = dict(sqrt=True)
+    V["expert fusion (SVM per block)"] = dict(clf="fusion", scale=False, pca=0)
+    return V
+
+
+def features2c_variants():
+    """Speed 20 vs 30 specialist: extra digit features and other classifiers on digit_v2."""
+    V = {"digit_v2 base": (D2, {})}
+    for ex in ("lbp", "zoning", "gabor", "hu"):
+        V[f"+ {ex}"] = (dict(D2, extras2=(ex,)), {})
+    for ex, n in (("lbp", 236), ("zoning", 68), ("gabor", 32), ("hu", 12)):   # weight = left-digit HOG (432)
+        V[f"+ {ex} (equal share)"] = (dict(D2, extras2=(ex,)),
+                                      {"col_weights": [(4260, 4260 + n, float(np.sqrt(432 / n)))]})
+    for c in ("lda", "rf", "logreg", "knn5", "adaboost", "svm_poly2", "gnb"):
+        V[f"clf {c}"] = (D2, dict(clf=c))
+    return V
+
+
+def features2d_variants():
+    """Speed 20 vs 30 specialist that also sees whole-sign features (stage-1 style)."""
+    return {
+        "digit_v2 base":                     D2,
+        "+ P3 stage-1 features":             dict(D2, whole=P3B),
+        "+ black-hat HOG of the sign":       dict(D2, whole=dict(channels=("blackhat:s18",))),
+        "+ Gabor of the sign":               dict(D2, whole=dict(channels=(), blocks=("gabor",))),
+        "+ gray HOG of the sign (signed)":   dict(D2, whole=dict(channels=("gray:s18",))),
+    }
+
+
+def augment3_variants():
+    """Digit transplant (augment.transplant) vs plain jitter for the rare Speed 20 class."""
+    return {
+        "base: jitter x10":                 {},
+        "+ transplant 2->30 x5":            dict(tp20=5),
+        "+ transplant 2->30 x10":           dict(tp20=10),
+        "+ transplant both ways x10":       dict(tp20=10, tp30=10),
+        "transplant x10 instead of jitter": dict(rare=0, tp20=10),
+    }
+
+
 EXTRA_DIMS = {"lbp_r1_g4": 944, "lbp_r2_g4": 944, "lbp_r1_g2": 236, "colorhist2x2": 192, "ink": 32, "thumb": 144}
 
 
@@ -496,6 +646,14 @@ STAGES = {
     "features2": lambda: [(k, build2(v), {}, {}, (0, 1)) for k, v in features2_variants().items()],
     "features1b": lambda: [(k, build(f), m, {}, None) for k, (f, m) in features1b_variants().items()],
     "features2b": lambda: [(k, build2(v), {}, {}, (0, 1)) for k, v in features2_combos().items()],
+    "clean3":    lambda: [(k, build(v), {}, {}, None) for k, v in clean3_variants().items()],
+    "features3": lambda: [(k, build(f), m, {}, None) for k, (f, m) in features3_variants().items()],
+    "families3": lambda: [(k, build(f), m, {}, None) for k, (f, m) in families3_variants().items()],
+    "model3":    lambda: [(k, build(P3B), v, {}, None) for k, v in model3_variants().items()],
+    "features2c": lambda: [(k, build2(f), m, {}, (0, 1)) for k, (f, m) in features2c_variants().items()],
+    "features2d": lambda: [(k, build2(v), {}, {}, (0, 1)) for k, v in features2d_variants().items()],
+    "augment3":  lambda: [(k, build(P3B), {}, v, None) for k, v in augment3_variants().items()],
+    "augment2c": lambda: [(k, build2(D2), {}, v, (0, 1)) for k, v in augment3_variants().items()],
 }
 
 

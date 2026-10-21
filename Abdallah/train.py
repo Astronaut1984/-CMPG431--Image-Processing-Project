@@ -31,6 +31,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 S1, S2 = "s1_signed_lbp", "digit_v2"
 K_RARE = 10          # extra jittered copies of each Speed 20 image
 K_DEFECT = 1         # defect copies (glare, occlusion, blur, ...) of every image
+K_TRANSPLANT = 0     # digit transplants per Speed 20 image and direction (0 = off; see augment.transplant)
 MULTI_CROPS = (0.12, 0.18)
 C1 = C2 = 10.0
 PCA1 = PCA2 = 192
@@ -47,15 +48,20 @@ def main():
     t0 = time.time()
     images, y, g, _ = load_training_set(args.data)
     src, aug_imgs, _ = E.build_augmented(images, y, k_rare=K_RARE, k_defect=K_DEFECT)
+    src2 = src                                        # second source track (transplant host)
+    if K_TRANSPLANT:                                  # label comes from the digit's source image
+        ts, ts2, timgs, _ = E.build_transplants(images, y, K_TRANSPLANT)
+        src, src2, aug_imgs = np.concatenate([src, ts]), np.concatenate([src2, ts2]), aug_imgs + timgs
     f1, f2 = F.FEATURE_SETS[S1], F.FEATURE_SETS[S2]
     X1 = [E.feats(images, f1), E.feats(aug_imgs, f1)]
     X2 = [E.feats(images, f2), E.feats(aug_imgs, f2)]
-    Y, G = [y, y[src]], [g, g[src]]                  # copies keep their source track
+    Y, G, G2 = [y, y[src]], [g, g[src]], [g, g[src2]]     # copies keep their source track(s)
     for c in MULTI_CROPS:                             # multi-crop copies of every original
         X1.append(E.feats(images, functools.partial(f1, crop=c)))
         X2.append(E.feats(images, functools.partial(f2, crop=c)))
-        Y.append(y); G.append(g)
-    X1, X2, Y, G = np.vstack(X1), np.vstack(X2), np.concatenate(Y), np.concatenate(G)
+        Y.append(y); G.append(g); G2.append(g)
+    X1, X2, Y = np.vstack(X1), np.vstack(X2), np.concatenate(Y)
+    G, G2 = np.concatenate(G), np.concatenate(G2)
     print(f"features for {len(Y)} training rows ({time.time()-t0:.0f}s)")
 
     # stage-2 threshold: grouped CV over Speed 20/30 tracks -> out-of-fold scores
@@ -64,7 +70,7 @@ def main():
     sc, yy = [], []
     for tr, te in cv.split(orig, y[orig], g[orig]):
         tracks = set(g[orig[tr]])
-        m = np.isin(Y, SPEC) & np.array([t in tracks for t in G])
+        m = np.isin(Y, SPEC) & np.array([t in tracks and t2 in tracks for t, t2 in zip(G, G2)])
         svm = make_svm(C2, pca=PCA2).fit(X2[m], Y[m])
         sc.append(svm.decision_function(X2[orig[te]])); yy.append(y[orig[te]] == SPEC[1])
     threshold = E.choose_threshold(np.concatenate(sc), np.concatenate(yy).astype(int))

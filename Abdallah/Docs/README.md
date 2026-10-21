@@ -22,6 +22,7 @@
 - The images come from the public **GTSRB** dataset. A file like `00001_00012_00007.png` means sign type 1, track 12, frame 7.
 - **Each track is one real sign filmed 30 times** as the car drives past, so frames of one track are near-duplicates.
 - Sizes range from 25 to 216 px. The sign fills the image except for a margin of about 10%.
+- **The training images already contain the brief's defects, drawn in:** dark polygons across the sign (occlusion), large soft white discs (glare), bright streaks, washed-out and very dark frames, blur. Examples are in [section 5.1](#51-what-the-remaining-mistakes-look-like).
 - **The hard part is Speed 20 vs Speed 30.** Only the left digit differs, and Speed 20 has just 7 real signs to learn from.
 - The score is **weighted F1**: each class's F1, weighted by how many test images that class has.
 
@@ -98,16 +99,33 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 
 | Stage | Alternatives tried | Why the chosen one won |
 | --- | --- | --- |
-| Locating the sign | colour-blob crop, red-ring ellipse fit | fixed 15% crop is more stable (0.984 vs 0.949) |
+| Locating the sign | colour-blob crop, red-ring ellipse fit, Hough-circle crop | fixed 15% crop is more stable (0.984 vs 0.949; Hough 122 vs 62 errors, it fires inconsistently) |
+| Image clean-up | grey-world colour balance, retinex (colour and gray), glare inpainting, unsharp mask, non-local means, Wiener deblurring | none helped: they also alter clean images, and HOG's block normalisation already absorbs lighting changes |
 | Contrast | none, CLAHE (3 tile sizes), percentile stretch, gamma | global equalisation: fewest errors |
-| Noise removal | median, bilateral, Gaussian | all added errors; HOG already averages over cells |
+| Noise removal | median, bilateral, Gaussian, non-local means | all added errors; HOG already averages over cells |
 | Colour | Lab, YCrCb, HSV saturation, blue map, colour histograms | redness map: right cue, brightness-independent |
-| Shape | HOG 4/6 px cells, 12/18 bins, sizes 32–64 px | 8 px cells at 48 px; signed 18 bins in the final |
-| Texture | LBP radius 1/2/3, grids 2/3/4/6, sqrt | LBP radius 2, 4×4 grid (others tie or lose) |
-| Classifier | linear SVM, poly SVM, logistic, k-NN, extra trees, boosting | RBF SVM by a wide margin |
+| Shape | HOG 4/6 px cells, 12/18 bins, sizes 32–64 px; Hu moments, contour shape, Canny density | 8 px cells at 48 px; signed 18 bins in the final |
+| Texture | LBP radius 1/2/3, grids 2/3/4/6, sqrt; Gabor bank, GLCM (Haralick), DCT | LBP radius 2, 4×4 grid (the rest tie when added, and are far worse alone) |
+| Keypoint descriptors | dense SIFT grid, bag of visual words (SIFT + k-means) | HOG is better and simpler; bag of words throws away where each patch is |
+| Classifier | linear SVM, poly SVM, logistic, k-NN, extra trees, boosting, LDA, LDA + k-NN, QDA, naive Bayes, random forest, AdaBoost, nearest centroid, ridge, one-vs-rest SVM | RBF SVM: nothing is clearly better on the mistakes stage 2 can't fix (one-vs-rest SVM ties, 12 vs 13; LDA 20, forest 77) |
 | Model size | no PCA, PCA 96/128/384, whitening | PCA 192: same accuracy, 5× smaller |
-| Hard pair | 3-class specialist, ring alignment, raw pixels, many band settings | binary specialist on equalised digit + symbol |
-| Ensembles | 3-model vote (best combo from screening) | gain unproven and picked from ~3,600 combos; 3× size and time |
+| Hard pair | 3-class specialist, ring alignment, raw pixels, many band settings; digit LBP / zoning / Gabor / Hu; whole-sign features; 7 other classifiers | binary RBF SVM on equalised digit + symbol (32 pair errors; nothing beat it) |
+| Speed 20 data | jitter ×0/3/5/10, digit transplant (paste a real "2" into Speed 30 signs) | jitter ×10; transplants made it worse (40 vs 32 pair errors) |
+| Ensembles | 3-model vote (best combo from screening); fixed SVM + LDA + forest vote; one SVM per feature block | no gain; the searched one was search luck, the fixed ones lost |
+
+### 4.1 Each feature family on its own
+
+![feature families](img/families.svg)
+
+- **HOG (edge directions in cells) is the strongest single cue.** Gray HOG alone makes 111 errors.
+- **The redness map is weak alone (215) but fixes what gray misses.** Together they make 65; adding LBP gives the final 62.
+- **Descriptors that pool away position lose.** Gabor energies, GLCM texture, DCT, edge density, colour histograms and Hu moments describe *what* is in the sign but not *where*. A "2" and a "3", or a truck and a car, then look alike.
+- **Bag of visual words is worse than the same SIFT patches kept in a grid** (820 vs 234 errors), for the same reason. These signs are already aligned by the crop, so position is information.
+- **Raw pixels (548)** show how much the hand-designed features add.
+
+### 4.2 Why no neural networks at all
+- The brief forbids deep learning and pretrained networks.
+- Even a small multi-layer perceptron (an MLP, a shallow neural network) was **not tried**. Arguing that it is "classical" is not worth the risk of disqualification, and the SVM already leaves little room.
 
 ---
 
@@ -128,9 +146,34 @@ Confusion matrix of the final pipeline, **summed over the 3 shuffles** (each ima
 | **3** Priority | 2 | 3 | 0 | 3955 | 0 | 99.9% |
 | **4** Straight | 0 | 0 | 0 | 0 | 3600 | 100% |
 
+Per-class scores from the same matrix:
+
+| Class | Images | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 Speed 20 | 210 | 92.4% | 91.3% | 0.919 |
+| 1 Speed 30 | 2,220 | 99.2% | 99.1% | 0.991 |
+| 2 No trucks | 2,010 | 99.7% | 99.9% | 0.998 |
+| 3 Priority | 1,320 | 99.97% | 99.9% | 0.999 |
+| 4 Straight | 1,200 | 99.9% | 100% | 1.000 |
+| **All** | **6,960** | | **accuracy 99.39%** | **weighted 0.9939** |
+
 - Accuracy on damaged images, by defect: uneven light 99.1%, occlusion 99.3%, dark 98.6%, blur 98.4%, noise 97.9%, glare 96.8% (the weakest).
 - The remaining weak spot is **Speed 20 read as 30**: about 9% of Speed 20 images.
   - With only 7 real Speed 20 signs, this number has a wide margin of error.
+- Round 3 re-ran this exact configuration and got the identical numbers (`results/confirm3.json`), so the evaluation is reproducible.
+
+### 5.1 What the remaining mistakes look like
+
+All 43 out-of-fold mistakes of the final pipeline (shuffle 1). Caption: true > predicted, then the track (physical sign) number.
+
+![errors](img/errors.jpg)
+
+- **They come from few signs.** 23 of 232 physical signs cause all 43 mistakes. One blurred, washed-out Speed 30 sign (track 14) alone causes 7.
+- **They are small, far-away images.** 39 of 43 are smaller than the median image (43 px). At about 28 px, the "2" and the "3" are only a few pixels wide.
+- **Speed 20 read as 30 (17):** in about 12 of them (counted by eye), a dark occluder that is part of the dataset image lies across the "2". The defect hides the only thing that differs.
+- **Speed 30 read as 20 (15):** mostly the blurred track above, plus the first, tiniest frame of otherwise easy signs.
+- **Speed 30 read as trucks (6), and the rest:** frames where large white glare blobs cover almost the whole sign, or nearly black frames.
+- So what is left is mostly lost information, not a wrong feature or classifier choice. Round 3 (7.10) tried more than 70 alternatives to check this, and none fixed it.
 
 ---
 
@@ -139,16 +182,18 @@ Confusion matrix of the final pipeline, **summed over the 3 shuffles** (each ima
 | File | What it does |
 | --- | --- |
 | `features.py` | crop, resize, equalise, redness map, HOG, LBP, digit and symbol features (`FEATURE_SETS`) |
-| `augment.py` | jitter and the 6 synthetic defects |
+| `augment.py` | jitter, the 6 synthetic defects, digit transplant |
+| `methods.py` | round-3 alternatives: image clean-up, Hough crop, Gabor / GLCM / DCT / SIFT / Hu / Canny features, bag of words, other classifiers (not used by the final model) |
 | `model.py` | `TwoStageSignClassifier`: two scaler→PCA→SVM pipelines + threshold |
 | `data.py` | loads the training set from the zip or a folder, with track ids |
 | `evaluate.py` | full two-stage grouped CV + stress test |
 | `sweep.py` | the wide one-factor-at-a-time search (results in `results/sweep_*.json`) |
 | `experiments.py` | full-pipeline confirmations (`results/confirm*.json`) |
+| `error_gallery.py` | contact sheet of the images a configuration still gets wrong (`img/errors.jpg`) |
 | `train.py` | trains the final model (P3) on everything, saves `model.joblib` |
 | `predict.py` | grader entry point: `--input-dir`, `--output-csv` |
 | `model.joblib` | **final model (P3)**, 9.8 MB, loaded by `predict.py` |
-| `model_v1_old_pipeline.joblib` | first model (HOG + redness, no PCA), 47.8 MB, kept for reference; it cannot predict with the current code |
+| `model_v1_old_pipeline.joblib` | first model (HOG + redness, no PCA), 47.8 MB, local only (not committed); it cannot predict with the current code |
 
 ```bash
 python sweep.py --data "Training Set.zip" --stage features1 --tag myrun
@@ -158,13 +203,18 @@ python predict.py --input-dir test_images --output-csv predictions.csv
 ```
 
 - `predict.py` only reads files ending in `.png`. It writes `file_name,class` with integer labels, and a broken image gets label 1 instead of crashing.
-- Checked so far (in memory):
-  - Same output on two runs, and about 2.3 ms per image.
-  - Gray, transparent, 8×8, 1×1 and 2×300 inputs don't crash it.
+- **The repo-root `predict.py` runs this one** with the same two arguments, so the grader's command works from the root. The root `requirements.txt` pins the same versions as this folder's.
+- Checked grader-style (Python 3.13, same package versions, run from another folder, twice):
+  - Folder with 51 real signs plus junk: `.DS_Store`, `Thumbs.db`, `.jpg`, `.txt`, `UPPER.PNG`, `y.png.bak`, and a sub-folder named `folder.png`. Only the 59 files ending in lowercase `.png` got a row.
+  - A corrupt PNG and an empty PNG got label 1 and a warning; no crash.
+  - Gray, transparent, 16-bit and 2×2 images, a name with a comma (written quoted) and an Arabic name all worked.
+  - Both runs were byte-identical. 56/56 known labels correct (these are training images, so this checks wiring, not accuracy).
+  - About 8 s in total for 59 files; most of it is loading the compressed model.
+- The pinned versions all have Linux wheels for Python 3.13 on PyPI (checked); the install itself was not run in a clean Linux environment.
 
 ### Open items
-- Run `predict.py` grader-style on a real folder that also holds non-PNG files.
-- Copy the files to the repo root for submission, since the grader runs the root `predict.py`.
+- Phase 0 (26 Nov) is the first real install on the grader. Check its log for the `pip install` step.
+- `model_v1_old_pipeline.joblib` is not committed (48 MB, unusable with the current code). Delete it or keep it outside the repo.
 
 ---
 
@@ -258,3 +308,49 @@ How to read this:
 - OpenCV CLAHE objects are not safe to share between threads, so they're now created per image.
 - Python crashed when several models trained at once on small feature sets (under 1,000 numbers). The likely cause is scikit-learn's automatic PCA solver choice, so it's now fixed to the "randomized" solver. No crashes since.
 - Class weights and C ≥ 10 gave exactly the same error counts. The likely reason is that the training data is almost perfectly separable at that point. That's not proven.
+
+### 7.10 Round 3: more classical methods (screening)
+Same protocol as 7.4: one shuffle, stage 1 only (base = final P3 features, **62 errors**) or the Speed 20 vs 30 step only (base = final digit features, **32 pair errors**). Code: `methods.py`, stages `clean3`, `features3`, `families3`, `model3`, `features2c/2d`, `augment3/2c` in `sweep.py`.
+
+**A new way to read stage-1 numbers.** Stage 2 re-decides every image that stage 1 calls "20" or "30". So stage-1 mix-ups *between* 20 and 30 don't reach the final answer. What counts is the mistakes stage 2 can't fix (called "outside the pair" below). The base makes 62 errors, but only **13** are outside the pair.
+
+Image clean-up and locating (errors / outside the pair):
+- Grey-world colour balance 69 / 18, colour retinex 77 / 30, gray retinex 74 / 23 ❌
+- Glare inpainting 83 / 15 ❌. It also fires on clean images (37 of 106 checked), because bright white paint looks like glare.
+- Unsharp mask 62 / 14 ➖. Wiener deblurring 77 / 15 ❌. Non-local means denoising 177 / 110 ❌ (likely because it flattens thin strokes on these small images; not checked).
+- Hough-circle crop 122 / 49 ❌. In a 106-image spot check it found a circle in 65 of 81 round signs, but also in 12 of 25 triangles. The crop scale then changes from image to image, which is what the fixed crop avoids.
+
+Feature blocks added to the final features (errors / outside the pair):
+- Gabor bank 54 / 12, black-hat HOG (thin dark strokes) 54 / 13, Canny edge density 61 / 12, GLCM 59 / 13, DCT 60 / 13, Hu + contour shape 62 / 13, dense SIFT 63 / 14 ➖
+  - The gains are almost all 20 → 30 mix-ups, which stage 2 re-decides anyway. Full-pipeline check in 7.11.
+- Same blocks up-weighted to count as much as one HOG channel ("equal share"): 57–69 / 11–16 ➖ or ❌
+- HOG of the redness map after a morphological closing: 64 / 10 ➖
+
+Each family alone (chart in 4.1): HOG gray + redness 65, LBP 104, gray HOG 111, redness HOG 215, dense SIFT 234, Gabor 449, DCT 528, raw pixels 548, bag of words 820, GLCM 904, Canny 1,587, colour histogram 1,673, Hu + shape 2,032.
+
+Classifiers on the final features (errors / outside the pair):
+- LDA 57 / 20, LDA + 5-NN 56 / 19 ❌. Fewer 20 → 30 but more of the mistakes that matter, and weaker on damaged images (0.972 vs 0.978).
+- One-vs-rest SVM 65 / 12, Hellinger (square-root) kernel 62 / 16, fixed vote of SVM + LDA + forest 66 / 14 ➖
+- Ridge 81 / 18, one SVM per feature block 70 / 22, forest on raw features 70 / 24 ❌
+- QDA 112, forest on PCA 177, AdaBoost 206, nearest centroid 299, naive Bayes 798 ❌
+
+Speed 20 vs 30 step (pair errors, base 32):
+- Digit LBP 32, zoning 32, Gabor 33, Hu moments 33 ➖. Equal share: 35 / 34 / 35 / 30 ➖
+- Other classifiers: polynomial SVM 37, k-NN 50, AdaBoost 60, forest 61, LDA 69, logistic 107, naive Bayes 257 ❌
+- The specialist also sees the whole sign: all P3 stage-1 features 31, Gabor 32, gray HOG 33 ➖. **Black-hat HOG of the whole sign 27** (and better on damaged images, 0.979 vs 0.978). It passes the screening bar (5 fewer), so it went to the full-pipeline check in 7.11.
+- **Digit transplant** (a real "2" pasted into Speed 30 signs, contrast-matched, `augment.transplant`): ×5 40, ×10 40, both directions 41, instead of jitter 34 ❌
+  - Speed 20 recall did not improve (20 → 30 stayed at 14–16). Only Speed 30 got worse.
+  - So the problem is how varied the "2" itself looks across signs, not the background around it. Seven real signs are too few, and a pasted "2" doesn't add new "2"s.
+- In stage 1 the same transplants look good (62 → 47–52 errors, damaged images 0.978 → 0.981). But the mistakes outside the pair barely move (13 → 11–13). The gain is 20/30 swaps that stage 2 overrides. Full-pipeline check in 7.11.
+
+![round 3 summary](img/round3.svg)
+
+### 7.11 Round 3: full-pipeline confirmation (3 shuffles, mean mistakes)
+Same 3 shuffles as 7.7, whole two-stage pipeline, multi-crop training (`experiments.py confirm3/3b/3c`).
+- P3 final, re-run: **42.7** (0.9939). Identical to 7.7, so the run is reproducible.
+- Q1 + Gabor in stage 1: 42.3 ➖. Q2 + black-hat HOG in stage 1: 42.3 ➖. Q3 HOG on closed redness: 43.0 ➖
+  - The 20/30 mix-ups were unchanged (17.3 and 14.3 in all three). This confirms the reading in 7.10: their screening gains were 20/30 swaps that stage 2 overrides.
+- Q4 transplants in stage-1 training only: 42.7 ➖ (identical mistakes on every shuffle).
+- **Q5 specialist + black-hat HOG of the whole sign: 39.7** (0.9943). Per shuffle 40 / 41 / 38 vs 43 / 41 / 44, damaged images unchanged (0.983).
+  - Better on 2 shuffles, tied on 1. Each shuffle it fixes 8–10 images and breaks 4–8 others.
+  - It was the best of ~20 specialist variants screened, so part of the gain may be search luck.

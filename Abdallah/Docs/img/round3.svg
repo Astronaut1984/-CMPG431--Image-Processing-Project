@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1232" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .lab{font-size:13.5px;fill:#0f172a}
+    .sec{font-size:12px;font-weight:700;fill:#64748b;letter-spacing:.06em}
+    .val{font-size:13px;font-weight:700;fill:#0f172a}
+    .ax{font-size:12px;fill:#64748b}
+    .grid{stroke:#e2e8f0;stroke-width:1}
+  </style>
+  <rect width="1000" height="1232" rx="16" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Round 3: change in the mistakes that reach the final answer (left = better)</text>
+
+  <text x="990" y="54" text-anchor="end" class="ax">all stage-1 errors</text>
+  <line x1="240" y1="60" x2="240" y2="1158" class="grid"/><text x="240" y="1174" text-anchor="middle" class="ax">-40</text>
+  <line x1="380" y1="60" x2="380" y2="1158" class="grid"/><text x="380" y="1174" text-anchor="middle" class="ax">-20</text>
+  <line x1="520" y1="60" x2="520" y2="1158" class="grid" style="stroke:#94a3b8"/><text x="520" y="1174" text-anchor="middle" class="ax">+0</text>
+  <line x1="660" y1="60" x2="660" y2="1158" class="grid"/><text x="660" y="1174" text-anchor="middle" class="ax">+20</text>
+  <line x1="800" y1="60" x2="800" y2="1158" class="grid"/><text x="800" y="1174" text-anchor="middle" class="ax">+40</text>
+  <text x="20" y="85" class="sec">IMAGE CLEAN-UP / LOCATING  (base: 13 such mistakes)</text>
+  <text x="990" y="111" text-anchor="end" class="ax">+7</text>
+  <text x="228" y="110" text-anchor="end" class="lab">clean grayworld</text><rect x="520" y="98" width="35" height="16" rx="3" fill="#dc2626"/><text x="561" y="111" text-anchor="start" class="val">+5</text>
+  <text x="990" y="137" text-anchor="end" class="ax">+15</text>
+  <text x="228" y="136" text-anchor="end" class="lab">clean retinex_color</text><rect x="520" y="124" width="119" height="16" rx="3" fill="#dc2626"/><text x="645" y="137" text-anchor="start" class="val">+17</text>
+  <text x="990" y="163" text-anchor="end" class="ax">+21</text>
+  <text x="228" y="162" text-anchor="end" class="lab">clean inpaint_glare</text><rect x="520" y="150" width="14" height="16" rx="3" fill="#cbd5e1"/><text x="540" y="163" text-anchor="start" class="val">+2</text>
+  <text x="990" y="189" text-anchor="end" class="ax">+0</text>
+  <text x="228" y="188" text-anchor="end" class="lab">clean unsharp</text><rect x="520" y="176" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="533" y="189" text-anchor="start" class="val">+1</text>
+  <text x="990" y="215" text-anchor="end" class="ax">+115</text>
+  <text x="228" y="214" text-anchor="end" class="lab">clean nlmeans</text><rect x="520" y="202" width="280" height="16" rx="3" fill="#dc2626"/><text x="806" y="215" text-anchor="start" class="val">+97+</text>
+  <text x="990" y="241" text-anchor="end" class="ax">+12</text>
+  <text x="228" y="240" text-anchor="end" class="lab">gray clean retinex</text><rect x="520" y="228" width="70" height="16" rx="3" fill="#dc2626"/><text x="596" y="241" text-anchor="start" class="val">+10</text>
+  <text x="990" y="267" text-anchor="end" class="ax">+15</text>
+  <text x="228" y="266" text-anchor="end" class="lab">gray clean wiener</text><rect x="520" y="254" width="14" height="16" rx="3" fill="#cbd5e1"/><text x="540" y="267" text-anchor="start" class="val">+2</text>
+  <text x="990" y="293" text-anchor="end" class="ax">+60</text>
+  <text x="228" y="292" text-anchor="end" class="lab">hough circle crop</text><rect x="520" y="280" width="252" height="16" rx="3" fill="#dc2626"/><text x="778" y="293" text-anchor="start" class="val">+36</text>
+  <text x="20" y="319" class="sec">ADDED FEATURES  (base: 13 such mistakes)</text>
+  <text x="990" y="345" text-anchor="end" class="ax">-8</text>
+  <text x="228" y="344" text-anchor="end" class="lab">+ gabor</text><rect x="513" y="332" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="507" y="345" text-anchor="end" class="val">-1</text>
+  <text x="990" y="371" text-anchor="end" class="ax">-3</text>
+  <text x="228" y="370" text-anchor="end" class="lab">+ glcm</text><rect x="520" y="358" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="371" text-anchor="start" class="val">+0</text>
+  <text x="990" y="397" text-anchor="end" class="ax">-2</text>
+  <text x="228" y="396" text-anchor="end" class="lab">+ dct</text><rect x="520" y="384" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="397" text-anchor="start" class="val">+0</text>
+  <text x="990" y="423" text-anchor="end" class="ax">+1</text>
+  <text x="228" y="422" text-anchor="end" class="lab">+ dsift</text><rect x="520" y="410" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="533" y="423" text-anchor="start" class="val">+1</text>
+  <text x="990" y="449" text-anchor="end" class="ax">+0</text>
+  <text x="228" y="448" text-anchor="end" class="lab">+ hu_shape</text><rect x="520" y="436" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="449" text-anchor="start" class="val">+0</text>
+  <text x="990" y="475" text-anchor="end" class="ax">-1</text>
+  <text x="228" y="474" text-anchor="end" class="lab">+ canny</text><rect x="513" y="462" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="507" y="475" text-anchor="end" class="val">-1</text>
+  <text x="990" y="501" text-anchor="end" class="ax">-5</text>
+  <text x="228" y="500" text-anchor="end" class="lab">+ gabor (equal share)</text><rect x="520" y="488" width="14" height="16" rx="3" fill="#cbd5e1"/><text x="540" y="501" text-anchor="start" class="val">+2</text>
+  <text x="990" y="527" text-anchor="end" class="ax">+1</text>
+  <text x="228" y="526" text-anchor="end" class="lab">+ glcm (equal share)</text><rect x="520" y="514" width="21" height="16" rx="3" fill="#cbd5e1"/><text x="547" y="527" text-anchor="start" class="val">+3</text>
+  <text x="990" y="553" text-anchor="end" class="ax">+5</text>
+  <text x="228" y="552" text-anchor="end" class="lab">+ dct (equal share)</text><rect x="520" y="540" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="533" y="553" text-anchor="start" class="val">+1</text>
+  <text x="990" y="579" text-anchor="end" class="ax">+7</text>
+  <text x="228" y="578" text-anchor="end" class="lab">+ hu_shape (equal share)</text><rect x="506" y="566" width="14" height="16" rx="3" fill="#cbd5e1"/><text x="500" y="579" text-anchor="end" class="val">-2</text>
+  <text x="990" y="605" text-anchor="end" class="ax">+6</text>
+  <text x="228" y="604" text-anchor="end" class="lab">+ canny (equal share)</text><rect x="520" y="592" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="605" text-anchor="start" class="val">+0</text>
+  <text x="990" y="631" text-anchor="end" class="ax">-8</text>
+  <text x="228" y="630" text-anchor="end" class="lab">+ blackhat HOG</text><rect x="520" y="618" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="631" text-anchor="start" class="val">+0</text>
+  <text x="990" y="657" text-anchor="end" class="ax">+2</text>
+  <text x="228" y="656" text-anchor="end" class="lab">red HOG on closed redness</text><rect x="499" y="644" width="21" height="16" rx="3" fill="#cbd5e1"/><text x="493" y="657" text-anchor="end" class="val">-3</text>
+  <text x="20" y="683" class="sec">OTHER CLASSIFIERS  (base: 13 such mistakes)</text>
+  <text x="990" y="709" text-anchor="end" class="ax">-5</text>
+  <text x="228" y="708" text-anchor="end" class="lab">lda</text><rect x="520" y="696" width="49" height="16" rx="3" fill="#dc2626"/><text x="575" y="709" text-anchor="start" class="val">+7</text>
+  <text x="990" y="735" text-anchor="end" class="ax">-6</text>
+  <text x="228" y="734" text-anchor="end" class="lab">lda_knn</text><rect x="520" y="722" width="42" height="16" rx="3" fill="#dc2626"/><text x="568" y="735" text-anchor="start" class="val">+6</text>
+  <text x="990" y="761" text-anchor="end" class="ax">+50</text>
+  <text x="228" y="760" text-anchor="end" class="lab">qda</text><rect x="520" y="748" width="147" height="16" rx="3" fill="#dc2626"/><text x="673" y="761" text-anchor="start" class="val">+21</text>
+  <text x="990" y="787" text-anchor="end" class="ax">+736</text>
+  <text x="228" y="786" text-anchor="end" class="lab">gnb</text><rect x="520" y="774" width="280" height="16" rx="3" fill="#dc2626"/><text x="806" y="787" text-anchor="start" class="val">+627+</text>
+  <text x="990" y="813" text-anchor="end" class="ax">+115</text>
+  <text x="228" y="812" text-anchor="end" class="lab">rf</text><rect x="520" y="800" width="280" height="16" rx="3" fill="#dc2626"/><text x="806" y="813" text-anchor="start" class="val">+64+</text>
+  <text x="990" y="839" text-anchor="end" class="ax">+144</text>
+  <text x="228" y="838" text-anchor="end" class="lab">adaboost</text><rect x="520" y="826" width="266" height="16" rx="3" fill="#dc2626"/><text x="792" y="839" text-anchor="start" class="val">+38</text>
+  <text x="990" y="865" text-anchor="end" class="ax">+237</text>
+  <text x="228" y="864" text-anchor="end" class="lab">nearest_centroid</text><rect x="520" y="852" width="280" height="16" rx="3" fill="#dc2626"/><text x="806" y="865" text-anchor="start" class="val">+132+</text>
+  <text x="990" y="891" text-anchor="end" class="ax">+19</text>
+  <text x="228" y="890" text-anchor="end" class="lab">ridge</text><rect x="520" y="878" width="35" height="16" rx="3" fill="#dc2626"/><text x="561" y="891" text-anchor="start" class="val">+5</text>
+  <text x="990" y="917" text-anchor="end" class="ax">+3</text>
+  <text x="228" y="916" text-anchor="end" class="lab">svm_ovr</text><rect x="513" y="904" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="507" y="917" text-anchor="end" class="val">-1</text>
+  <text x="990" y="943" text-anchor="end" class="ax">+4</text>
+  <text x="228" y="942" text-anchor="end" class="lab">vote3</text><rect x="520" y="930" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="533" y="943" text-anchor="start" class="val">+1</text>
+  <text x="990" y="969" text-anchor="end" class="ax">+8</text>
+  <text x="228" y="968" text-anchor="end" class="lab">rf on raw features (no PCA)</text><rect x="520" y="956" width="77" height="16" rx="3" fill="#dc2626"/><text x="603" y="969" text-anchor="start" class="val">+11</text>
+  <text x="990" y="995" text-anchor="end" class="ax">+0</text>
+  <text x="228" y="994" text-anchor="end" class="lab">hellinger + svm_rbf</text><rect x="520" y="982" width="21" height="16" rx="3" fill="#cbd5e1"/><text x="547" y="995" text-anchor="start" class="val">+3</text>
+  <text x="990" y="1021" text-anchor="end" class="ax">+8</text>
+  <text x="228" y="1020" text-anchor="end" class="lab">expert fusion (SVM per block)</text><rect x="520" y="1008" width="63" height="16" rx="3" fill="#dc2626"/><text x="589" y="1021" text-anchor="start" class="val">+9</text>
+  <text x="20" y="1047" class="sec">SPEED 20 DATA  (base: 13 such mistakes)</text>
+  <text x="990" y="1073" text-anchor="end" class="ax">-15</text>
+  <text x="228" y="1072" text-anchor="end" class="lab">+ transplant 2-&gt;30 x5</text><rect x="520" y="1060" width="2" height="16" rx="3" fill="#cbd5e1"/><text x="526" y="1073" text-anchor="start" class="val">+0</text>
+  <text x="990" y="1099" text-anchor="end" class="ax">-12</text>
+  <text x="228" y="1098" text-anchor="end" class="lab">+ transplant 2-&gt;30 x10</text><rect x="513" y="1086" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="507" y="1099" text-anchor="end" class="val">-1</text>
+  <text x="990" y="1125" text-anchor="end" class="ax">-11</text>
+  <text x="228" y="1124" text-anchor="end" class="lab">+ transplant both ways x10</text><rect x="506" y="1112" width="14" height="16" rx="3" fill="#cbd5e1"/><text x="500" y="1125" text-anchor="end" class="val">-2</text>
+  <text x="990" y="1151" text-anchor="end" class="ax">-10</text>
+  <text x="228" y="1150" text-anchor="end" class="lab">transplant x10 instead of jitter</text><rect x="513" y="1138" width="7" height="16" rx="3" fill="#cbd5e1"/><text x="507" y="1151" text-anchor="end" class="val">-1</text>
+  <text x="500" y="1214" text-anchor="middle" class="ax">Stage 1, one shuffle. Bars count only mistakes stage 2 cannot fix (not 20/30 swaps). Grey = within ±3 (noise). Bars cut at ±40; labels give the true change.</text>
+</svg>

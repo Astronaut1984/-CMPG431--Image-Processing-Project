@@ -12,6 +12,7 @@ import json
 
 import evaluate as E
 import features as F
+import sweep as S
 
 N1, N2 = 1800, 2604          # feature lengths -> gamma="scale" equals 1/N after scaling
 
@@ -81,11 +82,61 @@ def confirm2(ctx, seeds):
     }
 
 
-EXPERIMENTS = {"confirm": confirm, "confirm2": confirm2, "svm_grid": svm_grid, "recheck": recheck, "recheck2": recheck2, "hog64": hog64}
+# round 3 (methods.py): screening leaders, registered as feature sets for the full cascade
+F.FEATURE_SETS["s1_p3_gabor"] = S.build(dict(S.P3B, blocks=("gabor",)))
+F.FEATURE_SETS["s1_p3_blackhat"] = S.build(dict(S.P3B, channels=S.P3B["channels"] + ("blackhat:s18",)))
+F.FEATURE_SETS["s1_p3_redclose"] = S.build(dict(S.P3B, channels=("gray:s18", "redclose:s18")))
+F.FEATURE_SETS["digit_v2_bh"] = S.build2(dict(S.D2, whole=dict(channels=("blackhat:s18",))))
+
+
+def confirm3(ctx, seeds):
+    """Round 3: stage-1 screening leaders through the full two-stage cascade."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    return {
+        "P3 final":                            P3,
+        "Q1 P3 + Gabor (stage 1)":             dict(P3, s1="s1_p3_gabor"),
+        "Q2 P3 + black-hat HOG (stage 1)":     dict(P3, s1="s1_p3_blackhat"),
+        "Q3 P3, HOG on closed redness":        dict(P3, s1="s1_p3_redclose"),
+    }
+
+
+def confirm3b(ctx, seeds):
+    """Digit transplant (augment.transplant) in stage-1 training only; stage 2 keeps the plain
+    pool, because transplants hurt the 20/30 specialist in screening. Compare with confirm3's P3
+    (same folds, same features, same base pool)."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    return {"Q4 P3 + transplant x5, stage 1 only":
+            dict(P3, aug_mask=P3["aug_mask"] | (ctx["kind"] == "tp20"), aug_mask2=P3["aug_mask"])}
+
+
+def confirm3c(ctx, seeds):
+    """Speed 20/30 specialist that also sees a black-hat HOG of the whole sign (pair screening
+    27 vs 32). Compare with confirm3's P3."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    return {"Q5 P3, specialist + black-hat HOG of the sign": dict(P3, s2="digit_v2_bh")}
+
+
+def confirm3d(ctx, seeds):
+    """P3 vs the black-hat specialist (Q5) on NEW shuffles: run with --first-seed 3."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    return {"P3 final": P3, "Q5 P3, specialist + black-hat HOG of the sign": dict(P3, s2="digit_v2_bh")}
+
+
+EXPERIMENTS = {"confirm": confirm, "confirm2": confirm2, "svm_grid": svm_grid, "recheck": recheck,
+               "recheck2": recheck2, "hog64": hog64, "confirm3": confirm3, "confirm3b": confirm3b,
+               "confirm3c": confirm3c, "confirm3d": confirm3d}
+TRANSPLANT = {"confirm3b": 5}                 # digit transplants per Speed 20 image and direction
 SETS = {"confirm": ("s1", "s1_lbp", "s1_signed_lbp", "digit", "digit_v2"),
         "confirm2": ("s1_signed_lbp", "s1_signed_lbpsqrt", "s1_redsigned_lbp", "digit_v2"),
         "svm_grid": ("s1", "digit"), "recheck": ("s1", "digit", "symbol"),
-        "recheck2": ("s1", "digit", "symbol", "digit+symbol"), "hog64": ("s1_64", "digit")}
+        "recheck2": ("s1", "digit", "symbol", "digit+symbol"), "hog64": ("s1_64", "digit"),
+        "confirm3": ("s1_signed_lbp", "s1_p3_gabor", "s1_p3_blackhat", "s1_p3_redclose", "digit_v2"),
+        "confirm3b": ("s1_signed_lbp", "digit_v2"), "confirm3c": ("s1_signed_lbp", "digit_v2_bh"),
+        "confirm3d": ("s1_signed_lbp", "digit_v2", "digit_v2_bh")}
 
 
 def main():
@@ -93,11 +144,12 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--which", required=True, choices=list(EXPERIMENTS))
     ap.add_argument("--seeds", type=int, default=1)
+    ap.add_argument("--first-seed", type=int, default=0, help="shuffles first_seed .. first_seed+seeds-1")
     args = ap.parse_args()
-    ctx = E.prepare(args.data, SETS[args.which])
+    ctx = E.prepare(args.data, SETS[args.which], k_transplant=TRANSPLANT.get(args.which, 0))
     res = {}
     for name, cfg in EXPERIMENTS[args.which](ctx, args.seeds).items():
-        res[name] = E.score(ctx, cfg, args.seeds)
+        res[name] = E.score(ctx, cfg, args.seeds, args.first_seed)
         E.show(name, res[name])
     (E.HERE / "results" / f"{args.which}.json").write_text(json.dumps(res, indent=1))
 

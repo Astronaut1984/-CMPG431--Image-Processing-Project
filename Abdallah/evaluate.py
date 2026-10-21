@@ -49,6 +49,23 @@ def build_augmented(images, y, k_rare, k_defect, seed=0):
     return np.array(src), out, np.array(kind)
 
 
+def build_transplants(images, y, k, seed=7):
+    """k digit transplants per Speed 20 image in each direction (augment.transplant):
+    its "2" into random Speed 30 signs (label 0), and random Speed 30 "3"s into it (label 1).
+    Returns src (image giving the digit and label), src2 (host image), images, kind."""
+    rng = np.random.default_rng(seed)
+    i30 = np.flatnonzero(y == 1)
+    src, src2, out, kind = [], [], [], []
+    for i in np.flatnonzero(y == 0):
+        for _ in range(k):
+            h = int(rng.choice(i30))
+            src.append(i); src2.append(h); out.append(A.transplant(images[h], images[i])); kind.append("tp20")
+        for _ in range(k):
+            d = int(rng.choice(i30))
+            src.append(d); src2.append(i); out.append(A.transplant(images[i], images[d])); kind.append("tp30")
+    return np.array(src, int), np.array(src2, int), out, np.array(kind)
+
+
 def choose_threshold(scores, y01):
     """Stage-2 threshold that maximises pair accuracy; ties -> closest to 0."""
     grid = np.linspace(-1.0, 1.0, 41)
@@ -58,11 +75,18 @@ def choose_threshold(scores, y01):
 
 
 # ----------------------------------------------------------------------------- data + features
-def prepare(data, sets=("s1", "digit"), log=print):
-    """Features for: originals, augmented pool, multi-crop copies, stress copies."""
+def prepare(data, sets=("s1", "digit"), log=print, k_transplant=0):
+    """Features for: originals, augmented pool, multi-crop copies, stress copies.
+    k_transplant > 0 appends that many digit transplants per Speed 20 image and direction
+    to the pool (kinds "tp20" / "tp30"); configs opt in through their aug_mask."""
     t0 = time.time()
     images, y, g, _ = load_training_set(data)
     src, aug_imgs, kind = build_augmented(images, y, k_rare=10, k_defect=1)
+    src2 = np.full(len(src), -1)
+    if k_transplant:
+        ts, ts2, timgs, tkind = build_transplants(images, y, k_transplant)
+        src, src2, kind = np.concatenate([src, ts]), np.concatenate([src2, ts2]), np.concatenate([kind, tkind])
+        aug_imgs = aug_imgs + timgs
     rng = np.random.default_rng(123)
     names = list(A.DEFECTS)
     stress_kind = np.array([names[i % len(names)] for i in range(len(images))])
@@ -82,8 +106,14 @@ def prepare(data, sets=("s1", "digit"), log=print):
             for D in (X, AUG, MC, ST):
                 D[s] = np.hstack([D[p] for p in parts])
     mc_src = np.tile(np.arange(len(y)), len(MULTI_CROPS))
-    return dict(y=y, g=g, X=X, AUG=AUG, MC=MC, ST=ST, src=src, kind=kind,
+    return dict(y=y, g=g, X=X, AUG=AUG, MC=MC, ST=ST, src=src, src2=src2, kind=kind,
                 mc_src=mc_src, stress_kind=stress_kind)
+
+
+def in_fold(ctx, rows):
+    """Pool entries whose source image(s) are all in `rows` (transplants have two sources)."""
+    src2 = ctx["src2"]
+    return np.isin(ctx["src"], rows) & ((src2 < 0) | np.isin(src2, rows))
 
 
 # ----------------------------------------------------------------------------- one fold
@@ -93,22 +123,25 @@ def run_fold(ctx, cfg, tr, te):
     spec = tuple(cfg.get("spec", (0, 1)))
     use2 = cfg.get("stage2", False)
 
-    def training_rows(fs):
+    aug1 = cfg["aug_mask"]
+    aug2 = cfg.get("aug_mask2", aug1)                 # stage 2 may use a different augmented pool
+
+    def training_rows(fs, aug):
         """Training-fold originals + their augmented / multi-crop copies, for feature set fs."""
-        sel = np.isin(src, tr) & cfg["aug_mask"]
+        sel = in_fold(ctx, tr) & aug
         rows, labs = [ctx["X"][fs][tr], ctx["AUG"][fs][sel]], [y[tr], y[src[sel]]]
         if cfg.get("multicrop"):
             m = np.isin(ctx["mc_src"], tr)
             rows.append(ctx["MC"][fs][m]); labs.append(y[ctx["mc_src"][m]])
         return np.vstack(rows), np.concatenate(labs)
 
-    T1, Ty = training_rows(s1)
+    T1, Ty = training_rows(s1, aug1)
     clf = TwoStageSignClassifier(s1=s1, s2=s2, spec=spec, C1=cfg.get("C1", 10), C2=cfg.get("C2", 10),
                                  kind1=cfg.get("kind1", "rbf"), pca1=cfg.get("pca1"),
                                  pca2=cfg.get("pca2"), use_stage2=use2,
                                  g1=cfg.get("g1", "scale"), g2=cfg.get("g2", "scale"))
     if use2:
-        T2, T2y = training_rows(s2)
+        T2, T2y = training_rows(s2, aug2)
         m = np.isin(T2y, spec)
         clf.fit(T1, Ty, T2[m], T2y[m])
         if cfg.get("tune_t") and len(spec) == 2:
@@ -118,7 +151,7 @@ def run_fold(ctx, cfg, tr, te):
             sc, yy = [], []
             for itr, ite in inner.split(idx, y[idx], g[idx]):
                 a, b = idx[itr], idx[ite]
-                s2m = np.isin(src, a) & cfg["aug_mask"]
+                s2m = in_fold(ctx, a) & aug2
                 rows = [ctx["X"][s2][a], ctx["AUG"][s2][s2m]]; labs = [y[a], y[src[s2m]]]
                 if cfg.get("multicrop"):                  # same training recipe as the outer fit
                     mm = np.isin(ctx["mc_src"], a)
@@ -138,11 +171,12 @@ def run_fold(ctx, cfg, tr, te):
 
 
 # ----------------------------------------------------------------------------- scoring
-def score(ctx, cfg, seeds=3):
+def score(ctx, cfg, seeds=3, first_seed=0):
     """Pooled out-of-fold weighted F1 (mean over shuffles) + stress-test F1."""
     y = ctx["y"]
     f1s, sf1, cms, ts, nsv, per_def = [], [], [], [], [], {k: [] for k in A.DEFECTS}
-    for seed in range(seeds):
+    preds = []
+    for seed in range(first_seed, first_seed + seeds):
         cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
         folds = Parallel(n_jobs=3, backend="threading")(
             delayed(run_fold)(ctx, cfg, tr, te) for tr, te in cv.split(y, y, ctx["g"]))
@@ -156,6 +190,7 @@ def score(ctx, cfg, seeds=3):
             m = ctx["stress_kind"] == k
             per_def[k].append(float(np.mean(sp[m] == y[m])))
         cms.append(confusion_matrix(y, pred))
+        preds.append(pred.tolist())
     cm = np.sum(cms, axis=0)
     return {
         "weighted_f1_mean": float(np.mean(f1s)), "weighted_f1_per_seed": [float(v) for v in f1s],
@@ -164,6 +199,7 @@ def score(ctx, cfg, seeds=3):
         "stress_weighted_f1": float(np.mean(sf1)),
         "stress_accuracy_per_defect": {k: float(np.mean(v)) for k, v in per_def.items()},
         "thresholds": ts, "support_vectors_mean": float(np.mean(nsv)),
+        "pred_per_seed": preds,                     # out-of-fold label of every image, per shuffle
     }
 
 

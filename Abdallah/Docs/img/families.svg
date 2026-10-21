@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 612" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .lab{font-size:13.5px;fill:#0f172a}
+    .sec{font-size:12px;font-weight:700;fill:#64748b;letter-spacing:.06em}
+    .val{font-size:13px;font-weight:700;fill:#0f172a}
+    .ax{font-size:12px;fill:#64748b}
+    .grid{stroke:#e2e8f0;stroke-width:1}
+  </style>
+  <rect width="1000" height="612" rx="16" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Each feature family on its own (errors out of 6,960, lower is better)</text>
+
+  <line x1="300" y1="56" x2="300" y2="536" class="grid"/><text x="300" y="554" text-anchor="middle" class="ax">0</text>
+  <line x1="398" y1="56" x2="398" y2="536" class="grid"/><text x="398" y="554" text-anchor="middle" class="ax">400</text>
+  <line x1="497" y1="56" x2="497" y2="536" class="grid"/><text x="497" y="554" text-anchor="middle" class="ax">800</text>
+  <line x1="595" y1="56" x2="595" y2="536" class="grid"/><text x="595" y="554" text-anchor="middle" class="ax">1200</text>
+  <line x1="694" y1="56" x2="694" y2="536" class="grid"/><text x="694" y="554" text-anchor="middle" class="ax">1600</text>
+  <line x1="792" y1="56" x2="792" y2="536" class="grid"/><text x="792" y="554" text-anchor="middle" class="ax">2000</text>
+  <text x="288" y="82" text-anchor="end" class="lab">final: HOG gray + redness + LBP</text><rect x="300" y="66" width="15" height="22" rx="4" fill="#16a34a"/><text x="323" y="82" class="val">62</text><text x="990" y="82" text-anchor="end" class="ax">damaged F1 0.978</text>
+  <text x="288" y="116" text-anchor="end" class="lab">HOG gray + redness</text><rect x="300" y="100" width="16" height="22" rx="4" fill="#3b82f6"/><text x="324" y="116" class="val">65</text><text x="990" y="116" text-anchor="end" class="ax">damaged F1 0.977</text>
+  <text x="288" y="150" text-anchor="end" class="lab">LBP</text><rect x="300" y="134" width="26" height="22" rx="4" fill="#3b82f6"/><text x="334" y="150" class="val">104</text><text x="990" y="150" text-anchor="end" class="ax">damaged F1 0.941</text>
+  <text x="288" y="184" text-anchor="end" class="lab">HOG gray (signed)</text><rect x="300" y="168" width="27" height="22" rx="4" fill="#3b82f6"/><text x="335" y="184" class="val">111</text><text x="990" y="184" text-anchor="end" class="ax">damaged F1 0.953</text>
+  <text x="288" y="218" text-anchor="end" class="lab">HOG redness (signed)</text><rect x="300" y="202" width="53" height="22" rx="4" fill="#cbd5e1"/><text x="361" y="218" class="val">215</text><text x="990" y="218" text-anchor="end" class="ax">damaged F1 0.950</text>
+  <text x="288" y="252" text-anchor="end" class="lab">dense SIFT grid</text><rect x="300" y="236" width="58" height="22" rx="4" fill="#cbd5e1"/><text x="366" y="252" class="val">234</text><text x="990" y="252" text-anchor="end" class="ax">damaged F1 0.933</text>
+  <text x="288" y="286" text-anchor="end" class="lab">Gabor</text><rect x="300" y="270" width="110" height="22" rx="4" fill="#cbd5e1"/><text x="418" y="286" class="val">449</text><text x="990" y="286" text-anchor="end" class="ax">damaged F1 0.888</text>
+  <text x="288" y="320" text-anchor="end" class="lab">DCT</text><rect x="300" y="304" width="130" height="22" rx="4" fill="#cbd5e1"/><text x="438" y="320" class="val">528</text><text x="990" y="320" text-anchor="end" class="ax">damaged F1 0.902</text>
+  <text x="288" y="354" text-anchor="end" class="lab">raw pixels 16x16 RGB</text><rect x="300" y="338" width="135" height="22" rx="4" fill="#cbd5e1"/><text x="443" y="354" class="val">548</text><text x="990" y="354" text-anchor="end" class="ax">damaged F1 0.885</text>
+  <text x="288" y="388" text-anchor="end" class="lab">bag of words (SIFT)</text><rect x="300" y="372" width="202" height="22" rx="4" fill="#cbd5e1"/><text x="510" y="388" class="val">820</text><text x="990" y="388" text-anchor="end" class="ax">damaged F1 0.825</text>
+  <text x="288" y="422" text-anchor="end" class="lab">GLCM (Haralick)</text><rect x="300" y="406" width="222" height="22" rx="4" fill="#cbd5e1"/><text x="530" y="422" class="val">904</text><text x="990" y="422" text-anchor="end" class="ax">damaged F1 0.770</text>
+  <text x="288" y="456" text-anchor="end" class="lab">Canny edge density</text><rect x="300" y="440" width="391" height="22" rx="4" fill="#cbd5e1"/><text x="699" y="456" class="val">1587</text><text x="990" y="456" text-anchor="end" class="ax">damaged F1 0.702</text>
+  <text x="288" y="490" text-anchor="end" class="lab">colour histogram</text><rect x="300" y="474" width="412" height="22" rx="4" fill="#cbd5e1"/><text x="720" y="490" class="val">1673</text><text x="990" y="490" text-anchor="end" class="ax">damaged F1 0.685</text>
+  <text x="288" y="524" text-anchor="end" class="lab">Hu moments + shape</text><rect x="300" y="508" width="500" height="22" rx="4" fill="#cbd5e1"/><text x="808" y="524" class="val">2032</text><text x="990" y="524" text-anchor="end" class="ax">damaged F1 0.666</text>
+  <text x="500" y="594" text-anchor="middle" class="ax">Stage 1 only, one shuffle of track-grouped 5-fold CV, same scaler, PCA 192 and RBF SVM for every family. Green = the stage-1 features of the final pipeline.</text>
+</svg>
