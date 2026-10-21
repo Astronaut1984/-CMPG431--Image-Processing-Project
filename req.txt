@@ -1,12 +1,9 @@
-# Optional extra pip packages for this repo. Listed here they are installed
-# automatically by the grading notebook (after the repo is cloned).
-# One package per line. Leave the file empty (or omit it) if the base packages
-# are enough:  numpy opencv-python scikit-learn joblib openpyxl xgboost
-# lightgbm catboost  are already provided by the grader.
-numpy
-opencv-python
-scikit-learn
-openpyxl
-xgboost
-lightgbm
-catboost
+# Extra pip packages installed by the course's grading notebook (template route).
+# Same pins as requirements.txt. scikit-learn must match the version model.joblib
+# was trained with. opencv-python (not -headless) here, because the notebook already
+# ships opencv-python and two OpenCV packages in one environment can clash.
+numpy==2.4.3
+opencv-python==4.14.0.94
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0

@@ -20,11 +20,26 @@ Read the [`brief_explained_and_techniques.md`](./Docs/brief_explained_and_techni
 
 ```bash
     python -m venv venv
-    pip install -r req.txt
+    pip install -r requirements.txt
 ```
+
+   `requirements.txt` is what the autograder installs (brief §5.3). `req.txt` holds the same pins for the course's grading-notebook route. Install anything else you need for your own experiments separately; don't add it to these files unless the submitted pipeline needs it.
 
 3. Always pull the latest changes from the repository before starting your work. Use the following command to pull the latest changes:
 
 ```bash
     git pull origin main
 ```
+
+---
+
+## Submission (what the autograder runs)
+
+```bash
+python predict.py --input-dir <test images> --output-csv predictions.csv
+```
+
+- The root `predict.py` only runs [`Abdallah/predict.py`](./Abdallah/predict.py), which loads `Abdallah/model.joblib`. One copy of the code and the model.
+- Design, every experiment and the final scores: [`Abdallah/Docs/README.md`](./Abdallah/Docs/README.md).
+- `_model.py` and `model.zip` are the course template's mock model. Nothing uses them any more.
+- Checked locally (Python 3.13, same package versions): only `.png` files are read, junk and broken files don't crash it, the CSV header is `file_name,class`, and two runs give identical output.
