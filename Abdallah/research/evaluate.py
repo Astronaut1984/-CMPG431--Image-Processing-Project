@@ -1,7 +1,7 @@
 """
-evaluate.py — honest validation of the design choices.
+evaluate.py — honest validation of the design choices (full two-stage pipeline).
 
-    python evaluate.py --data "<Training Set.zip or folder>"
+    python -m research.evaluate --data "<Training Set folder or zip>"      (run from Abdallah/)
 
 * Cross-validation is GROUPED BY TRACK (StratifiedGroupKFold): all 30 frames of
   one physical sign are either in train or in validation, never both.
@@ -9,7 +9,7 @@ evaluate.py — honest validation of the design choices.
 * Augmented copies are generated from TRAINING folds only.
 * Stress test: every validation image is also scored after one random synthetic
   defect (glare, occlusion, blur, ...) to see how the model degrades.
-Writes results/<out>.json and prints a table.
+Writes research/results/<out>.json and prints a table. experiments.py builds on this.
 """
 
 import argparse
@@ -23,34 +23,20 @@ from joblib import Parallel, delayed
 from sklearn.metrics import confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedGroupKFold
 
-import augment as A
-import features as F
-from data import load_training_set
-from model import TwoStageSignClassifier, make_svm
+from pipeline import augment as A
+from pipeline.config import MULTI_CROPS
+from pipeline.data import load_training_set
+from pipeline.training import build_augmented, choose_threshold
+from pipeline.training import extract as feats                    # feats(images, fn) -> matrix
+from research.cascade import Cascade, make_svm
+from research.methods import transplant
+from research.variants import FEATURE_SETS
 
 HERE = pathlib.Path(__file__).resolve().parent
-N_JOBS = 10
-MULTI_CROPS = (0.12, 0.18)
-
-
-def feats(imgs, fn):
-    return np.stack(Parallel(n_jobs=N_JOBS, backend="threading")(delayed(fn)(im) for im in imgs))
-
-
-def build_augmented(images, y, k_rare, k_defect, seed=0):
-    """Return index of source image + augmented images (made once, reused by all folds)."""
-    rng = np.random.default_rng(seed)
-    src, out, kind = [], [], []
-    for i, (im, lab) in enumerate(zip(images, y)):
-        for _ in range(k_rare if lab == 0 else 0):              # extra Speed 20 poses
-            src.append(i); out.append(A.jitter(im, rng)); kind.append("rare")
-        for _ in range(k_defect):                                # defect copies, every class
-            src.append(i); out.append(A.corrupt(A.jitter(im, rng) if lab == 0 else im, rng)); kind.append("defect")
-    return np.array(src), out, np.array(kind)
 
 
 def build_transplants(images, y, k, seed=7):
-    """k digit transplants per Speed 20 image in each direction (augment.transplant):
+    """k digit transplants per Speed 20 image in each direction (methods.transplant):
     its "2" into random Speed 30 signs (label 0), and random Speed 30 "3"s into it (label 1).
     Returns src (image giving the digit and label), src2 (host image), images, kind."""
     rng = np.random.default_rng(seed)
@@ -59,19 +45,11 @@ def build_transplants(images, y, k, seed=7):
     for i in np.flatnonzero(y == 0):
         for _ in range(k):
             h = int(rng.choice(i30))
-            src.append(i); src2.append(h); out.append(A.transplant(images[h], images[i])); kind.append("tp20")
+            src.append(i); src2.append(h); out.append(transplant(images[h], images[i])); kind.append("tp20")
         for _ in range(k):
             d = int(rng.choice(i30))
-            src.append(d); src2.append(i); out.append(A.transplant(images[i], images[d])); kind.append("tp30")
+            src.append(d); src2.append(i); out.append(transplant(images[i], images[d])); kind.append("tp30")
     return np.array(src, int), np.array(src2, int), out, np.array(kind)
-
-
-def choose_threshold(scores, y01):
-    """Stage-2 threshold that maximises pair accuracy; ties -> closest to 0."""
-    grid = np.linspace(-1.0, 1.0, 41)
-    acc = np.array([np.mean((scores >= t).astype(int) == y01) for t in grid])
-    best = np.flatnonzero(acc >= acc.max() - 1e-9)
-    return float(grid[best[np.argmin(np.abs(grid[best]))]])
 
 
 # ----------------------------------------------------------------------------- data + features
@@ -96,7 +74,7 @@ def prepare(data, sets=("s1", "digit"), log=print, k_transplant=0):
     base = sorted({p for s in sets for p in s.split("+")})        # "digit+symbol" -> both parts
     X, AUG, MC, ST = {}, {}, {}, {}
     for s in base:
-        fn = F.FEATURE_SETS[s]
+        fn = FEATURE_SETS[s]
         X[s], AUG[s], ST[s] = feats(images, fn), feats(aug_imgs, fn), feats(stress_imgs, fn)
         MC[s] = np.vstack([feats(images, functools.partial(fn, crop=c)) for c in MULTI_CROPS])
         log(f"  features {s}: {X[s].shape[1]}  ({time.time()-t0:.0f}s)")
@@ -136,10 +114,10 @@ def run_fold(ctx, cfg, tr, te):
         return np.vstack(rows), np.concatenate(labs)
 
     T1, Ty = training_rows(s1, aug1)
-    clf = TwoStageSignClassifier(s1=s1, s2=s2, spec=spec, C1=cfg.get("C1", 10), C2=cfg.get("C2", 10),
-                                 kind1=cfg.get("kind1", "rbf"), pca1=cfg.get("pca1"),
-                                 pca2=cfg.get("pca2"), use_stage2=use2,
-                                 g1=cfg.get("g1", "scale"), g2=cfg.get("g2", "scale"))
+    clf = Cascade(spec=spec, C1=cfg.get("C1", 10), C2=cfg.get("C2", 10),
+                  kind1=cfg.get("kind1", "rbf"), pca1=cfg.get("pca1"),
+                  pca2=cfg.get("pca2"), use_stage2=use2,
+                  g1=cfg.get("g1", "scale"), g2=cfg.get("g2", "scale"))
     if use2:
         T2, T2y = training_rows(s2, aug2)
         m = np.isin(T2y, spec)

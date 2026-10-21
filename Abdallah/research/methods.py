@@ -20,6 +20,8 @@ Extra HOG channels
     redclose       redness map after a morphological closing (bridges small gaps)
 Feature blocks (name -> (function(sign, gray), L2-normalise?))
     gabor, glcm, dct, dsift, dsift_desc (for bag of words), hu_shape, canny, thumb_rgb
+Speed 20 data
+    transplant     paste the left digit of one speed sign into another
 Classifiers
     lda, lda_knn, qda, gnb, rf, adaboost, nearest_centroid, ridge, svm_ovr, vote3,
     fusion (one SVM per feature block), BoVW transformer (k-means codebook, fit per fold)
@@ -43,7 +45,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
-import features as F
+from pipeline.config import CROP
+from pipeline.features import UNIFORM_LUT, lbp_histograms
+from pipeline.images import crop_border, redness
 
 _TLS = threading.local()             # OpenCV objects are created per thread
 
@@ -121,7 +125,7 @@ GRAY_CLEAN = {"retinex": retinex_gray, "wiener": wiener}
 
 
 # ============================================================================ localisation
-def hough_crop(bgr, frac=F.CROP):
+def hough_crop(bgr, frac=CROP):
     """Crop around the sign's circle (Hough transform). The box keeps 0.875 x the radius,
     which matches what the fixed 15% crop keeps of a sign filling ~80% of the image.
     No circle, or an off-centre one, falls back to the fixed crop. There is no triangle check:
@@ -139,7 +143,7 @@ def hough_crop(bgr, frac=F.CROP):
             x0, x1 = int(max(0, x - half)), int(min(w, x + half))
             if y1 - y0 >= 8 and x1 - x0 >= 8:
                 return bgr[y0:y1, x0:x1]
-    return F.crop_border(bgr, frac)
+    return crop_border(bgr, frac)
 
 
 # ============================================================================ extra HOG channels
@@ -152,7 +156,7 @@ def blackhat(gray):
 
 
 def red_closed(sign):
-    return cv2.morphologyEx(F.redness(sign), cv2.MORPH_CLOSE, _ELL5)
+    return cv2.morphologyEx(redness(sign), cv2.MORPH_CLOSE, _ELL5)
 
 
 # ============================================================================ feature blocks
@@ -269,7 +273,7 @@ def _mask_shape(mask):
 def hu_shape(sign, gray):
     """Shape descriptors of 3 masks (red paint, blue paint, dark ink in the centre):
     7 log Hu moments + circularity, solidity, polygon corners, contour area, mask area -> 36."""
-    red = (F.redness(sign) > 80).astype(np.uint8)
+    red = (redness(sign) > 80).astype(np.uint8)
     f = sign.astype(np.float32)
     blue = (((f[..., 0] - np.maximum(f[..., 1], f[..., 2])) / (f.sum(2) + 1) * 3) > 0.31).astype(np.uint8)
     h, w = gray.shape
@@ -317,7 +321,7 @@ def ltp(sign, gray, radius=2, grid=4, t=5):
         n = g[r + dy:H - r + dy, r + dx:W - r + dx]
         up |= ((n >= c + t).astype(np.uint8) << i)
         lo |= ((n <= c - t).astype(np.uint8) << i)
-    return np.concatenate([_grid_hist(F._LBP_LUT[up], grid, 59), _grid_hist(F._LBP_LUT[lo], grid, 59)])
+    return np.concatenate([_grid_hist(UNIFORM_LUT[up], grid, 59), _grid_hist(UNIFORM_LUT[lo], grid, 59)])
 
 
 def lpq(sign, gray, M=7, grid=4):
@@ -360,7 +364,7 @@ def digit_extras(band01, left01, names):
     out = []
     for n in names:
         if n == "lbp":                       # texture of the whole band, 2x2 grid, radius 1
-            out.append(F.lbp_hist((band01 * 255).astype(np.uint8), radius=1, grid=2))
+            out.append(lbp_histograms((band01 * 255).astype(np.uint8), radius=1, grid=2))
         elif n == "zoning":                  # classic OCR: ink density per zone + projections
             _, ink = cv2.threshold(left, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
             z = cv2.resize(ink.astype(np.float32), (4, 8), interpolation=cv2.INTER_AREA).ravel()
@@ -376,6 +380,45 @@ def digit_extras(band01, left01, names):
         else:
             raise ValueError(n)
     return np.concatenate(out).astype(np.float32)
+
+
+# ============================================================================ Speed 20 data
+def transplant(host, donor, crop=0.15, S=64, mode="match"):
+    """Copy the LEFT digit of `donor` into `host`.
+
+    Speed 20 has only 7 physical signs. Pasting their "2" into Speed 30 signs gives the
+    "2" on many other signs, lightings and backgrounds, so the classifier cannot lean on
+    the look of those 7 signs. Both images are cropped like the pipeline (15% border),
+    brought to S x S, the box rows 20-80% / columns 10-50% (the left digit) is pasted,
+    and the result is written back into the host at its own size. Training data only.
+      mode="match":   per channel, the donor box gets the host box's mean and contrast
+                      (so the new digit is as dark / bright as the old one), feathered edges
+      mode="poisson": Poisson (seamless) cloning; keeps the donor's own contrast
+    """
+    def box(img):                                     # same rounding as pipeline.images.crop_border
+        h, w = img.shape[:2]
+        dy, dx = int(round(crop * h)), int(round(crop * w))
+        return dy, h - dy, dx, w - dx
+
+    hy0, hy1, hx0, hx1 = box(host)
+    dy0, dy1, dx0, dx1 = box(donor)
+    a = cv2.resize(host[hy0:hy1, hx0:hx1], (S, S), interpolation=cv2.INTER_CUBIC)
+    b = cv2.resize(donor[dy0:dy1, dx0:dx1], (S, S), interpolation=cv2.INTER_CUBIC)
+    y0, y1, x0, x1 = int(.2 * S), int(.8 * S), int(.1 * S), int(.5 * S)
+    mask = np.zeros((S, S), np.uint8)
+    mask[y0:y1, x0:x1] = 255
+    if mode == "poisson":
+        out = cv2.seamlessClone(b, a, mask, ((x0 + x1) // 2, (y0 + y1) // 2), cv2.NORMAL_CLONE)
+    else:
+        pa = a[y0:y1, x0:x1].reshape(-1, 3).astype(np.float32)
+        pb = b[y0:y1, x0:x1].reshape(-1, 3).astype(np.float32)
+        scale = pa.std(0) / (pb.std(0) + 1e-3)
+        bb = (b.astype(np.float32) - pb.mean(0)) * scale + pa.mean(0)
+        alpha = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), 1.5)[..., None]
+        out = np.clip(a * (1 - alpha) + bb * alpha, 0, 255).astype(np.uint8)
+    res = host.copy()
+    res[hy0:hy1, hx0:hx1] = cv2.resize(out, (hx1 - hx0, hy1 - hy0), interpolation=cv2.INTER_AREA)
+    return res
 
 
 # ============================================================================ classifiers

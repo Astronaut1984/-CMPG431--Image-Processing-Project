@@ -2,7 +2,7 @@
 
 **Result:** weighted F1 **0.9939** on honest, track-grouped cross-validation. That's about **43 mistakes out of 6,960 images**, averaged over 3 different splits.
 - It uses only classical image processing (crop, histogram equalisation, a colour map, HOG, LBP) and classical ML (SVMs with PCA).
-- The final model file is **9.8 MB** and takes **about 2 ms per image** on a CPU.
+- The final model file is **9.7 MB** and takes **about 2 ms per image** on a CPU.
 - About 205 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
   - Round 3 (7.10–7.12) added about 75 more: image clean-up, 8 more feature families, 12 more classifiers and a digit-transplant augmentation. **None beat the final pipeline** once checked on the full two-stage pipeline.
 - The remaining mistakes are mostly images where the defect destroys the information: tiny far-away signs, an occluder over the "2", glare over the whole sign ([section 5.1](#51-what-the-remaining-mistakes-look-like)).
@@ -73,7 +73,7 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 
 ### 3.3 Stage-1 classifier
 - `StandardScaler` → **PCA to 192 numbers** → **RBF SVM** with `C=10`, `gamma="scale"` and balanced class weights.
-- PCA keeps the 192 strongest directions of variation. It doesn't hurt accuracy, and it shrank the model from 47.8 MB to 9.8 MB.
+- PCA keeps the 192 strongest directions of variation. It doesn't hurt accuracy, and it shrank the model from 47.8 MB to 9.7 MB.
 - The RBF SVM won clearly. Logistic regression made 135 errors, k-NN 191, gradient boosting 163, extra trees 208 and a polynomial SVM 73–75, against 68 for the RBF SVM.
 
 ### 3.4 Stage 2: Speed 20 vs Speed 30 specialist
@@ -163,7 +163,7 @@ Per-class scores from the same matrix:
 - Accuracy on damaged images, by defect: uneven light 99.1%, occlusion 99.3%, dark 98.6%, blur 98.4%, noise 97.9%, glare 96.8% (the weakest).
 - The remaining weak spot is **Speed 20 read as 30**: about 9% of Speed 20 images.
   - With only 7 real Speed 20 signs, this number has a wide margin of error.
-- Round 3 re-ran this exact configuration and got the identical numbers (`results/confirm3.json`), so the evaluation is reproducible.
+- Round 3 re-ran this exact configuration and got the identical numbers (`research/results/confirm3.json`), so the evaluation is reproducible.
 
 ### 5.1 What the remaining mistakes look like
 
@@ -182,31 +182,46 @@ All 43 out-of-fold mistakes of the final pipeline (shuffle 1). Caption: true > p
 
 ## 6. Files
 
-| File | What it does |
-| --- | --- |
-| `features.py` | crop, resize, equalise, redness map, HOG, LBP, digit and symbol features (`FEATURE_SETS`) |
-| `augment.py` | jitter, the 6 synthetic defects, digit transplant |
-| `methods.py` | round-3 alternatives: image clean-up, Hough crop, Gabor / GLCM / DCT / SIFT / Hu / Canny features, bag of words, other classifiers (not used by the final model) |
-| `model.py` | `TwoStageSignClassifier`: two scaler→PCA→SVM pipelines + threshold |
-| `data.py` | loads the training set from the zip or a folder, with track ids |
-| `evaluate.py` | full two-stage grouped CV + stress test |
-| `sweep.py` | the wide one-factor-at-a-time search (results in `results/sweep_*.json`) |
-| `experiments.py` | full-pipeline confirmations (`results/confirm*.json`) |
-| `error_gallery.py` | contact sheet of the images a configuration still gets wrong (`img/errors.jpg`) |
-| `train.py` | trains the final model (P3) on everything, saves `model.joblib` |
-| `predict.py` | grader entry point: `--input-dir`, `--output-csv` |
-| `model.joblib` | **final model (P3)**, 9.8 MB, loaded by `predict.py` |
-| `model_v1_old_pipeline.joblib` | first model (HOG + redness, no PCA), 47.8 MB, local only (not committed); it cannot predict with the current code |
+Two parts: **what runs at grading time** (top level and `pipeline/`) and **how it was chosen** (`research/`). Research code imports the pipeline, never the other way round.
 
-```bash
-python sweep.py --data "Training Set.zip" --stage features1 --tag myrun
-python experiments.py --data "Training Set.zip" --which confirm --seeds 3
-python train.py --data "Training Set.zip"
-python predict.py --input-dir test_images --output-csv predictions.csv
+```
+Abdallah/
+├── predict.py           grader entry point: --input-dir, --output-csv
+├── train.py             trains the final model on all images, saves model.joblib
+├── model.joblib         the final model (P3), 9.7 MB
+├── requirements.txt     the 5 packages, pinned to the versions the model was trained with
+├── pipeline/            the final pipeline only
+│   ├── config.py        every setting in one place (crop, sizes, C, PCA, copies)
+│   ├── images.py        read an image, crop the border, the redness map
+│   ├── features.py      stage-1 features (whole sign) and stage-2 features (digits)
+│   ├── classifier.py    TwoStageSignClassifier: two scaler → PCA → SVM pipelines + threshold
+│   ├── augment.py       Speed 20 jitter and the 6 synthetic defects
+│   ├── data.py          loads the training set (zip or folder) with track ids
+│   └── training.py      augmented copies, parallel feature extraction, stage-2 threshold
+├── research/            how the choices were made (not used at grading time)
+│   ├── evaluate.py      full two-stage grouped CV + stress test
+│   ├── experiments.py   named full-pipeline comparisons (results/confirm*.json)
+│   ├── sweep.py         fast one-factor-at-a-time screening (results/sweep_*.json)
+│   ├── methods.py       round-3 alternatives: clean-up, other features and classifiers, transplant
+│   ├── variants.py      every feature set the experiments name (old ones kept exactly as run)
+│   ├── cascade.py       the two-stage classifier with every option that was tried
+│   ├── error_gallery.py contact sheet of the images still classified wrong
+│   └── results/         all result files
+└── Docs/                this report and its figures
 ```
 
+Run from the `Abdallah` folder:
+
+```bash
+python predict.py --input-dir test_images --output-csv predictions.csv
+python train.py --data "<Training Set folder or zip>"
+python -m research.sweep --data "<Training Set>" --stage features3 --tag myrun
+python -m research.experiments --data "<Training Set>" --which confirm3 --seeds 3
+```
+
+- `model_v1_old_pipeline.joblib` (local only, not committed, 47.8 MB): the very first model. It cannot run with the current code.
 - `predict.py` only reads files ending in `.png` (lowercase, as the brief says). It writes `file_name,class` with integer labels. A broken image gets label 1 instead of crashing, and the run ends with a warning saying how many images that happened to, so a systematic failure can't hide.
-- **The repo-root `predict.py` runs this one** with the same two arguments, so the grader's command works from the root. The root `requirements.txt` pins the same versions as this folder's.
+- Reorganising into `pipeline/` and `research/` changed no numbers: the features are byte-identical on 498 checked images, and the retrained model gives the same label as before on all 6,960 images and their 6,960 damaged copies.
 - Checked grader-style (Python 3.13, same package versions, run from another folder, twice):
   - Folder with 51 real signs plus junk: `.DS_Store`, `Thumbs.db`, `.jpg`, `.txt`, `UPPER.PNG`, `y.png.bak`, and a sub-folder named `folder.png`. Only the 59 files ending in lowercase `.png` got a row.
   - A corrupt PNG and an empty PNG got label 1 and a warning; no crash.
@@ -216,9 +231,12 @@ python predict.py --input-dir test_images --output-csv predictions.csv
 - The pinned versions all have Linux wheels for Python 3.13 on PyPI (checked); the install itself was not run in a clean Linux environment.
 
 ### Open items
+- **The repo root is not wired to this pipeline yet** (a team decision). The grader runs the root `predict.py`, which is still the course template with a mock model. The root `requirements.txt` is a 27-package list with OpenCV 5 and numpy 2.5, not the versions this model was trained with. To submit this pipeline, the root needs:
+  - a `predict.py` that runs this one, e.g. `runpy.run_path("Abdallah/predict.py", run_name="__main__")`, resolving the path from the script's own folder;
+  - a `requirements.txt` with the 5 pins in `Abdallah/requirements.txt`.
+  - That setup was tested tonight: from a fresh clone it gave byte-identical output.
 - Phase 0 (26 Nov) is the first real install on the grader. Check its log for the `pip install` step.
-- The brief lists model files as part of the root layout. The model lives in `Abdallah/` next to the code that loads it, and the grader only runs the root `predict.py`, so this works. If the team wants the literal layout, moving it is a small change (`predict.py` and `train.py` paths).
-- `model_v1_old_pipeline.joblib` is not committed (48 MB, unusable with the current code). Delete it or keep it outside the repo.
+- The brief lists model files as part of the root layout. If the team wants that literally, copy or move `model.joblib` and point `predict.py` at it.
 
 ---
 
@@ -314,7 +332,7 @@ How to read this:
 - Class weights and C ≥ 10 gave exactly the same error counts. The likely reason is that the training data is almost perfectly separable at that point. That's not proven.
 
 ### 7.10 Round 3: more classical methods (screening)
-Same protocol as 7.4: one shuffle, stage 1 only (base = final P3 features, **62 errors**) or the Speed 20 vs 30 step only (base = final digit features, **32 pair errors**). Code: `methods.py`, stages `clean3`, `features3`, `families3`, `model3`, `features2c/2d`, `augment3/2c` in `sweep.py`.
+Same protocol as 7.4: one shuffle, stage 1 only (base = final P3 features, **62 errors**) or the Speed 20 vs 30 step only (base = final digit features, **32 pair errors**). Code: `research/methods.py`, stages `clean3`, `features3`, `families3`, `model3`, `features2c/2d`, `augment3/2c` in `research/sweep.py`.
 
 **A new way to read stage-1 numbers.** Stage 2 re-decides every image that stage 1 calls "20" or "30". So stage-1 mix-ups *between* 20 and 30 don't reach the final answer. What counts is the mistakes stage 2 can't fix (called "outside the pair" below). The base makes 62 errors, but only **13** are outside the pair.
 - This is a guide, not an exact score. Stage 1 also decides *which* images reach the specialist, so two variants with the same outside-the-pair count can still end with slightly different final scores (Codex review, 7.12). Leaders were therefore checked on the full pipeline (7.11).
@@ -345,7 +363,7 @@ Speed 20 vs 30 step (pair errors, base 32):
 - Digit LBP 32, zoning 32, Gabor 33, Hu moments 33 ➖. Equal share: 35 / 34 / 35 / 30 ➖
 - Other classifiers: polynomial SVM 37, k-NN 50, AdaBoost 60, forest 61, LDA 69, logistic 107, naive Bayes 257 ❌
 - The specialist also sees the whole sign: all P3 stage-1 features 31, Gabor 32, gray HOG 33 ➖. **Black-hat HOG of the whole sign 27** (and better on damaged images, 0.979 vs 0.978). It passes the screening bar (5 fewer), so it went to the full-pipeline check in 7.11.
-- **Digit transplant** (a real "2" pasted into Speed 30 signs, contrast-matched, `augment.transplant`): ×5 40, ×10 40, both directions 41, instead of jitter 34 ❌
+- **Digit transplant** (a real "2" pasted into Speed 30 signs, contrast-matched, `research/methods.py` → `transplant`): ×5 40, ×10 40, both directions 41, instead of jitter 34 ❌
   - A transplant is used only when both its signs are in the training fold, so in each fold only about 80% survive. "×5" is really about ×4.
   - Speed 20 recall did not improve (20 → 30 stayed at 14–16). Only Speed 30 got worse.
   - So the problem is how varied the "2" itself looks across signs, not the background around it. Seven real signs are too few, and a pasted "2" doesn't add new "2"s.
@@ -354,7 +372,7 @@ Speed 20 vs 30 step (pair errors, base 32):
 ![round 3 summary](img/round3.svg)
 
 ### 7.11 Round 3: full-pipeline confirmation (3 shuffles, mean mistakes)
-Same 3 shuffles as 7.7, whole two-stage pipeline, multi-crop training (`experiments.py confirm3/3b/3c`).
+Same 3 shuffles as 7.7, whole two-stage pipeline, multi-crop training (`research/experiments.py`: confirm3, 3b, 3c).
 - P3 final, re-run: **42.7** (0.9939). Identical to 7.7, so the run is reproducible.
 - Q1 + Gabor in stage 1: 42.3 ➖. Q2 + black-hat HOG in stage 1: 42.3 ➖. Q3 HOG on closed redness: 43.0 ➖
   - The 20/30 mix-ups were unchanged (17.3 and 14.3 in all three). This confirms the reading in 7.10: their screening gains were 20/30 swaps that stage 2 overrides.
@@ -390,7 +408,7 @@ Suggested by the review and tried: local ternary patterns and local phase quanti
 
 Not acted on, with the reason:
 - **Additive χ² SVM:** the expanded features need about 3 GB more memory than this machine had free.
-- **Model file at the repo root:** the brief lists it in the root layout, but the grader only runs the root `predict.py`, which finds it in `Abdallah/`. Left as an open item (section 6).
+- **Model file at the repo root:** the brief lists it in the root layout. The root is not wired to this pipeline yet (a team decision), so this is an open item (section 6).
 - **Uppercase `.PNG`:** the brief says names ending in `.png`, so only those are read.
 
 The review's conclusion matched: keep P3 unchanged, and nothing in the numbers looked implausible.

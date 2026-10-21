@@ -12,7 +12,7 @@ import zipfile
 
 import numpy as np
 
-from features import decode_image
+from .images import decode_image
 
 
 def _decode(buf):

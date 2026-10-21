@@ -5,7 +5,8 @@ predict.py — entry point run by the autograder.
 
 * processes only files whose names end in .png (everything else is ignored)
 * writes header `file_name,class`, one row per .png, integer labels 0-4
-* never crashes on a bad image: it gets the fallback label instead
+* never crashes on a bad image: it gets the fallback label, and the run ends
+  with a warning saying how many images that happened to
 """
 
 import argparse
@@ -13,21 +14,18 @@ import csv
 import pathlib
 import sys
 
-import cv2
 import joblib
 import numpy as np
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))          # so joblib can import model.py / features.py
+sys.path.insert(0, str(SCRIPT_DIR))          # so `pipeline` imports from any working directory
 
-import features as F                          # noqa: E402
-
-FALLBACK_LABEL = 1                            # most frequent class (Speed 30)
+from pipeline.config import FALLBACK_LABEL   # noqa: E402
+from pipeline.images import decode_image     # noqa: E402
 
 
 def read_image(path):
-    data = np.fromfile(str(path), dtype=np.uint8)          # works with non-ASCII paths
-    return F.decode_image(data)                             # same decoder as training
+    return decode_image(np.fromfile(str(path), dtype=np.uint8))    # works with non-ASCII paths
 
 
 def main():
@@ -36,10 +34,9 @@ def main():
     ap.add_argument("--output-csv", required=True)
     args = ap.parse_args()
 
-    in_dir = pathlib.Path(args.input_dir)
-    files = sorted(p for p in in_dir.iterdir() if p.is_file() and p.name.endswith(".png"))
-
-    model = joblib.load(SCRIPT_DIR / "model.joblib")
+    files = sorted(p for p in pathlib.Path(args.input_dir).iterdir()
+                   if p.is_file() and p.name.endswith(".png"))
+    model = joblib.load(SCRIPT_DIR / "model.joblib")      # pipeline.classifier.TwoStageSignClassifier
 
     labels, failed = {}, 0
     for p in files:

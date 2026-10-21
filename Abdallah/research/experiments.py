@@ -1,18 +1,18 @@
 """
 experiments.py — extra ablations beyond evaluate.py's standard A..E table.
 
-    python experiments.py --data "<Training Set.zip>" --which svm_grid
+    python -m research.experiments --data "<Training Set>" --which svm_grid   (from Abdallah/)
 
-Each experiment prints one line per variant and saves results/<which>.json.
+Each experiment prints one line per variant and saves research/results/<which>.json.
 Screening uses 1 CV shuffle; finalists are re-checked with 3 shuffles.
 """
 
 import argparse
 import json
 
-import evaluate as E
-import features as F
-import sweep as S
+from research import evaluate as E
+from research import sweep as S
+from research.variants import FEATURE_SETS
 
 N1, N2 = 1800, 2604          # feature lengths -> gamma="scale" equals 1/N after scaling
 
@@ -83,12 +83,12 @@ def confirm2(ctx, seeds):
 
 
 # round 3 (methods.py): screening leaders, registered as feature sets for the full cascade
-F.FEATURE_SETS["s1_p3_gabor"] = S.build(dict(S.P3B, blocks=("gabor",)))
-F.FEATURE_SETS["s1_p3_blackhat"] = S.build(dict(S.P3B, channels=S.P3B["channels"] + ("blackhat:s18",)))
-F.FEATURE_SETS["s1_p3_redclose"] = S.build(dict(S.P3B, channels=("gray:s18", "redclose:s18")))
-F.FEATURE_SETS["digit_v2_bh"] = S.build2(dict(S.D2, whole=dict(channels=("blackhat:s18",))))
-F.FEATURE_SETS["s1_p3_ltp"] = S.build(dict(channels=S.P3B["channels"], blocks=("ltp",)))    # LTP instead of LBP
-F.FEATURE_SETS["s1_p3_lpq"] = S.build(dict(channels=S.P3B["channels"], blocks=("lpq",)))    # LPQ instead of LBP
+FEATURE_SETS["s1_p3_gabor"] = S.build(dict(S.P3B, blocks=("gabor",)))
+FEATURE_SETS["s1_p3_blackhat"] = S.build(dict(S.P3B, channels=S.P3B["channels"] + ("blackhat:s18",)))
+FEATURE_SETS["s1_p3_redclose"] = S.build(dict(S.P3B, channels=("gray:s18", "redclose:s18")))
+FEATURE_SETS["digit_v2_bh"] = S.build2(dict(S.D2, whole=dict(channels=("blackhat:s18",))))
+FEATURE_SETS["s1_p3_ltp"] = S.build(dict(channels=S.P3B["channels"], blocks=("ltp",)))    # LTP instead of LBP
+FEATURE_SETS["s1_p3_lpq"] = S.build(dict(channels=S.P3B["channels"], blocks=("lpq",)))    # LPQ instead of LBP
 
 
 def confirm3(ctx, seeds):

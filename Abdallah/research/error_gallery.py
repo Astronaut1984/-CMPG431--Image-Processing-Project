@@ -2,8 +2,8 @@
 error_gallery.py — contact sheet of the images a configuration still gets wrong
 (out-of-fold predictions saved by evaluate.score), for failure analysis.
 
-    python error_gallery.py --data "<Training Set>" --result results/confirm3.json \
-        --config "P3 final" --seed 0 --out Docs/img/errors.jpg
+    python -m research.error_gallery --data "<Training Set>" --result research/results/confirm3.json \
+        --config "P3 final" --seed 0 --out Docs/img/errors.jpg        (from Abdallah/)
 
 Each tile: the original image, caption "true>pred" and the track id.
 """
@@ -15,7 +15,7 @@ import pathlib
 import cv2
 import numpy as np
 
-from data import load_training_set
+from pipeline.data import load_training_set
 
 NAMES = {0: "20", 1: "30", 2: "trk", 3: "pri", 4: "ahd"}          # short: fits under a 96 px tile
 

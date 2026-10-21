@@ -1,7 +1,7 @@
 """
 sweep.py — wide search over pipeline variations, one factor at a time.
 
-    python sweep.py --data "<Training Set.zip>" --stage features1 --tag run1
+    python -m research.sweep --data "<Training Set>" --stage features1 --tag run1   (from Abdallah/)
     (stages: features1, model1, augment, features2, features1b, features2b,
      and round 3: clean3, features3, families3, model3, features2c, augment3, augment2c)
 
@@ -18,7 +18,7 @@ Protocol (identical for every variant, so they are comparable):
     validation image with one random synthetic defect, fixed per image).
   * features1 / model1 / augment: stage 1 only (5 classes).
     features2: Speed 20 vs 30 specialist only, scored on true 0/1 images.
-Results go to results/sweep_<stage>_<tag>.json (never silently resumed).
+Results go to research/results/sweep_<stage>_<tag>.json (never silently resumed).
 """
 
 import argparse
@@ -39,11 +39,12 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, Normalizer, StandardScaler
 from sklearn.svm import SVC
 
-import augment as A
-import evaluate as E
-import features as F
-import methods as M
-from data import load_training_set
+from pipeline import augment as A
+from pipeline.data import load_training_set
+from pipeline.images import crop_border, to_bgr
+from research import evaluate as E
+from research import methods as M
+from research.variants import symbol
 
 FOLD_JOBS = 3                       # concurrent folds (memory)
 
@@ -143,8 +144,8 @@ def build(p):
 
     def fn(img, crop=None):
         cr = p["crop"] if crop is None else crop
-        bgr = F.to_bgr(img)
-        sign = M.hough_crop(bgr, cr) if p["locate"] == "hough" else F.crop_border(bgr, cr)
+        bgr = to_bgr(img)
+        sign = M.hough_crop(bgr, cr) if p["locate"] == "hough" else crop_border(bgr, cr)
         if p["clean"] != "none":
             sign = M.CLEAN[p["clean"]](sign)
         S = p["size"]
@@ -219,7 +220,7 @@ def build2(p):
         cr = p["crop"] if crop is None else crop
         S = p["zoom"]
         interp = cv2.INTER_CUBIC if p["interp"] == "cubic" else cv2.INTER_AREA
-        sign = cv2.resize(F.crop_border(F.to_bgr(img), cr), (S, S), interpolation=interp)
+        sign = cv2.resize(crop_border(to_bgr(img), cr), (S, S), interpolation=interp)
         gray = cv2.cvtColor(sign, cv2.COLOR_BGR2GRAY)
         y0, y1, x0, x1 = p["band"]
         band = gray[int(y0 * S):int(y1 * S), int(x0 * S):int(x1 * S)]
@@ -237,7 +238,7 @@ def build2(p):
         if p["thumb"]:
             parts.append(cv2.resize(band, p["thumb"], interpolation=cv2.INTER_AREA).ravel())
         if p["symbol"]:
-            parts.append(F.symbol_features(img, cr))
+            parts.append(symbol(img, cr))
         if p["extras2"]:                             # round 3: LBP / zoning / Gabor / Hu of the digit
             parts.append(M.digit_extras(band, band[:, :band.shape[1] // 2 + 2], p["extras2"]))
         if p["whole"]:                               # round 3: whole-sign stage-1 style features too
@@ -360,11 +361,11 @@ class Ctx:
         for i in i20:
             for j in range(10):                      # this sign's "2" pasted into a Speed 30 sign
                 h = int(rng.choice(i30))
-                pool.append(A.transplant(self.images[h], self.images[i])); src.append(i); src2.append(h)
+                pool.append(M.transplant(self.images[h], self.images[i])); src.append(i); src2.append(h)
                 kind.append("tp20"); rank.append(j)
             for j in range(10):                      # a Speed 30 "3" pasted into this Speed 20 sign
                 d = int(rng.choice(i30))
-                pool.append(A.transplant(self.images[i], self.images[d])); src.append(d); src2.append(i)
+                pool.append(M.transplant(self.images[i], self.images[d])); src.append(d); src2.append(i)
                 kind.append("tp30"); rank.append(j)
         self.src2 = np.array(src2)
         self.pool, self.src, self.kind, self.rank = pool, np.array(src), np.array(kind), np.array(rank)
@@ -530,8 +531,8 @@ def features1b_variants():
 
 
 # ============================================================================ round 3 (methods.py)
-P3B = dict(channels=("gray:s18", "red:s18"), extras=("lbp_r2_g4",))   # final stage-1 features (= F.stage1_features_signed_lbp)
-D2 = dict(contrast="eq", cells=(8,), symbol=True)                      # final digit features (= F.stage2_features_v2)
+P3B = dict(channels=("gray:s18", "red:s18"), extras=("lbp_r2_g4",))   # final stage-1 features (= pipeline.features.stage1_features)
+D2 = dict(contrast="eq", cells=(8,), symbol=True)                      # final digit features (= pipeline.features.digit_features)
 
 
 def clean3_variants():
@@ -621,7 +622,7 @@ def features2d_variants():
 
 
 def augment3_variants():
-    """Digit transplant (augment.transplant) vs plain jitter for the rare Speed 20 class."""
+    """Digit transplant (methods.transplant) vs plain jitter for the rare Speed 20 class."""
     return {
         "base: jitter x10":                 {},
         "+ transplant 2->30 x5":            dict(tp20=5),
