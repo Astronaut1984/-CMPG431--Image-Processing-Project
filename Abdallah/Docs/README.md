@@ -5,6 +5,7 @@
 - The final model file is **9.7 MB** and takes **about 2 ms per image** on a CPU.
 - About 205 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
   - Round 3 (7.10–7.12) added about 75 more: image clean-up, 8 more feature families, 12 more classifiers and a digit-transplant augmentation. **None beat the final pipeline** once checked on the full two-stage pipeline.
+  - An open, unguided review (7.13) judged it strong but **not** at the classical limit. Its 5 proposed next experiments are listed there.
 - The remaining mistakes are mostly images where the defect destroys the information: tiny far-away signs, an occluder over the "2", glare over the whole sign ([section 5.1](#51-what-the-remaining-mistakes-look-like)).
 
 ![pipeline](img/pipeline.svg)
@@ -41,6 +42,7 @@ $$F1_c = \frac{2\,P_c R_c}{P_c + R_c}, \qquad \text{weighted }F1 = \sum_c \frac{
   - Final candidates are repeated with **3 different shuffles**. A change is accepted only if it **helps on every shuffle**.
 - Augmented copies are made **only from training-fold images**, so no validation image is ever seen in training.
 - **Stress test:** every validation image is also scored after one fake defect: glare, occlusion, blur, noise, darkness or uneven light. The brief says the hidden test set contains such defects.
+  - Limits: each image gets one defect from our own generator, and the same damaged copies are reused on every shuffle. The fake occlusion is a strip entering from one edge, while the dataset's own occluders are polygons across the middle. So the stress score measures robustness to *our* defects, not to defects in general.
 - Caveat: about 205 variants were compared on these same images, so the final score is slightly optimistic. Gains smaller than about 0.001 (about 7 images) are treated as ties. Round 3 showed why: the best of ~20 specialist variants won by 3 images on the first 3 shuffles and tied on 3 new ones (7.11).
 
 ---
@@ -67,7 +69,7 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
    - It lights up the red rims (20, 30, trucks and the red-bordered priority triangle) and the red truck symbol. The blue "go straight" sign stays dark.
    - Without it, errors doubled (gray only: 136 vs 68). Other colour spaces (Lab, YCrCb, saturation, a blue map) were all worse.
 3. **LBP texture** (Local Binary Patterns, 944 numbers).
-   - Each pixel is compared with 8 neighbours 2 px away, which gives an 8-bit pattern.
+   - Each pixel is compared with 8 neighbours on a 5×5 square around it (2 px away straight across, 2.8 px on the diagonals), which gives an 8-bit pattern. This is the square variant of LBP, not the classic circular one that interpolates between pixels.
    - The patterns are counted as 59 "uniform" types in each cell of a 4×4 grid.
    - This captures fine stroke texture, such as digit thickness, that HOG blurs.
 
@@ -113,7 +115,7 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 | Model size | no PCA, PCA 96/128/384, whitening | PCA 192: same accuracy, 5× smaller |
 | Hard pair | 3-class specialist, ring alignment, raw pixels, many band settings; digit LBP / zoning / Gabor / Hu; whole-sign features; 7 other classifiers | binary RBF SVM on equalised digit + symbol (32 pair errors; nothing beat it) |
 | Speed 20 data | jitter ×0/3/5/10, digit transplant (paste a real "2" into Speed 30 signs) | jitter ×10; transplants made it worse (40 vs 32 pair errors) |
-| Ensembles | 3-model vote (best combo from screening); fixed SVM + LDA + forest vote; one SVM per feature block | no gain; the searched one was search luck, the fixed ones lost |
+| Ensembles | 3-model vote (best combo from screening); fixed SVM + LDA + forest vote; one SVM per feature block | no gain shown: the searched one's gain is unproven (best of ~3,600 tries), the fixed ones lost |
 
 ### 4.1 Each feature family on its own
 
@@ -160,7 +162,8 @@ Per-class scores from the same matrix:
 | 4 Straight | 1,200 | 99.9% | 100% | 1.000 |
 | **All** | **6,960** | | **accuracy 99.39%** | **weighted 0.9939** |
 
-- Accuracy on damaged images, by defect: uneven light 99.1%, occlusion 99.3%, dark 98.6%, blur 98.4%, noise 97.9%, glare 96.8% (the weakest).
+- Accuracy on damaged images, by defect: uneven light 99.1%, occlusion 99.3%, dark 98.6%, blur 98.4%, noise 97.9%, glare 96.8% (the weakest). These use our own fake defects (see the limits in section 2).
+- **The headline depends on the class mix.** Keeping each class's behaviour the same but making the 5 classes equally common gives weighted F1 **0.980** instead of 0.994, because Speed 20 (the weakest class) would then count far more. The hidden test's class mix is unknown.
 - The remaining weak spot is **Speed 20 read as 30**: about 9% of Speed 20 images.
   - With only 7 real Speed 20 signs, this number has a wide margin of error.
 - Round 3 re-ran this exact configuration and got the identical numbers (`research/results/confirm3.json`), so the evaluation is reproducible.
@@ -171,12 +174,14 @@ All 43 out-of-fold mistakes of the final pipeline (shuffle 1). Caption: true > p
 
 ![errors](img/errors.jpg)
 
-- **They come from few signs.** 23 of 232 physical signs cause all 43 mistakes. One blurred, washed-out Speed 30 sign (track 14) alone causes 7.
+- **They come from few signs, but from every Speed 20 sign.** 23 of 232 physical signs cause all 43 mistakes, including all 7 Speed 20 signs. One blurred, washed-out Speed 30 sign (track 14) alone causes 7.
+- **Many fail every time.** Across the 3 shuffles, 55 different images fail at least once and 31 fail every time.
 - **They are small, far-away images.** 39 of 43 are smaller than the median image (43 px). At about 28 px, the "2" and the "3" are only a few pixels wide.
 - **Speed 20 read as 30 (17):** in about 12 of them (counted by eye), a dark occluder that is part of the dataset image lies across the "2". The defect hides the only thing that differs.
 - **Speed 30 read as 20 (15):** mostly the blurred track above, plus the first, tiniest frame of otherwise easy signs.
 - **Speed 30 read as trucks (6), and the rest:** frames where large white glare blobs cover almost the whole sign, or nearly black frames.
-- So what is left is mostly lost information, not a wrong feature or classifier choice. Round 3 (7.10) tried more than 70 alternatives to check this, and none fixed it.
+- **Small images fail about 10 times as often:** 1.1% of images under 43 px vs 0.1% of larger ones. Size goes together with distance, blur and defect strength, so this is a link, not proof of the cause.
+- Many of these look like lost information (the digit is covered or washed out), but some still show a readable digit. Whether they are recoverable has not been tested; a blind test, people labelling them without seeing the answer, would show it. Round 3 (7.10) tried more than 70 alternatives, and none fixed them.
 
 ---
 
@@ -324,7 +329,7 @@ How to read this:
 
 ### 7.8 Ensemble check
 - Several screening variants make *different* mistakes. The best 3-model vote found reached 46 vs 53 for the best single model.
-- ❌ Not used. That trio was the best of ~3,600 combinations, so its gain is mostly luck of the search. It would also triple the model size and run time and make the code harder to change in the 2-hour task. Codex agreed.
+- ❌ Not used. That trio was the best of ~3,600 combinations, so its gain is unproven: picking the best of that many is expected to look good by chance. It would also triple the model size and run time and make the code harder to change in the 2-hour task. Codex agreed.
 
 ### 7.9 Engineering notes found along the way
 - OpenCV CLAHE objects are not safe to share between threads, so they're now created per image.
@@ -366,7 +371,7 @@ Speed 20 vs 30 step (pair errors, base 32):
 - **Digit transplant** (a real "2" pasted into Speed 30 signs, contrast-matched, `research/methods.py` → `transplant`): ×5 40, ×10 40, both directions 41, instead of jitter 34 ❌
   - A transplant is used only when both its signs are in the training fold, so in each fold only about 80% survive. "×5" is really about ×4.
   - Speed 20 recall did not improve (20 → 30 stayed at 14–16). Only Speed 30 got worse.
-  - So the problem is how varied the "2" itself looks across signs, not the background around it. Seven real signs are too few, and a pasted "2" doesn't add new "2"s.
+  - One likely reason: the problem is how varied the "2" itself looks across signs, and a pasted "2" doesn't add new "2"s. Other explanations were not ruled out: visible seams, imperfect alignment, low-quality donor images, or a different stroke size between signs.
 - In stage 1 the same transplants look good (62 → 47–52 errors, damaged images 0.978 → 0.981). But the mistakes outside the pair barely move (13 → 11–13). The gain is 20/30 swaps that stage 2 overrides. Full-pipeline check in 7.11.
 
 ![round 3 summary](img/round3.svg)
@@ -412,3 +417,33 @@ Not acted on, with the reason:
 - **Uppercase `.PNG`:** the brief says names ending in `.png`, so only those are read.
 
 The review's conclusion matched: keep P3 unchanged, and nothing in the numbers looked implausible.
+
+### 7.13 Open review: "is this the best classical result?" (Codex, gpt-6-astra, high reasoning)
+Codex got the brief, the data facts, every raw result, the code and the error gallery, but no conclusions. It was asked to judge freely and propose unconventional ideas. Every number it quoted was checked and is correct.
+
+**Its verdict:** a strong pipeline with diminishing returns, but **not** at the classical limit. It expects small further gains on images like these, and the bigger open question is robustness to *different* defects in the hidden set. It was "roughly 80% confident" in this, as expert judgment.
+
+**Evidence it found that we had not stated** (now in sections 2 and 5):
+- Images under 43 px fail about 10× as often as larger ones (1.1% vs 0.1%).
+- All 7 Speed 20 signs have at least one mistake.
+- 31 images fail on every shuffle.
+- With equally common classes, the same model would score 0.980, not 0.994.
+- Our fake occlusion (an edge strip) does not look like the dataset's own occluders (polygons across the middle).
+- The same damaged copies are reused on every shuffle.
+
+**Its top 5 next experiments (not yet run):**
+1. **More realistic defects in training:** occluders across the middle and thin diagonal ones, clipped glare, blur then downsampling, occasional combinations. Same number of copies. Judge them on a separate, pre-defined challenge set, not on the generator used for training.
+2. **Average the specialist's score over the 12%, 15% and 18% crops** at prediction time. The model already trained on all three; no retraining needed.
+3. **Let stage 1's opinion count in the 20 vs 30 decision.** A tiny logistic model combining both stages' scores, trained only on out-of-fold scores.
+4. **A digit template matcher:** "which digit could have produced these pixels after blur and occlusion", allowing small shifts and ignoring badly matching patches. The most unusual idea, and the costliest to build and defend.
+5. **One fixed, pre-declared blend** of the current specialist and the black-hat one, since they fail on different images.
+
+Further ideas: low-resolution copies made from clearer frames of the same training signs; separate PCA per feature block in the specialist; a careful "speed sign vs truck" rescue for the 6 Speed 30 → trucks mistakes.
+
+**What it said is weak in our process:**
+- The validation images are used up after ~205 comparisons. New shuffles test stability, not new data.
+- "Better on every shuffle" and "under 7 images is a tie" are rules of thumb, not real uncertainty estimates.
+- The stage-2 threshold maximises 20/30 accuracy, not the full weighted F1. It agreed this matters little (about 1.3 images).
+- It also corrected some wording, now fixed in this report: LBP is the square variant; transplants and the searched ensemble are "unproven", not "proved luck"; "lost information" is a judgment that would need a blind test.
+
+**Its single most important change:** wire the repo root to this pipeline before Phase 0 (team decision, section 6). For the model itself, the realistic-defect training in idea 1.

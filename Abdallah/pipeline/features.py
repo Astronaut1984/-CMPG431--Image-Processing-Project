@@ -53,8 +53,9 @@ UNIFORM_LUT = _uniform_lut()
 
 
 def lbp_histograms(gray, radius=2, grid=4):
-    """Compare each pixel with 8 neighbours `radius` px away (1 = neighbour as bright or
-    brighter), count the 59 pattern types in each cell of a grid x grid layout -> 59 * grid^2."""
+    """Compare each pixel with its 8 neighbours on a square `radius` px out (diagonals are
+    radius * 1.41 px away; no interpolation, unlike circular LBP). 1 = neighbour as bright or
+    brighter. Count the 59 pattern types in each cell of a grid x grid layout -> 59 * grid^2."""
     r = radius
     g = gray.astype(np.int16)
     centre = g[r:-r, r:-r]
