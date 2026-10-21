@@ -105,3 +105,67 @@ def corrupt(img, rng, name=None):
     if name is None:
         name = list(DEFECTS)[rng.integers(len(DEFECTS))]
     return DEFECTS[name](img, rng)
+
+
+# ----------------------------------------------------------------------------- realistic defects
+# Added in round 4 (Docs/README.md 7.15): the dataset's own occluders are polygons across
+# the sign, glare is often clipped, and far-away signs are tiny. These copy that.
+
+def polygon_occluder(img, rng):
+    """Dark convex polygon over the sign centre."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    cx, cy = w / 2 + rng.uniform(-.12, .12) * w, h / 2 + rng.uniform(-.12, .12) * h
+    half = rng.uniform(.15, .25) * s
+    pts = np.stack([cx + rng.uniform(-half, half, 6), cy + rng.uniform(-half, half, 6)], 1).astype(np.int32)
+    out = img.copy()
+    cv2.fillConvexPoly(out, cv2.convexHull(pts), tuple(int(v) for v in rng.integers(0, 70, 3)))
+    return out
+
+
+def thin_bars(img, rng):
+    """1-2 straight dark bars across the sign (poles, wires)."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    out = img.copy()
+    for _ in range(int(rng.integers(1, 3))):
+        a = rng.uniform(0, np.pi)
+        cx, cy = w / 2 + rng.uniform(-.2, .2) * s, h / 2 + rng.uniform(-.2, .2) * s
+        d = np.array([np.cos(a), np.sin(a)]) * s
+        cv2.line(out, (int(cx - d[0]), int(cy - d[1])), (int(cx + d[0]), int(cy + d[1])),
+                 tuple(int(v) for v in rng.integers(0, 60, 3)), max(1, int(round(rng.uniform(.02, .05) * s))))
+    return out
+
+
+def hard_glare(img, rng):
+    """Clipped, nearly opaque bright disc (glare() above is a soft blend)."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    mask = np.zeros((h, w), np.float32)
+    centre = (int(w / 2 + rng.uniform(-.25, .25) * s), int(h / 2 + rng.uniform(-.25, .25) * s))
+    cv2.circle(mask, centre, max(1, int(rng.uniform(.08, .18) * s)), 1.0, -1)
+    a = cv2.GaussianBlur(mask, (0, 0), 1.0)[..., None]
+    return np.clip(img.astype(np.float32) * (1 - a) + rng.uniform(235, 255) * a, 0, 255).astype(np.uint8)
+
+
+def low_res(img, rng):
+    """Shrink to a 14-24 px sign and enlarge again: a far-away sign."""
+    h, w = img.shape[:2]
+    t = int(rng.integers(14, 25))
+    if min(h, w) <= t:
+        return img
+    f = t / min(h, w)
+    small = cv2.resize(img, (max(1, round(w * f)), max(1, round(h * f))), interpolation=cv2.INTER_AREA)
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
+def training_defect(img, rng):
+    """The defect given to each training copy: half the time one of the 6 defects above,
+    otherwise a polygon occluder, thin bars, hard glare, low resolution, or low resolution
+    followed by glare / noise / uneven light."""
+    if rng.random() < 0.5:
+        return corrupt(img, rng)
+    k = int(rng.integers(5))
+    if k == 4:
+        return DEFECTS[("glare", "noise", "uneven_light")[int(rng.integers(3))]](low_res(img, rng), rng)
+    return (polygon_occluder, thin_bars, hard_glare, low_res)[k](img, rng)

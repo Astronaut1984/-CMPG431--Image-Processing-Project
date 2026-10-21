@@ -17,6 +17,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC, LinearSVC
 
+from pipeline.classifier import pair_score
+
 
 def make_svm(C=10.0, gamma="scale", kind="rbf", pca=None):
     steps = [StandardScaler()]
@@ -44,18 +46,30 @@ class Cascade:
             self.stage2 = make_svm(self.C2, self.g2, "rbf", self.pca2).fit(X2, y2)
         return self
 
-    def stage2_score(self, X2):
-        """Binary spec only: >0 means spec[1] (Speed 30), <0 means spec[0] (Speed 20)."""
-        return self.stage2.decision_function(X2)
+    fusion = None                       # round 4, idea 3: logistic model on (stage-1, stage-2) scores
 
-    def predict_features(self, X1, X2=None):
+    def stage2_score(self, X2, X2_more=()):
+        """Binary spec only: >0 means spec[1] (Speed 30), <0 means spec[0] (Speed 20).
+        X2_more: the same images at other crops; the scores are averaged (round 4, idea 2)."""
+        return np.mean([self.stage2.decision_function(X) for X in (X2, *X2_more)], axis=0)
+
+    def predict_features(self, X1, X2=None, X2_more=()):
         pred = self.stage1.predict(X1).astype(int)
         if self.use_stage2:
             routed = np.isin(pred, self.spec)
             if routed.any():
                 if len(self.spec) == 2:
                     a, b = self.spec
-                    pred[routed] = np.where(self.stage2_score(X2[routed]) < self.threshold, a, b)
+                    s2 = self.stage2_score(X2[routed], [X[routed] for X in X2_more])
+                    if self.fusion is not None:
+                        z = np.c_[pair_margin(self.stage1, X1[routed]), s2]
+                        pred[routed] = np.where(self.fusion.predict(z) == 1, b, a)
+                    else:
+                        pred[routed] = np.where(s2 < self.threshold, a, b)
                 else:
                     pred[routed] = self.stage2.predict(X2[routed]).astype(int)
         return pred
+
+
+# Stage 1's own Speed 20 vs 30 score (round 4, idea 3), shared with the pipeline.
+pair_margin = pair_score

@@ -137,11 +137,42 @@ def confirm3e(ctx, seeds):
             "Q7 P3 with LPQ instead of LBP": dict(P3, s1="s1_p3_lpq")}
 
 
+def confirm4(ctx, seeds):
+    """Round 4: ideas 1-3 of the open review (Docs 7.13), each alone, plan fixed in Docs 7.14.
+    Every config is also scored on the frozen challenge set (challenge.py)."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    rare, defect2 = ctx["kind"] == "rare", ctx["kind"] == "defect2"
+    return {
+        "P3 final":                               P3,
+        "R1 realistic training defects":          dict(P3, aug_mask=rare | defect2),
+        "R2 specialist averaged over 3 crops":    dict(P3, tta=True),
+        "R3 stage-1 + stage-2 scores combined":   dict(P3, fusion=True),
+    }
+
+
+def confirm4b(ctx, seeds):
+    """Rule 3 of the round-4 plan: the two ideas that passed on shuffles 0-2 (R1, R3), re-checked
+    on NEW shuffles 3-5, plus both together (added after seeing round-4 results)."""
+    c = confirm4(ctx, seeds)
+    both = dict(c["R1 realistic training defects"], fusion=True)
+    return {"P3 final": c["P3 final"], "R1 realistic training defects": c["R1 realistic training defects"],
+            "R3 stage-1 + stage-2 scores combined": c["R3 stage-1 + stage-2 scores combined"],
+            "R1+R3 both": both}
+
+
+def confirm4c(ctx, seeds):
+    """R1 and R3 together on the original shuffles 0-2 (to compare with confirm4)."""
+    return {"R1+R3 both": confirm4b(ctx, seeds)["R1+R3 both"]}
+
+
 EXPERIMENTS = {"confirm": confirm, "confirm2": confirm2, "svm_grid": svm_grid, "recheck": recheck,
                "recheck2": recheck2, "hog64": hog64, "confirm3": confirm3, "confirm3b": confirm3b,
-               "confirm3c": confirm3c, "confirm3d": confirm3d, "confirm3e": confirm3e}
-FIRST_SEED = {"confirm3d": 3}                 # default first shuffle when --first-seed is not given
+               "confirm3c": confirm3c, "confirm3d": confirm3d, "confirm3e": confirm3e,
+               "confirm4": confirm4, "confirm4b": confirm4b, "confirm4c": confirm4c}
+FIRST_SEED = {"confirm3d": 3, "confirm4b": 3}                 # default first shuffle when --first-seed is not given
 TRANSPLANT = {"confirm3b": 5}                 # digit transplants per Speed 20 image and direction
+ROUND4 = {"confirm4", "confirm4b", "confirm4c"}                         # realistic-defect pool + challenge set + extra crops
 SETS = {"confirm": ("s1", "s1_lbp", "s1_signed_lbp", "digit", "digit_v2"),
         "confirm2": ("s1_signed_lbp", "s1_signed_lbpsqrt", "s1_redsigned_lbp", "digit_v2"),
         "svm_grid": ("s1", "digit"), "recheck": ("s1", "digit", "symbol"),
@@ -149,7 +180,8 @@ SETS = {"confirm": ("s1", "s1_lbp", "s1_signed_lbp", "digit", "digit_v2"),
         "confirm3": ("s1_signed_lbp", "s1_p3_gabor", "s1_p3_blackhat", "s1_p3_redclose", "digit_v2"),
         "confirm3b": ("s1_signed_lbp", "digit_v2"), "confirm3c": ("s1_signed_lbp", "digit_v2_bh"),
         "confirm3d": ("s1_signed_lbp", "digit_v2", "digit_v2_bh"),
-        "confirm3e": ("s1_p3_ltp", "s1_p3_lpq", "digit_v2")}
+        "confirm3e": ("s1_p3_ltp", "s1_p3_lpq", "digit_v2"), "confirm4": ("s1_signed_lbp", "digit_v2"),
+        "confirm4b": ("s1_signed_lbp", "digit_v2"), "confirm4c": ("s1_signed_lbp", "digit_v2")}
 
 
 def main():
@@ -160,7 +192,8 @@ def main():
     ap.add_argument("--first-seed", type=int, default=None,
                     help="shuffles first_seed .. first_seed+seeds-1 (default: FIRST_SEED or 0)")
     args = ap.parse_args()
-    ctx = E.prepare(args.data, SETS[args.which], k_transplant=TRANSPLANT.get(args.which, 0))
+    ctx = E.prepare(args.data, SETS[args.which], k_transplant=TRANSPLANT.get(args.which, 0),
+                    round4=args.which in ROUND4)
     res = {}
     for name, cfg in EXPERIMENTS[args.which](ctx, args.seeds).items():
         first = FIRST_SEED.get(args.which, 0) if args.first_seed is None else args.first_seed

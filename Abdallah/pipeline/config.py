@@ -22,6 +22,7 @@ SVM_C = 10.0         # RBF SVM regularisation, both stages
 PCA_DIMS = 192       # numbers kept by PCA before each SVM
 PAIR = (0, 1)        # stage 2 re-decides every image stage 1 calls Speed 20 or Speed 30
 FALLBACK_LABEL = 1   # label for an unreadable image: Speed 30, the most common class
+COMBINER_C = 1.0     # regularisation of the logistic model weighing stage 1 vs the specialist
 
 # ---------------------------------------------------------------- training data
 K_RARE = 10                  # extra jittered copies of each Speed 20 image (only 7 real signs)

@@ -1,11 +1,12 @@
 # Traffic Sign Recognition: Abdallah's Pipeline
 
-**Result:** weighted F1 **0.9939** on honest, track-grouped cross-validation. That's about **43 mistakes out of 6,960 images**, averaged over 3 different splits.
+**Result:** weighted F1 **0.9949** on honest, track-grouped cross-validation. That's about **35 mistakes out of 6,960 images**, averaged over 3 different splits; on 3 further splits it is 0.9942 (40 mistakes).
+- On a separate **challenge set of unfamiliar defects** it scores 0.894 (section 7.15). That is the more realistic warning for the hidden test.
 - It uses only classical image processing (crop, histogram equalisation, a colour map, HOG, LBP) and classical ML (SVMs with PCA).
-- The final model file is **9.7 MB** and takes **about 2 ms per image** on a CPU.
+- The final model file is **10.0 MB** and takes **about 2 ms per image** on a CPU.
 - About 205 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
   - Round 3 (7.10–7.12) added about 75 more: image clean-up, 8 more feature families, 12 more classifiers and a digit-transplant augmentation. **None beat the final pipeline** once checked on the full two-stage pipeline.
-  - An open, unguided review (7.13) judged it strong but **not** at the classical limit. Its 5 proposed next experiments are listed there.
+  - An open, unguided review (7.13) judged it strong but **not** at the classical limit. Two of its ideas were adopted in round 4 (7.14–7.15): realistic training defects, and letting stage 1's opinion count in the 20 vs 30 decision. Together: 43 → 35–40 mistakes, challenge 0.886 → 0.894.
 - The remaining mistakes are mostly images where the defect destroys the information: tiny far-away signs, an occluder over the "2", glare over the whole sign ([section 5.1](#51-what-the-remaining-mistakes-look-like)).
 
 ![pipeline](img/pipeline.svg)
@@ -84,14 +85,25 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
   - Take the **digit band** (rows 20–80%, columns 8–92%) and **equalise** it.
   - Compute HOG (8 px cells) of the **left digit**, the "2" or "3", plus a 24×14 thumbnail of the band.
   - Add fine HOG (4 px cells) and a thumbnail of the **sign centre** ("symbol" features).
-- Then `StandardScaler` → PCA 192 → RBF SVM. It predicts **Speed 20 if the SVM score is below $t$**.
-  - $t$ is picked by grouped CV on training data only. It came out at $t = -0.05$, which is basically 0.
+- Then `StandardScaler` → PCA 192 → RBF SVM, which gives a **specialist score**.
+- **The 20 vs 30 decision weighs two opinions** (adopted in round 4):
+  - the specialist score;
+  - stage 1's own Speed 20 vs 30 score. A 5-class SVM is ten two-class SVMs, and this is the one trained on Speed 20 and Speed 30 only.
+  - A small logistic model weighs them. It is fitted in `train.py` on out-of-fold scores (each score comes from a model that never saw that sign), and the two opinions get about equal weight (−2.85 and +2.69).
+  - Before round 4 the specialist decided alone, with a threshold of −0.05. Combining the two cut mistakes from 43 to 37 (7.15).
 - These choices cut 20/30 mistakes from 47 to 32 when the step was tested alone.
 
 ### 3.5 Training data
 - **Speed 20 copies ×10:** small rotation (±8°), scale (0.92–1.08), shift (±4%), gamma (0.6–1.6) and an occasional light blur.
-- **One "defect" copy of every image:** glare, occlusion (10–25% of the sign), focus or motion blur, noise, darkness, or a lighting ramp.
-  - This doesn't change the clean score, but without it the damaged-image score drops from 0.975 to 0.936.
+- **One "defect" copy of every image** (`pipeline/augment.py`, `training_defect`):
+  - Half the time it is one of the original six: soft glare, an occluding strip from the edge (10–25% of the sign), focus or motion blur, noise, darkness, or a lighting ramp.
+  - Otherwise it is one of the round-4 "realistic" defects, which copy what the dataset's own defects look like:
+    - a dark polygon across the centre;
+    - thin dark bars;
+    - a hard, clipped glare disc;
+    - a low-resolution copy (shrunk to 14–24 px and enlarged again);
+    - low resolution plus glare, noise or uneven light.
+  - Defect copies don't change the clean score much. But without any, the damaged-image score drops from 0.975 to 0.936. The realistic ones raise the challenge score (blob occluders 84 → 89%, glare 95 → 97%).
 - **Multi-crop copies:** every image again with a 12% and an 18% crop, so off-centre signs are handled.
 - In total there are **29,940 training rows** built from 6,960 images.
 
@@ -134,20 +146,25 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 
 ---
 
-## 5. Final scores (track-grouped CV, 3 shuffles)
+## 5. Final scores (track-grouped CV)
 
-| Pipeline | Weighted F1 per shuffle | Mistakes (mean) | Damaged images (F1) |
-| --- | --- | ---: | ---: |
-| Before the sweep (P0) | 0.9921 / 0.9919 / 0.9911 | 57.7 | 0.978 |
-| **Final (P3)** | **0.9938 / 0.9941 / 0.9937** | **42.7** | **0.983** |
+| Pipeline | Weighted F1 per shuffle | Mistakes (mean) | Damaged images (F1) | Challenge set (F1) |
+| --- | --- | ---: | ---: | ---: |
+| Before the sweep (P0), shuffles 0–2 | 0.9921 / 0.9919 / 0.9911 | 57.7 | 0.978 | – |
+| P3 (final until round 4), shuffles 0–2 | 0.9938 / 0.9941 / 0.9937 | 42.7 | 0.983 | 0.886 |
+| **Final (P3 + round 4), shuffles 0–2** | **0.9947 / 0.9949 / 0.9952** | **35.0** | **0.983** | **0.894** |
+| P3, new shuffles 3–5 | 0.9932 / 0.9939 / 0.9939 | 43.7 | 0.983 | 0.885 |
+| **Final, new shuffles 3–5** | **0.9941 / 0.9942 / 0.9944** | **40.0** | **0.983** | **0.895** |
 
-Confusion matrix of the final pipeline, **summed over the 3 shuffles** (each image counted 3 times, rows = true, columns = predicted):
+The final pipeline makes fewer mistakes than P3 on every one of the 6 shuffles, and scores higher on the challenge set on every one.
+
+Confusion matrix of the final pipeline, **summed over shuffles 0–2** (each image counted 3 times, rows = true, columns = predicted):
 
 | true \ pred | 0 | 1 | 2 | 3 | 4 | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **0** Speed 20 | 575 | 52 | 3 | 0 | 0 | 91.3% |
-| **1** Speed 30 | 43 | 6599 | 18 | 0 | 0 | 99.1% |
-| **2** No trucks | 2 | 1 | 6023 | 1 | 3 | 99.9% |
+| **0** Speed 20 | 583 | 44 | 3 | 0 | 0 | 92.5% |
+| **1** Speed 30 | 27 | 6615 | 18 | 0 | 0 | 99.3% |
+| **2** No trucks | 1 | 4 | 6022 | 0 | 3 | 99.9% |
 | **3** Priority | 2 | 3 | 0 | 3955 | 0 | 99.9% |
 | **4** Straight | 0 | 0 | 0 | 0 | 3600 | 100% |
 
@@ -155,32 +172,35 @@ Per-class scores from the same matrix:
 
 | Class | Images | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: | ---: |
-| 0 Speed 20 | 210 | 92.4% | 91.3% | 0.919 |
-| 1 Speed 30 | 2,220 | 99.2% | 99.1% | 0.991 |
+| 0 Speed 20 | 210 | 95.1% | 92.5% | 0.938 |
+| 1 Speed 30 | 2,220 | 99.2% | 99.3% | 0.993 |
 | 2 No trucks | 2,010 | 99.7% | 99.9% | 0.998 |
-| 3 Priority | 1,320 | 99.97% | 99.9% | 0.999 |
+| 3 Priority | 1,320 | 100% | 99.9% | 0.999 |
 | 4 Straight | 1,200 | 99.9% | 100% | 1.000 |
-| **All** | **6,960** | | **accuracy 99.39%** | **weighted 0.9939** |
+| **All** | **6,960** | | **accuracy 99.50%** | **weighted 0.9949** |
 
-- Accuracy on damaged images, by defect: uneven light 99.1%, occlusion 99.3%, dark 98.6%, blur 98.4%, noise 97.9%, glare 96.8% (the weakest). These use our own fake defects (see the limits in section 2).
-- **The headline depends on the class mix.** Keeping each class's behaviour the same but making the 5 classes equally common gives weighted F1 **0.980** instead of 0.994, because Speed 20 (the weakest class) would then count far more. The hidden test's class mix is unknown.
-- The remaining weak spot is **Speed 20 read as 30**: about 9% of Speed 20 images.
+- Accuracy on damaged images (our own fake defects, see the limits in section 2), by defect: uneven light 99.3%, occlusion 99.3%, dark 98.7%, blur 98.3%, noise 97.4%, glare 97.0%.
+- **On the challenge set** (unfamiliar defects, 7.15):
+  - Off-centre signs 64% and heavy JPEG 77% are the weak spots; neither is in the training recipe.
+  - Blob occluders 89%, two defects combined 90%; everything else 96–98%.
+- **The headline depends on the class mix.** Keeping each class's behaviour the same but making the 5 classes equally common gives weighted F1 **0.983** instead of 0.995, because Speed 20 (the weakest class) would then count far more. The hidden test's class mix is unknown.
+- The remaining weak spot is **Speed 20 read as 30**: about 7% of Speed 20 images (9% before round 4).
   - With only 7 real Speed 20 signs, this number has a wide margin of error.
-- Round 3 re-ran this exact configuration and got the identical numbers (`research/results/confirm3.json`), so the evaluation is reproducible.
+- Re-running a configuration gives identical numbers (P3: 7.7, 7.11 and round 4), so the evaluation is reproducible.
 
 ### 5.1 What the remaining mistakes look like
 
-All 43 out-of-fold mistakes of the final pipeline (shuffle 1). Caption: true > predicted, then the track (physical sign) number.
+All 37 out-of-fold mistakes of the final pipeline (shuffle 0, `research/results/confirm4c.json`). Caption: true > predicted, then the track (physical sign) number.
 
 ![errors](img/errors.jpg)
 
-- **They come from few signs, but from every Speed 20 sign.** 23 of 232 physical signs cause all 43 mistakes, including all 7 Speed 20 signs. One blurred, washed-out Speed 30 sign (track 14) alone causes 7.
-- **Many fail every time.** Across the 3 shuffles, 55 different images fail at least once and 31 fail every time.
-- **They are small, far-away images.** 39 of 43 are smaller than the median image (43 px). At about 28 px, the "2" and the "3" are only a few pixels wide.
-- **Speed 20 read as 30 (17):** in about 12 of them (counted by eye), a dark occluder that is part of the dataset image lies across the "2". The defect hides the only thing that differs.
-- **Speed 30 read as 20 (15):** mostly the blurred track above, plus the first, tiniest frame of otherwise easy signs.
+- **They come from few signs, but from every Speed 20 sign.** 22 of 232 physical signs cause all 37 mistakes, including all 7 Speed 20 signs.
+- **Many fail every time.** Across shuffles 0–2, 47 different images fail at least once and 26 fail every time (P3: 55 and 31).
+- **They are small, far-away images.** 34 of 37 are smaller than the median image (43 px). At about 28 px, the "2" and the "3" are only a few pixels wide.
+- **Speed 20 read as 30 (14):** in about 9 of them (counted by eye), a dark occluder that is part of the dataset image lies across the "2". The defect hides the only thing that differs.
+- **Speed 30 read as 20 (11):** a blurred, washed-out sign (track 14, 3 frames), very dark frames with bright streaks, and the first, tiniest frame of otherwise easy signs.
 - **Speed 30 read as trucks (6), and the rest:** frames where large white glare blobs cover almost the whole sign, or nearly black frames.
-- **Small images fail about 10 times as often:** 1.1% of images under 43 px vs 0.1% of larger ones. Size goes together with distance, blur and defect strength, so this is a link, not proof of the cause.
+- **Small images fail about 10 times as often:** 1.0% of images under 43 px vs 0.1% of larger ones. Size goes together with distance, blur and defect strength, so this is a link, not proof of the cause.
 - Many of these look like lost information (the digit is covered or washed out), but some still show a readable digit. Whether they are recoverable has not been tested; a blind test, people labelling them without seeing the answer, would show it. Round 3 (7.10) tried more than 70 alternatives, and none fixed them.
 
 ---
@@ -193,21 +213,22 @@ Two parts: **what runs at grading time** (top level and `pipeline/`) and **how i
 Abdallah/
 ├── predict.py           grader entry point: --input-dir, --output-csv
 ├── train.py             trains the final model on all images, saves model.joblib
-├── model.joblib         the final model (P3), 9.7 MB
+├── model.joblib         the final model, 10.0 MB
 ├── requirements.txt     the 5 packages, pinned to the versions the model was trained with
 ├── pipeline/            the final pipeline only
 │   ├── config.py        every setting in one place (crop, sizes, C, PCA, copies)
 │   ├── images.py        read an image, crop the border, the redness map
 │   ├── features.py      stage-1 features (whole sign) and stage-2 features (digits)
-│   ├── classifier.py    TwoStageSignClassifier: two scaler → PCA → SVM pipelines + threshold
-│   ├── augment.py       Speed 20 jitter and the 6 synthetic defects
+│   ├── classifier.py    TwoStageSignClassifier: two scaler → PCA → SVM pipelines + the 20/30 combiner
+│   ├── augment.py       Speed 20 jitter, the 6 original defects and the realistic ones
 │   ├── data.py          loads the training set (zip or folder) with track ids
-│   └── training.py      augmented copies, parallel feature extraction, stage-2 threshold
+│   └── training.py      augmented copies, parallel feature extraction
 ├── research/            how the choices were made (not used at grading time)
 │   ├── evaluate.py      full two-stage grouped CV + stress test
 │   ├── experiments.py   named full-pipeline comparisons (results/confirm*.json)
 │   ├── sweep.py         fast one-factor-at-a-time screening (results/sweep_*.json)
 │   ├── methods.py       round-3 alternatives: clean-up, other features and classifiers, transplant
+│   ├── challenge.py     the frozen challenge set of unfamiliar defects (round 4)
 │   ├── variants.py      every feature set the experiments name (old ones kept exactly as run)
 │   ├── cascade.py       the two-stage classifier with every option that was tried
 │   ├── error_gallery.py contact sheet of the images still classified wrong
@@ -461,3 +482,41 @@ Written and committed **before** any round-4 result existed, so the test cannot 
   1. Its main target improves on every shuffle. For idea 1 that is challenge weighted F1; for ideas 2–3 it is clean-image mistakes, by at least 3 on average.
   2. Nothing else gets materially worse: clean mistakes at most +3, challenge and old-stress F1 at most −0.002.
   3. It holds on new shuffles 3–5.
+
+### 7.15 Round 4 results (plan in 7.14; `research/results/confirm4*.json`)
+Shuffles 0–2, full two-stage pipeline. Mistakes are out of 6,960; "challenge" is the frozen challenge set, weighted F1.
+
+| Config | Mistakes per shuffle | Challenge F1 per shuffle | Old stress F1 | Rule check |
+| --- | --- | --- | --- | --- |
+| P3 (current) | 43 / 41 / 44 | 0.885 / 0.887 / 0.887 | 0.983 | baseline (identical to 7.11) |
+| 1 Realistic training defects | 44 / 41 / 41 | 0.891 / 0.893 / 0.893 | 0.983 | ✅ challenge up on every shuffle (+0.006) |
+| 2 Specialist averaged over 3 crops | 44 / 46 / 41 | 0.884 / 0.884 / 0.886 | 0.983 | ❌ no gain |
+| 3 Stage-1 + stage-2 scores combined | **37 / 38 / 36** | 0.888 / 0.887 / 0.887 | 0.984 | ✅ fewer mistakes on every shuffle (−5.7) |
+
+**The challenge set shows weaknesses the old stress test hid.** P3 drops from 0.994 to 0.886 on it. Accuracy by defect type:
+- Off-centre signs: **63%**
+- Heavy JPEG: **77%**
+- Blob occluders: 84%
+- Two defects combined: 90%
+- Glare: 95%
+- Everything else: 96–98%
+
+Realistic training defects fixed mostly what they imitate: blob occluders 84 → 89%, glare 95 → 97%. Off-centre framing and JPEG did not improve; neither appears in any training recipe.
+
+**Re-check on new shuffles 3–5** (rule 3) and the two ideas together (`confirm4b`, `confirm4c`). Testing them together was added after seeing the shuffle 0–2 results; it was not in the frozen plan.
+
+| Config | Mistakes, shuffles 0–2 | Mistakes, shuffles 3–5 | Challenge F1, 0–2 / 3–5 | Old stress F1 |
+| --- | --- | --- | --- | --- |
+| P3 | 43 / 41 / 44 | 47 / 42 / 42 | 0.886 / 0.885 | 0.983 |
+| 1 Realistic defects | 44 / 41 / 41 | 52 / 41 / 38 | 0.892 / 0.893 | 0.983 |
+| 3 Combined scores | 37 / 38 / 36 | 41 / 38 / 38 | 0.888 / 0.888 | 0.984 |
+| **1 + 3 together** | **37 / 35 / 33** | **41 / 40 / 39** | **0.894 / 0.895** | 0.983 |
+
+- Ideas 1 and 3 each passed all three pre-declared rules.
+- Together they beat P3 on all 6 shuffles, both on clean images and on the challenge set, with the old stress score unchanged (−0.0003). ✅ **Adopted as the new final pipeline.**
+- How it was moved into `pipeline/`:
+  - The defect recipe is moved unchanged; checked identical on 1,392 images with the same random seed.
+  - The combiner is fitted with 5-fold grouped CV in `train.py`. The research version used 3-fold CV inside each training fold.
+  - The final model's random draws differ from the research runs, because training is on all images. So its exact cross-validated score is not measured; the research runs above are the evidence.
+- Idea 2 (crop averaging) failed and was not re-checked.
+- Still unsolved: off-centre signs (64%) and heavy JPEG (77%). These are the clearest next steps, e.g. shift and compression copies in training, judged on the same challenge set.

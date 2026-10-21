@@ -9,6 +9,7 @@ research — how the final pipeline was chosen. Nothing here runs at grading tim
     variants.py      every feature set the experiments name (old ones kept as they ran)
     cascade.py       the two-stage classifier with all the options that were tried
     error_gallery.py contact sheet of the images still classified wrong
+    challenge.py     frozen challenge set of unfamiliar defects (round 4)
     results/         every result file (JSON); Docs/README.md section 7 summarises them
 
 Run from the Abdallah folder as modules, e.g.

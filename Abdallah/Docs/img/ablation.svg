@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 608" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <style>
     .lab{font-size:13.5px;fill:#0f172a}
     .val{font-size:13px;font-weight:700;fill:#0f172a}
     .ax{font-size:12px;fill:#64748b}
     .grid{stroke:#e2e8f0;stroke-width:1}
   </style>
-  <rect width="1000" height="560" rx="16" fill="#ffffff"/>
+  <rect width="1000" height="608" rx="16" fill="#ffffff"/>
   <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">What each step adds (track-grouped CV, weighted F1)</text>
   <!-- axis: 0.950 at x=360, 1.000 at x=940 => 11600 px per 1.0 -->
   <g>
-    <line x1="360" y1="56" x2="360" y2="505" class="grid"/><text x="360" y="525" text-anchor="middle" class="ax">0.950</text>
-    <line x1="476" y1="56" x2="476" y2="505" class="grid"/><text x="476" y="525" text-anchor="middle" class="ax">0.960</text>
-    <line x1="592" y1="56" x2="592" y2="505" class="grid"/><text x="592" y="525" text-anchor="middle" class="ax">0.970</text>
-    <line x1="708" y1="56" x2="708" y2="505" class="grid"/><text x="708" y="525" text-anchor="middle" class="ax">0.980</text>
-    <line x1="824" y1="56" x2="824" y2="505" class="grid"/><text x="824" y="525" text-anchor="middle" class="ax">0.990</text>
-    <line x1="940" y1="56" x2="940" y2="505" class="grid"/><text x="940" y="525" text-anchor="middle" class="ax">1.000</text>
+    <line x1="360" y1="56" x2="360" y2="553" class="grid"/><text x="360" y="573" text-anchor="middle" class="ax">0.950</text>
+    <line x1="476" y1="56" x2="476" y2="553" class="grid"/><text x="476" y="573" text-anchor="middle" class="ax">0.960</text>
+    <line x1="592" y1="56" x2="592" y2="553" class="grid"/><text x="592" y="573" text-anchor="middle" class="ax">0.970</text>
+    <line x1="708" y1="56" x2="708" y2="553" class="grid"/><text x="708" y="573" text-anchor="middle" class="ax">0.980</text>
+    <line x1="824" y1="56" x2="824" y2="553" class="grid"/><text x="824" y="573" text-anchor="middle" class="ax">0.990</text>
+    <line x1="940" y1="56" x2="940" y2="553" class="grid"/><text x="940" y="573" text-anchor="middle" class="ax">1.000</text>
   </g>
   <g>
     <text x="345" y="82" text-anchor="end" class="lab">1 · HOG on whole image</text>
@@ -41,8 +41,11 @@
     <text x="345" y="418" text-anchor="end" class="lab">8 · + LBP texture</text>
     <rect x="360" y="402" width="499" height="24" rx="4" fill="#7c3aed"/><text x="867" y="419" class="val">0.9930</text>
 
-    <text x="345" y="466" text-anchor="end" class="lab">9 · + signed HOG (final)</text>
-    <rect x="360" y="450" width="509" height="24" rx="4" fill="#16a34a"/><text x="877" y="467" class="val">0.9939</text>
+    <text x="345" y="466" text-anchor="end" class="lab">9 · + signed HOG (P3)</text>
+    <rect x="360" y="450" width="509" height="24" rx="4" fill="#7c3aed"/><text x="877" y="467" class="val">0.9939</text>
+
+    <text x="345" y="514" text-anchor="end" class="lab">10 · + realistic defects, 2-opinion 20/30 (final)</text>
+    <rect x="360" y="498" width="521" height="24" rx="4" fill="#16a34a"/><text x="889" y="515" class="val">0.9949</text>
   </g>
-  <text x="500" y="550" text-anchor="middle" class="ax">Axis starts at 0.950. Steps 6–9: 3 shuffles each, every shuffle improved. Step 4 mainly lifts the damaged-image score (0.85 → 0.95 on noise).</text>
+  <text x="500" y="598" text-anchor="middle" class="ax">Axis starts at 0.950. Steps 6–10: 3 shuffles each, every shuffle improved. Step 4 mainly lifts the damaged-image score (0.85 → 0.95 on noise).</text>
 </svg>

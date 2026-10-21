@@ -22,6 +22,8 @@ Feature blocks (name -> (function(sign, gray), L2-normalise?))
     gabor, glcm, dct, dsift, dsift_desc (for bag of words), hu_shape, canny, thumb_rgb
 Speed 20 data
     transplant     paste the left digit of one speed sign into another
+Training defects (round 4)
+    realistic_defect  = pipeline.augment.training_defect (adopted into the pipeline)
 Classifiers
     lda, lda_knn, qda, gnb, rf, adaboost, nearest_centroid, ridge, svm_ovr, vote3,
     fusion (one SVM per feature block), BoVW transformer (k-means codebook, fit per fold)
@@ -45,6 +47,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
+from pipeline import augment as A
 from pipeline.config import CROP
 from pipeline.features import UNIFORM_LUT, lbp_histograms
 from pipeline.images import crop_border, redness
@@ -419,6 +422,11 @@ def transplant(host, donor, crop=0.15, S=64, mode="match"):
     res = host.copy()
     res[hy0:hy1, hx0:hx1] = cv2.resize(out, (hx1 - hx0, hy1 - hy0), interpolation=cv2.INTER_AREA)
     return res
+
+
+# ============================================================================ realistic training defects (round 4, idea 1)
+# Adopted: the recipe now lives in the pipeline (pipeline.augment.training_defect).
+realistic_defect = A.training_defect
 
 
 # ============================================================================ classifiers

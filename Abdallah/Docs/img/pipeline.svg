@@ -70,7 +70,7 @@
   <text x="460" y="426" text-anchor="middle" class="s">+ fine HOG of the sign centre ("symbol")</text>
   <rect x="290" y="464" width="340" height="64" rx="10" class="box" fill="#ede9fe" stroke="#8b5cf6"/>
   <text x="460" y="492" text-anchor="middle" class="t">Stage 2: binary RBF-SVM (PCA 192)</text>
-  <text x="460" y="513" text-anchor="middle" class="s">score &lt; threshold → 20, else 30</text>
+  <text x="460" y="513" text-anchor="middle" class="s">its score + stage 1's 20-vs-30 score → logistic → 20 or 30</text>
   <path d="M710,310 C660,320 650,350 632,385" class="l"/>
   <text x="688" y="352" class="s">yes</text>
   <path d="M460,446 L460,462" class="l"/>

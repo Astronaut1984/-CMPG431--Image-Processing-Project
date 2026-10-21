@@ -2,9 +2,11 @@
 classifier.py — the two-stage classifier that is saved inside model.joblib.
 
 Stage 1: stage-1 features -> scaler -> PCA 192 -> RBF SVM, all 5 classes.
-Stage 2: every image stage 1 calls Speed 20 or Speed 30 is re-decided by a second SVM
-         that was trained only on those two classes, on digit features. It says
-         Speed 20 when its score is below `threshold` (picked by cross-validation in train.py).
+Stage 2: every image stage 1 calls Speed 20 or Speed 30 is re-decided. Two opinions are
+         weighed by a small logistic model (the "combiner"):
+           - stage 1's own Speed 20 vs 30 score (the part of its SVM that separates those two)
+           - the score of a specialist SVM trained on those two classes, on digit features
+         train.py fits the combiner on out-of-fold scores, so it learns how far to trust each.
 """
 
 import numpy as np
@@ -25,9 +27,21 @@ def make_svm(C=SVM_C, pca=PCA_DIMS):
                          SVC(C=C, gamma="scale", class_weight="balanced"))
 
 
+def pair_score(stage1, X1):
+    """Stage 1's own Speed 20 vs 30 score. A 5-class SVM is 10 two-class SVMs (one per pair of
+    classes); this is the one trained on classes 0 and 1 only. Positive leans Speed 20."""
+    svc = stage1[-1]
+    old = svc.decision_function_shape
+    svc.decision_function_shape = "ovo"                      # one column per pair; (0, 1) comes first
+    try:
+        return stage1.decision_function(X1)[:, 0]
+    finally:
+        svc.decision_function_shape = old
+
+
 class TwoStageSignClassifier:
-    def __init__(self, threshold=0.0):
-        self.threshold = threshold
+    def __init__(self, combiner):
+        self.combiner = combiner          # logistic model: [stage-1 score, specialist score] -> 1 = Speed 30
 
     def fit(self, X1, y, X2, y2):
         """X1, y: stage-1 features of all training rows.
@@ -36,12 +50,15 @@ class TwoStageSignClassifier:
         self.stage2 = make_svm().fit(X2, y2)
         return self
 
+    def pair_scores(self, X1, X2):
+        return np.c_[pair_score(self.stage1, X1), self.stage2.decision_function(X2)]
+
     def predict_features(self, X1, X2):
         pred = self.stage1.predict(X1).astype(int)
         routed = np.isin(pred, PAIR)                     # stage 1 said 20 or 30
         if routed.any():
-            score = self.stage2.decision_function(X2[routed])     # < 0 leans Speed 20
-            pred[routed] = np.where(score < self.threshold, PAIR[0], PAIR[1])
+            is30 = self.combiner.predict(self.pair_scores(X1[routed], X2[routed]))
+            pred[routed] = np.where(is30 == 1, PAIR[1], PAIR[0])
         return pred
 
     def predict(self, images):
