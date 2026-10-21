@@ -447,3 +447,17 @@ Further ideas: low-resolution copies made from clearer frames of the same traini
 - It also corrected some wording, now fixed in this report: LBP is the square variant; transplants and the searched ensemble are "unproven", not "proved luck"; "lost information" is a judgment that would need a blind test.
 
 **Its single most important change:** wire the repo root to this pipeline before Phase 0 (team decision, section 6). For the model itself, the realistic-defect training in idea 1.
+
+### 7.14 Round 4 plan, fixed before running (ideas 1–3 from 7.13)
+Written and committed **before** any round-4 result existed, so the test cannot be tuned towards.
+- **Challenge set** (`research/challenge.py`): one realistic defect per image, 9 types, about 773 images each.
+  - Types: blob occluder across the centre, branches, specular glare, far-away shrink, JPEG, colour cast + fog, rain streaks, off-centre framing, two defects combined.
+  - It uses different generators from training. Four of the types (JPEG, fog, streaks, off-centre) appear in no training recipe at all.
+- **Ideas tested**, each alone, on the full pipeline with shuffles 0–2:
+  - Idea 1: realistic training defects, at the same number of copies.
+  - Idea 2: specialist score averaged over the 12 / 15 / 18% crops.
+  - Idea 3: stage-1 and stage-2 scores combined by a small logistic model trained on out-of-fold scores.
+- **Adopted only if:**
+  1. Its main target improves on every shuffle. For idea 1 that is challenge weighted F1; for ideas 2–3 it is clean-image mistakes, by at least 3 on average.
+  2. Nothing else gets materially worse: clean mistakes at most +3, challenge and old-stress F1 at most −0.002.
+  3. It holds on new shuffles 3–5.
