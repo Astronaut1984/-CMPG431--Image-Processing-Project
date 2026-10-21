@@ -147,6 +147,8 @@ Confusion matrix of the final pipeline, **summed over the 3 shuffles** (each ima
 | `experiments.py` | full-pipeline confirmations (`results/confirm*.json`) |
 | `train.py` | trains the final model (P3) on everything, saves `model.joblib` |
 | `predict.py` | grader entry point: `--input-dir`, `--output-csv` |
+| `model.joblib` | **final model (P3)**, 9.8 MB, loaded by `predict.py` |
+| `model_v1_old_pipeline.joblib` | first model (HOG + redness, no PCA), 47.8 MB, kept for reference; it cannot predict with the current code |
 
 ```bash
 python sweep.py --data "Training Set.zip" --stage features1 --tag myrun
@@ -161,7 +163,6 @@ python predict.py --input-dir test_images --output-csv predictions.csv
   - Gray, transparent, 8×8, 1×1 and 2×300 inputs don't crash it.
 
 ### Open items
-- Replace the old 47.8 MB `model.joblib` with the new 9.8 MB one (waiting for approval).
 - Run `predict.py` grader-style on a real folder that also holds non-PNG files.
 - Copy the files to the repo root for submission, since the grader runs the root `predict.py`.
 
