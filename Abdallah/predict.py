@@ -27,12 +27,7 @@ FALLBACK_LABEL = 1                            # most frequent class (Speed 30)
 
 def read_image(path):
     data = np.fromfile(str(path), dtype=np.uint8)          # works with non-ASCII paths
-    img = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
-    if img is None or img.size == 0:
-        return None
-    if img.dtype != np.uint8:                               # e.g. 16-bit PNG
-        img = cv2.convertScaleAbs(img, alpha=255.0 / max(int(img.max()), 1))
-    return F.to_bgr(img)
+    return F.decode_image(data)                             # same decoder as training
 
 
 def main():
@@ -56,9 +51,10 @@ def main():
             labels[p.name] = FALLBACK_LABEL
 
     with open(args.output_csv, "w", newline="", encoding="utf-8") as f:
-        f.write("file_name,class\n")
+        w = csv.writer(f, lineterminator="\n")              # quotes odd names like "a,b.png"
+        w.writerow(["file_name", "class"])
         for p in files:
-            f.write(f"{p.name},{labels[p.name]}\n")
+            w.writerow([p.name, labels[p.name]])
     print(f"wrote {len(files)} predictions -> {args.output_csv}")
 
 

@@ -10,12 +10,13 @@ validation (that would leak and inflate scores). We return a group id per image.
 import pathlib
 import zipfile
 
-import cv2
 import numpy as np
+
+from features import decode_image
 
 
 def _decode(buf):
-    img = cv2.imdecode(np.frombuffer(buf, np.uint8), cv2.IMREAD_COLOR)
+    img = decode_image(buf)                 # same decoder as predict.py
     assert img is not None
     return img
 
