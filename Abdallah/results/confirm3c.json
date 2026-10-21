@@ -20959,6 +20959,12 @@
     4,
     4
    ]
-  ]
+  ],
+  "shuffle_seeds": [
+   0,
+   1,
+   2
+  ],
+  "shuffle_seeds_note": "added after the run, from its command line (--seeds 3); the code now records this itself"
  }
 }

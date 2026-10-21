@@ -196,6 +196,7 @@ def score(ctx, cfg, seeds=3, first_seed=0):
         "weighted_f1_mean": float(np.mean(f1s)), "weighted_f1_per_seed": [float(v) for v in f1s],
         "errors_per_seed": float((cm.sum() - np.trace(cm)) / seeds),
         "confusion_summed_over_seeds": cm.tolist(), "seeds": seeds,
+        "shuffle_seeds": list(range(first_seed, first_seed + seeds)),    # StratifiedGroupKFold random_state
         "stress_weighted_f1": float(np.mean(sf1)),
         "stress_accuracy_per_defect": {k: float(np.mean(v)) for k, v in per_def.items()},
         "thresholds": ts, "support_vectors_mean": float(np.mean(nsv)),

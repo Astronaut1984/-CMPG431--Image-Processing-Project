@@ -87,6 +87,8 @@ F.FEATURE_SETS["s1_p3_gabor"] = S.build(dict(S.P3B, blocks=("gabor",)))
 F.FEATURE_SETS["s1_p3_blackhat"] = S.build(dict(S.P3B, channels=S.P3B["channels"] + ("blackhat:s18",)))
 F.FEATURE_SETS["s1_p3_redclose"] = S.build(dict(S.P3B, channels=("gray:s18", "redclose:s18")))
 F.FEATURE_SETS["digit_v2_bh"] = S.build2(dict(S.D2, whole=dict(channels=("blackhat:s18",))))
+F.FEATURE_SETS["s1_p3_ltp"] = S.build(dict(channels=S.P3B["channels"], blocks=("ltp",)))    # LTP instead of LBP
+F.FEATURE_SETS["s1_p3_lpq"] = S.build(dict(channels=S.P3B["channels"], blocks=("lpq",)))    # LPQ instead of LBP
 
 
 def confirm3(ctx, seeds):
@@ -126,9 +128,19 @@ def confirm3d(ctx, seeds):
     return {"P3 final": P3, "Q5 P3, specialist + black-hat HOG of the sign": dict(P3, s2="digit_v2_bh")}
 
 
+def confirm3e(ctx, seeds):
+    """Codex review suggestions, one setting each fixed in advance: LBP replaced by local ternary
+    patterns (t = 5) or by local phase quantisation (7 x 7). Shuffles 1-3: compare with confirm3's P3."""
+    P3 = dict(E.standard_configs(ctx["kind"])["F_E+multicrop"], pca1=192, pca2=192,
+              s1="s1_signed_lbp", s2="digit_v2")
+    return {"Q6 P3 with LTP instead of LBP": dict(P3, s1="s1_p3_ltp"),
+            "Q7 P3 with LPQ instead of LBP": dict(P3, s1="s1_p3_lpq")}
+
+
 EXPERIMENTS = {"confirm": confirm, "confirm2": confirm2, "svm_grid": svm_grid, "recheck": recheck,
                "recheck2": recheck2, "hog64": hog64, "confirm3": confirm3, "confirm3b": confirm3b,
-               "confirm3c": confirm3c, "confirm3d": confirm3d}
+               "confirm3c": confirm3c, "confirm3d": confirm3d, "confirm3e": confirm3e}
+FIRST_SEED = {"confirm3d": 3}                 # default first shuffle when --first-seed is not given
 TRANSPLANT = {"confirm3b": 5}                 # digit transplants per Speed 20 image and direction
 SETS = {"confirm": ("s1", "s1_lbp", "s1_signed_lbp", "digit", "digit_v2"),
         "confirm2": ("s1_signed_lbp", "s1_signed_lbpsqrt", "s1_redsigned_lbp", "digit_v2"),
@@ -136,7 +148,8 @@ SETS = {"confirm": ("s1", "s1_lbp", "s1_signed_lbp", "digit", "digit_v2"),
         "recheck2": ("s1", "digit", "symbol", "digit+symbol"), "hog64": ("s1_64", "digit"),
         "confirm3": ("s1_signed_lbp", "s1_p3_gabor", "s1_p3_blackhat", "s1_p3_redclose", "digit_v2"),
         "confirm3b": ("s1_signed_lbp", "digit_v2"), "confirm3c": ("s1_signed_lbp", "digit_v2_bh"),
-        "confirm3d": ("s1_signed_lbp", "digit_v2", "digit_v2_bh")}
+        "confirm3d": ("s1_signed_lbp", "digit_v2", "digit_v2_bh"),
+        "confirm3e": ("s1_p3_ltp", "s1_p3_lpq", "digit_v2")}
 
 
 def main():
@@ -144,12 +157,14 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--which", required=True, choices=list(EXPERIMENTS))
     ap.add_argument("--seeds", type=int, default=1)
-    ap.add_argument("--first-seed", type=int, default=0, help="shuffles first_seed .. first_seed+seeds-1")
+    ap.add_argument("--first-seed", type=int, default=None,
+                    help="shuffles first_seed .. first_seed+seeds-1 (default: FIRST_SEED or 0)")
     args = ap.parse_args()
     ctx = E.prepare(args.data, SETS[args.which], k_transplant=TRANSPLANT.get(args.which, 0))
     res = {}
     for name, cfg in EXPERIMENTS[args.which](ctx, args.seeds).items():
-        res[name] = E.score(ctx, cfg, args.seeds, args.first_seed)
+        first = FIRST_SEED.get(args.which, 0) if args.first_seed is None else args.first_seed
+        res[name] = E.score(ctx, cfg, args.seeds, first)
         E.show(name, res[name])
     (E.HERE / "results" / f"{args.which}.json").write_text(json.dumps(res, indent=1))
 

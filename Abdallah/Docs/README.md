@@ -3,7 +3,9 @@
 **Result:** weighted F1 **0.9939** on honest, track-grouped cross-validation. That's about **43 mistakes out of 6,960 images**, averaged over 3 different splits.
 - It uses only classical image processing (crop, histogram equalisation, a colour map, HOG, LBP) and classical ML (SVMs with PCA).
 - The final model file is **9.8 MB** and takes **about 2 ms per image** on a CPU.
-- About 130 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
+- About 205 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
+  - Round 3 (7.10–7.12) added about 75 more: image clean-up, 8 more feature families, 12 more classifiers and a digit-transplant augmentation. **None beat the final pipeline** once checked on the full two-stage pipeline.
+- The remaining mistakes are mostly images where the defect destroys the information: tiny far-away signs, an occluder over the "2", glare over the whole sign ([section 5.1](#51-what-the-remaining-mistakes-look-like)).
 
 ![pipeline](img/pipeline.svg)
 
@@ -39,7 +41,7 @@ $$F1_c = \frac{2\,P_c R_c}{P_c + R_c}, \qquad \text{weighted }F1 = \sum_c \frac{
   - Final candidates are repeated with **3 different shuffles**. A change is accepted only if it **helps on every shuffle**.
 - Augmented copies are made **only from training-fold images**, so no validation image is ever seen in training.
 - **Stress test:** every validation image is also scored after one fake defect: glare, occlusion, blur, noise, darkness or uneven light. The brief says the hidden test set contains such defects.
-- Caveat: about 130 variants were compared on these same images, so the final score is slightly optimistic. Gains smaller than about 0.001 (about 7 images) are treated as ties.
+- Caveat: about 205 variants were compared on these same images, so the final score is slightly optimistic. Gains smaller than about 0.001 (about 7 images) are treated as ties. Round 3 showed why: the best of ~20 specialist variants won by 3 images on the first 3 shuffles and tied on 3 new ones (7.11).
 
 ---
 
@@ -106,7 +108,7 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 | Colour | Lab, YCrCb, HSV saturation, blue map, colour histograms | redness map: right cue, brightness-independent |
 | Shape | HOG 4/6 px cells, 12/18 bins, sizes 32–64 px; Hu moments, contour shape, Canny density | 8 px cells at 48 px; signed 18 bins in the final |
 | Texture | LBP radius 1/2/3, grids 2/3/4/6, sqrt; Gabor bank, GLCM (Haralick), DCT | LBP radius 2, 4×4 grid (the rest tie when added, and are far worse alone) |
-| Keypoint descriptors | dense SIFT grid, bag of visual words (SIFT + k-means) | HOG is better and simpler; bag of words throws away where each patch is |
+| Keypoint descriptors | dense SIFT grid, bag of visual words (SIFT + k-means) | HOG is better and simpler; bag of words keeps only which quadrant each patch is in |
 | Classifier | linear SVM, poly SVM, logistic, k-NN, extra trees, boosting, LDA, LDA + k-NN, QDA, naive Bayes, random forest, AdaBoost, nearest centroid, ridge, one-vs-rest SVM | RBF SVM: nothing is clearly better on the mistakes stage 2 can't fix (one-vs-rest SVM ties, 12 vs 13; LDA 20, forest 77) |
 | Model size | no PCA, PCA 96/128/384, whitening | PCA 192: same accuracy, 5× smaller |
 | Hard pair | 3-class specialist, ring alignment, raw pixels, many band settings; digit LBP / zoning / Gabor / Hu; whole-sign features; 7 other classifiers | binary RBF SVM on equalised digit + symbol (32 pair errors; nothing beat it) |
@@ -119,8 +121,9 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 
 - **HOG (edge directions in cells) is the strongest single cue.** Gray HOG alone makes 111 errors.
 - **The redness map is weak alone (215) but fixes what gray misses.** Together they make 65; adding LBP gives the final 62.
-- **Descriptors that pool away position lose.** Gabor energies, GLCM texture, DCT, edge density, colour histograms and Hu moments describe *what* is in the sign but not *where*. A "2" and a "3", or a truck and a car, then look alike.
-- **Bag of visual words is worse than the same SIFT patches kept in a grid** (820 vs 234 errors), for the same reason. These signs are already aligned by the crop, so position is information.
+- **Coarse descriptors lose.** Gabor (4×4 grid, 128 numbers), GLCM (2×2, 240), DCT (low frequencies, 100), edge density (6×6, 36) and Hu moments keep only a rough layout. Signed HOG keeps 18 edge directions for each 8×8-px cell (36 cells, counted in 25 overlapping blocks: 1,800 numbers). The stroke-level difference between a "2" and a "3", or a truck and a car, survives only at that finer level.
+- **Bag of visual words is worse than the same SIFT patches kept in a fixed grid** (820 vs 234 errors). It keeps only which quadrant each patch is in, and these signs are already aligned by the crop, so exact position is useful information.
+- **Caveat:** every family got the same scaler, PCA 192 and RBF SVM. This compares these configurations, not each method at its best.
 - **Raw pixels (548)** show how much the hand-designed features add.
 
 ### 4.2 Why no neural networks at all
@@ -202,7 +205,7 @@ python train.py --data "Training Set.zip"
 python predict.py --input-dir test_images --output-csv predictions.csv
 ```
 
-- `predict.py` only reads files ending in `.png`. It writes `file_name,class` with integer labels, and a broken image gets label 1 instead of crashing.
+- `predict.py` only reads files ending in `.png` (lowercase, as the brief says). It writes `file_name,class` with integer labels. A broken image gets label 1 instead of crashing, and the run ends with a warning saying how many images that happened to, so a systematic failure can't hide.
 - **The repo-root `predict.py` runs this one** with the same two arguments, so the grader's command works from the root. The root `requirements.txt` pins the same versions as this folder's.
 - Checked grader-style (Python 3.13, same package versions, run from another folder, twice):
   - Folder with 51 real signs plus junk: `.DS_Store`, `Thumbs.db`, `.jpg`, `.txt`, `UPPER.PNG`, `y.png.bak`, and a sub-folder named `folder.png`. Only the 59 files ending in lowercase `.png` got a row.
@@ -214,6 +217,7 @@ python predict.py --input-dir test_images --output-csv predictions.csv
 
 ### Open items
 - Phase 0 (26 Nov) is the first real install on the grader. Check its log for the `pip install` step.
+- The brief lists model files as part of the root layout. The model lives in `Abdallah/` next to the code that loads it, and the grader only runs the root `predict.py`, so this works. If the team wants the literal layout, moving it is a small change (`predict.py` and `train.py` paths).
 - `model_v1_old_pipeline.joblib` is not committed (48 MB, unusable with the current code). Delete it or keep it outside the repo.
 
 ---
@@ -313,10 +317,12 @@ How to read this:
 Same protocol as 7.4: one shuffle, stage 1 only (base = final P3 features, **62 errors**) or the Speed 20 vs 30 step only (base = final digit features, **32 pair errors**). Code: `methods.py`, stages `clean3`, `features3`, `families3`, `model3`, `features2c/2d`, `augment3/2c` in `sweep.py`.
 
 **A new way to read stage-1 numbers.** Stage 2 re-decides every image that stage 1 calls "20" or "30". So stage-1 mix-ups *between* 20 and 30 don't reach the final answer. What counts is the mistakes stage 2 can't fix (called "outside the pair" below). The base makes 62 errors, but only **13** are outside the pair.
+- This is a guide, not an exact score. Stage 1 also decides *which* images reach the specialist, so two variants with the same outside-the-pair count can still end with slightly different final scores (Codex review, 7.12). Leaders were therefore checked on the full pipeline (7.11).
+- Screening also uses one shared recipe for everything (scaler, PCA 192, no multi-crop, no threshold tuning). So a ❌ rejects that configuration, not the whole method. Example: the random forest went from 177 to 70 errors just by skipping PCA. AdaBoost was not re-tried without PCA.
 
 Image clean-up and locating (errors / outside the pair):
 - Grey-world colour balance 69 / 18, colour retinex 77 / 30, gray retinex 74 / 23 ❌
-- Glare inpainting 83 / 15 ❌. It also fires on clean images (37 of 106 checked), because bright white paint looks like glare.
+- Glare inpainting 83 / 15 ❌. After fixing a bug the Codex review found (the 25% size limit was checked before the mask was grown): 70 / 12 ❌. It also fires on clean images (37 of 106 checked), because bright white paint looks like glare.
 - Unsharp mask 62 / 14 ➖. Wiener deblurring 77 / 15 ❌. Non-local means denoising 177 / 110 ❌ (likely because it flattens thin strokes on these small images; not checked).
 - Hough-circle crop 122 / 49 ❌. In a 106-image spot check it found a circle in 65 of 81 round signs, but also in 12 of 25 triangles. The crop scale then changes from image to image, which is what the fixed crop avoids.
 
@@ -330,7 +336,8 @@ Each family alone (chart in 4.1): HOG gray + redness 65, LBP 104, gray HOG 111, 
 
 Classifiers on the final features (errors / outside the pair):
 - LDA 57 / 20, LDA + 5-NN 56 / 19 ❌. Fewer 20 → 30 but more of the mistakes that matter, and weaker on damaged images (0.972 vs 0.978).
-- One-vs-rest SVM 65 / 12, Hellinger (square-root) kernel 62 / 16, fixed vote of SVM + LDA + forest 66 / 14 ➖
+- One-vs-rest SVM 65 / 12, square-root features then standardised 62 / 16, fixed vote of SVM + LDA + forest 66 / 14 ➖
+- True Hellinger map (square root, no standardising, as the Codex review suggested): 66 / 16, weaker on damaged images (0.976 vs 0.978) ❌
 - Ridge 81 / 18, one SVM per feature block 70 / 22, forest on raw features 70 / 24 ❌
 - QDA 112, forest on PCA 177, AdaBoost 206, nearest centroid 299, naive Bayes 798 ❌
 
@@ -339,6 +346,7 @@ Speed 20 vs 30 step (pair errors, base 32):
 - Other classifiers: polynomial SVM 37, k-NN 50, AdaBoost 60, forest 61, LDA 69, logistic 107, naive Bayes 257 ❌
 - The specialist also sees the whole sign: all P3 stage-1 features 31, Gabor 32, gray HOG 33 ➖. **Black-hat HOG of the whole sign 27** (and better on damaged images, 0.979 vs 0.978). It passes the screening bar (5 fewer), so it went to the full-pipeline check in 7.11.
 - **Digit transplant** (a real "2" pasted into Speed 30 signs, contrast-matched, `augment.transplant`): ×5 40, ×10 40, both directions 41, instead of jitter 34 ❌
+  - A transplant is used only when both its signs are in the training fold, so in each fold only about 80% survive. "×5" is really about ×4.
   - Speed 20 recall did not improve (20 → 30 stayed at 14–16). Only Speed 30 got worse.
   - So the problem is how varied the "2" itself looks across signs, not the background around it. Seven real signs are too few, and a pasted "2" doesn't add new "2"s.
 - In stage 1 the same transplants look good (62 → 47–52 errors, damaged images 0.978 → 0.981). But the mistakes outside the pair barely move (13 → 11–13). The gain is 20/30 swaps that stage 2 overrides. Full-pipeline check in 7.11.
@@ -354,3 +362,35 @@ Same 3 shuffles as 7.7, whole two-stage pipeline, multi-crop training (`experime
 - **Q5 specialist + black-hat HOG of the whole sign: 39.7** (0.9943). Per shuffle 40 / 41 / 38 vs 43 / 41 / 44, damaged images unchanged (0.983).
   - Better on 2 shuffles, tied on 1. Each shuffle it fixes 8–10 images and breaks 4–8 others.
   - It was the best of ~20 specialist variants screened, so part of the gain may be search luck.
+  - **Re-checked on 3 new shuffles** (`confirm3d`, shuffles 4–6): Q5 44.0 vs P3 43.7 ➖ (49 / 42 / 41 vs 47 / 42 / 42).
+  - Over all 6 shuffles: better on 3, tied on 2, worse on 1. The first gain did not repeat: **no demonstrated improvement**. The likely reason is luck of picking the best of ~20 variants. ❌ Not adopted.
+  - New shuffles re-split the same 232 signs. They test stability, not new data. Only the hidden test set is truly independent.
+
+- **Q6 local ternary patterns (LTP, threshold 5) instead of LBP: 42.0** ➖ (42 / 41 / 43 vs 43 / 41 / 44). Never worse, but under one image better on average. Blur and noise accuracy rose by about 0.1 point. Far below the 7-image tie level, so not worth a retrain.
+- Q7 local phase quantisation (LPQ, 7×7) instead of LBP: 43.0 ➖ (42 / 42 / 45). Blur 98.5% vs 98.4%, noise 97.5% vs 97.9%.
+- Q6 and Q7 were suggested by the Codex review (7.12), each with one setting fixed in advance from the original papers, not tuned.
+
+**Round 3 verdict: the final pipeline (P3) stays unchanged.** Every alternative tied or lost once checked properly. The one that looked better did not hold up on new shuffles.
+
+### 7.12 Independent review (Codex, gpt-6-astra, high reasoning)
+Two read-only reviews: one of the round-3 code, one of the code plus every number above. Each claim was checked against the code before acting on it.
+
+Confirmed and fixed:
+- **The model file was not committed**, so a fresh clone would crash. It is committed now.
+- **Glare inpainting** checked its size limit before growing the mask. Fixed and re-run (83 → 70 errors, still worse than none).
+- **"Hellinger" was the wrong name** for square root plus standardising. Renamed; the true version was run (66, worse).
+- **The report overstated "position is lost"** for Gabor, GLCM, DCT and bag of words. They keep a coarse layout. Rewritten in 4.1.
+- **"Outside the pair" is a guide, not an exact score.** Noted in 7.10; the leaders had already been checked on the full pipeline.
+- **Screening rejects configurations, not whole methods.** For example, the forest improved from 177 to 70 errors without PCA. Caveat added.
+- **Result files did not record which shuffles they used.** They do now (`shuffle_seeds`), and the older round-3 files were annotated from their command lines.
+- **`predict.py` could hide a systematic failure** behind label 1. It now reports how many images fell back.
+- Two docstrings were wrong: Gabor returns magnitude, not energy, and the Hough crop has no triangle check.
+
+Suggested by the review and tried: local ternary patterns and local phase quantisation instead of LBP, both ties (7.11).
+
+Not acted on, with the reason:
+- **Additive χ² SVM:** the expanded features need about 3 GB more memory than this machine had free.
+- **Model file at the repo root:** the brief lists it in the root layout, but the grader only runs the root `predict.py`, which finds it in `Abdallah/`. Left as an open item (section 6).
+- **Uppercase `.PNG`:** the brief says names ending in `.png`, so only those are read.
+
+The review's conclusion matched: keep P3 unchanged, and nothing in the numbers looked implausible.

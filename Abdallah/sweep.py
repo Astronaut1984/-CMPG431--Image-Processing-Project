@@ -590,7 +590,8 @@ def model3_variants():
               "svm_ovr", "vote3"):
         V[c] = dict(clf=c)
     V["rf on raw features (no PCA)"] = dict(clf="rf", pca=0)          # trees prefer unrotated features
-    V["hellinger + svm_rbf"] = dict(sqrt=True)
+    V["hellinger + svm_rbf"] = dict(sqrt=True)                       # sqrt, then standardised
+    V["sqrt without scaler (true Hellinger map)"] = dict(sqrt=True, scale=False)   # Codex review
     V["expert fusion (SVM per block)"] = dict(clf="fusion", scale=False, pca=0)
     return V
 

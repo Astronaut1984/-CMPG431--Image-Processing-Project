@@ -41,14 +41,19 @@ def main():
 
     model = joblib.load(SCRIPT_DIR / "model.joblib")
 
-    labels = {}
+    labels, failed = {}, 0
     for p in files:
         try:
             img = read_image(p)
-            labels[p.name] = FALLBACK_LABEL if img is None else int(model.predict([img])[0])
+            if img is None:
+                raise ValueError("not a readable image")
+            labels[p.name] = int(model.predict([img])[0])
         except Exception as e:                              # one bad file must not kill the run
             print(f"warning: {p.name}: {e}", file=sys.stderr)
             labels[p.name] = FALLBACK_LABEL
+            failed += 1
+    if failed:                                              # makes a systematic failure visible
+        print(f"warning: {failed} of {len(files)} images failed and got label {FALLBACK_LABEL}", file=sys.stderr)
 
     with open(args.output_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")              # quotes odd names like "a,b.png"

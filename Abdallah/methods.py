@@ -71,14 +71,16 @@ def retinex_color(bgr):
 
 
 def inpaint_glare(bgr):
-    """Glare = clipped (V >= 245) and colourless (S <= 40) pixels. If they cover 0-25% of the
-    sign they are filled from their surroundings; larger areas are left alone (white paint)."""
+    """Glare = clipped (V >= 245) and colourless (S <= 40) pixels, grown by 1 px. If the grown
+    mask covers 0-25% of the sign it is filled from its surroundings; larger areas are left
+    alone (probably white paint). Brightness and saturation alone cannot tell glare from white
+    paint, so this is a crude detector."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
     mask = ((hsv[..., 2] >= 245) & (hsv[..., 1] <= 40)).astype(np.uint8)
-    frac = mask.mean()
+    mask = cv2.dilate(mask, np.ones((3, 3), np.uint8))
+    frac = mask.mean()                                  # checked AFTER growing (Codex review)
     if frac == 0 or frac > 0.25:
         return bgr
-    mask = cv2.dilate(mask, np.ones((3, 3), np.uint8))
     return cv2.inpaint(bgr, mask, 3, cv2.INPAINT_TELEA)
 
 
@@ -122,7 +124,8 @@ GRAY_CLEAN = {"retinex": retinex_gray, "wiener": wiener}
 def hough_crop(bgr, frac=F.CROP):
     """Crop around the sign's circle (Hough transform). The box keeps 0.875 x the radius,
     which matches what the fixed 15% crop keeps of a sign filling ~80% of the image.
-    Triangles, misses and off-centre circles fall back to the fixed crop."""
+    No circle, or an off-centre one, falls back to the fixed crop. There is no triangle check:
+    a circle "found" inside a triangle sign is used too (12 of 25 triangles in a spot check)."""
     h, w = bgr.shape[:2]
     m = min(h, w)
     gray = cv2.medianBlur(cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY), 3)
@@ -174,7 +177,7 @@ _GABOR = _gabor_bank()
 
 
 def gabor(sign, gray):
-    """Gabor energy (even^2 + odd^2) for 2 wavelengths x 4 orientations, mean over a 4x4 grid -> 128."""
+    """Gabor magnitude sqrt(even^2 + odd^2) for 2 wavelengths x 4 orientations, mean over a 4x4 grid -> 128."""
     g = gray.astype(np.float32) / 255
     return np.concatenate([_grid_means(np.sqrt(cv2.filter2D(g, -1, e) ** 2 + cv2.filter2D(g, -1, o) ** 2), 4)
                            for e, o in _GABOR])
@@ -287,7 +290,64 @@ def thumb_rgb(sign, gray):
     return cv2.resize(sign, (16, 16), interpolation=cv2.INTER_AREA).ravel().astype(np.float32) / 255
 
 
+def _grid_hist(codes, grid, bins):
+    """Normalised histogram of integer `codes` in each cell of a grid x grid layout."""
+    h, w = codes.shape
+    out = []
+    for gy in range(grid):
+        for gx in range(grid):
+            cell = codes[gy * h // grid:(gy + 1) * h // grid, gx * w // grid:(gx + 1) * w // grid]
+            hist = np.bincount(cell.ravel(), minlength=bins).astype(np.float32)
+            out.append(hist / max(hist.sum(), 1))
+    return np.concatenate(out)
+
+
+def ltp(sign, gray, radius=2, grid=4, t=5):
+    """Local ternary patterns (Tan & Triggs): like LBP, but a neighbour within +-t gray levels of
+    the centre counts as "same", so noise cannot flip it. The +1 and -1 halves are coded as two
+    uniform-LBP patterns -> 2 x 59 bins x 16 cells = 1888. Replaces LBP (radius 2, 4x4 grid)."""
+    r = radius
+    g = gray.astype(np.int16)
+    c = g[r:-r, r:-r]
+    H, W = g.shape
+    offs = [(-r, -r), (-r, 0), (-r, r), (0, r), (r, r), (r, 0), (r, -r), (0, -r)]
+    up = np.zeros_like(c, dtype=np.uint8)
+    lo = np.zeros_like(c, dtype=np.uint8)
+    for i, (dy, dx) in enumerate(offs):
+        n = g[r + dy:H - r + dy, r + dx:W - r + dx]
+        up |= ((n >= c + t).astype(np.uint8) << i)
+        lo |= ((n <= c - t).astype(np.uint8) << i)
+    return np.concatenate([_grid_hist(F._LBP_LUT[up], grid, 59), _grid_hist(F._LBP_LUT[lo], grid, 59)])
+
+
+def lpq(sign, gray, M=7, grid=4):
+    """Local phase quantisation (Ojansivu & Heikkila), without the decorrelation step: the
+    signs of the real and imaginary parts of 4 low-frequency Fourier coefficients in each M x M
+    window give an 8-bit code. The phase of these coefficients is unchanged by a symmetric blur,
+    which is why LPQ is used for blurred images. 256 bins x 16 cells = 4096. Replaces LBP."""
+    f = gray.astype(np.float32) / 255
+    x = np.arange(M, dtype=np.float32) - (M - 1) / 2
+    c1, s1 = np.cos(2 * np.pi * x / M), -np.sin(2 * np.pi * x / M)     # exp(-2*pi*i*x/M) = c1 + i*s1
+    one, zero = np.ones(M, np.float32), np.zeros(M, np.float32)
+    # (kx, ky) as (real, imag) pairs for frequencies (a,0), (0,a), (a,a), (a,-a), a = 1/M
+    freqs = [((c1, s1), (one, zero)), ((one, zero), (c1, s1)), ((c1, s1), (c1, s1)), ((c1, s1), (c1, -s1))]
+
+    def sep(kx, ky):
+        return cv2.sepFilter2D(f, cv2.CV_32F, kx, ky, borderType=cv2.BORDER_REFLECT) if kx.any() and ky.any() else 0
+
+    code = np.zeros(f.shape, np.int64)
+    bit = 0
+    for (xr, xi), (yr, yi) in freqs:
+        re = sep(xr, yr) - sep(xi, yi)
+        im = sep(xr, yi) + sep(xi, yr)
+        code |= (np.asarray(re) > 0).astype(np.int64) << bit
+        code |= (np.asarray(im) > 0).astype(np.int64) << (bit + 1)
+        bit += 2
+    return _grid_hist(code, grid, 256)
+
+
 BLOCKS = {"gabor": (gabor, True), "glcm": (glcm, False), "dct": (dct, False), "dsift": (dsift, True),
+          "ltp": (ltp, True), "lpq": (lpq, True),
           "dsift_desc": (dsift_desc, False), "hu_shape": (hu_shape, False), "canny": (canny, False),
           "thumb_rgb": (thumb_rgb, False)}
 
@@ -320,7 +380,8 @@ def digit_extras(band01, left01, names):
 
 # ============================================================================ classifiers
 def hellinger(X):
-    """Square root of non-negative histogram features (explicit Hellinger kernel map)."""
+    """Square root of non-negative histogram features. Only a true Hellinger kernel map when the
+    result is NOT standardised afterwards (the "sqrt, no scaler" screening variant)."""
     return np.sqrt(np.maximum(X, 0))
 
 

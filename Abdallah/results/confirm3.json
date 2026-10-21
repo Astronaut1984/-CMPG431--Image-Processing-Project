@@ -20959,7 +20959,13 @@
     4,
     4
    ]
-  ]
+  ],
+  "shuffle_seeds": [
+   0,
+   1,
+   2
+  ],
+  "shuffle_seeds_note": "added after the run, from its command line (--seeds 3); the code now records this itself"
  },
  "Q1 P3 + Gabor (stage 1)": {
   "weighted_f1_mean": 0.9939031895626184,
@@ -41921,7 +41927,13 @@
     4,
     4
    ]
-  ]
+  ],
+  "shuffle_seeds": [
+   0,
+   1,
+   2
+  ],
+  "shuffle_seeds_note": "added after the run, from its command line (--seeds 3); the code now records this itself"
  },
  "Q2 P3 + black-hat HOG (stage 1)": {
   "weighted_f1_mean": 0.9939029842551522,
@@ -62883,7 +62895,13 @@
     4,
     4
    ]
-  ]
+  ],
+  "shuffle_seeds": [
+   0,
+   1,
+   2
+  ],
+  "shuffle_seeds_note": "added after the run, from its command line (--seeds 3); the code now records this itself"
  },
  "Q3 P3, HOG on closed redness": {
   "weighted_f1_mean": 0.9938092010584404,
@@ -83845,6 +83863,12 @@
     4,
     4
    ]
-  ]
+  ],
+  "shuffle_seeds": [
+   0,
+   1,
+   2
+  ],
+  "shuffle_seeds_note": "added after the run, from its command line (--seeds 3); the code now records this itself"
  }
 }
