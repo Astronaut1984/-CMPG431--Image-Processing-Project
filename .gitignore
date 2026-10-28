@@ -225,3 +225,8 @@ __marimo__/
 
 # Training Set
 Training*Set/
+data_set/
+
+# Local IDE & language server settings
+.vscode/
+pyrefly.toml

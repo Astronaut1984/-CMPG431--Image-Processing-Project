@@ -10,7 +10,20 @@ from collections import Counter, defaultdict
 
 CUR_DIR = os.path.dirname(os.path.abspath(__file__))
 
-training_set_dir = Path(os.path.join(CUR_DIR, "Training_Set"))
+training_set_candidates = (
+    Path(CUR_DIR) / "data_set",
+    Path(CUR_DIR) / "Training_Set",
+    Path(CUR_DIR) / "Training Set",
+)
+training_set_dir = next(
+    (path for path in training_set_candidates if path.is_dir()),
+    None,
+)
+if training_set_dir is None:
+    expected = " or ".join(f"'{path.name}'" for path in training_set_candidates)
+    raise FileNotFoundError(
+        f"Training set directory not found. Expected {expected} in {CUR_DIR}."
+    )
 
 directories = [
     os.path.join(training_set_dir, name)
