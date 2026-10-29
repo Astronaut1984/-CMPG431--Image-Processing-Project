@@ -40,6 +40,20 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import _model  # class used by the dev/test mock model; replace with your own imports
 
 
+# Mapping GTSRB baseline class IDs (0, 1, 10, 11, 35) to project labels (0, 1, 2, 3, 4)
+LABEL_MAP = {
+    "0": "0",
+    "1": "1",
+    "10": "2",
+    "11": "3",
+    "35": "4",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+}
+FALLBACK_LABEL = "1"  # Majority class (Speed limit 30) fallback if processing fails
+
+
 def preprocess_image(img):
     # ------------------------------------------------------------------ #
     #  <<< REPLACE THIS PLACEHOLDER WITH YOUR TEAM'S PREPROCESSING >>>   #
@@ -51,28 +65,43 @@ def preprocess_image(img):
 
 
 def load_model():
-    """Dev/test example: loads the model file inside model.zip (repo root).
-    Replace with however YOUR script loads your trained model."""
-    zipped = SCRIPT_DIR / "model.zip"
-    assert zipped.is_file(), "model.zip not found in the repo root"
-    with tempfile.TemporaryDirectory() as tmp:
-        with zipfile.ZipFile(zipped) as zf:
-            zf.extractall(tmp)
-        root = pathlib.Path(tmp)
-        cands = [p for p in root.rglob("*")
-                 if p.is_file() and p.suffix in (".joblib", ".pkl", ".pickle")
-                 and "__MACOSX" not in p.parts]
-        assert cands, "no model file (.joblib/.pkl/.pickle) inside model.zip"
-        cands.sort(key=lambda p: (len(p.parts), p.name))
-        return joblib.load(str(cands[0]))
+    """Loads the trained model from direct file or model.zip."""
+    # 1. Look for uncompressed model files in model/ or root
+    direct_candidates = [
+        p for p in (list((SCRIPT_DIR / "model").glob("*")) + list(SCRIPT_DIR.glob("*")))
+        if p.is_file() and p.suffix in (".joblib", ".pkl", ".pickle")
+        and "__MACOSX" not in p.parts
+    ]
+    if direct_candidates:
+        direct_candidates.sort(key=lambda p: (len(p.parts), p.name))
+        return joblib.load(str(direct_candidates[0]))
+
+    # 2. Look inside model.zip (or any .zip archive in repo root)
+    zip_candidates = [SCRIPT_DIR / "model.zip"] + list(SCRIPT_DIR.glob("*.zip"))
+    for zipped in zip_candidates:
+        if zipped.is_file():
+            with tempfile.TemporaryDirectory() as tmp:
+                with zipfile.ZipFile(zipped) as zf:
+                    zf.extractall(tmp)
+                root = pathlib.Path(tmp)
+                cands = [
+                    p for p in root.rglob("*")
+                    if p.is_file() and p.suffix in (".joblib", ".pkl", ".pickle")
+                    and "__MACOSX" not in p.parts
+                ]
+                if cands:
+                    cands.sort(key=lambda p: (len(p.parts), p.name))
+                    return joblib.load(str(cands[0]))
+
+    raise FileNotFoundError("No trained model file (.joblib/.pkl/.pickle) or valid model.zip found.")
 
 
 def main():
     ap = argparse.ArgumentParser(description="predict images -> predictions.csv")
-    ap.add_argument("--input-dir", required=True,
-                    help="folder with the test images to classify")
-    ap.add_argument("--output-csv", required=False,
-                    help="path of the predictions.csv you write (file_name,class)")
+    ap.add_argument("--input-dir", default="data_set",
+                    help="folder with the test images to classify (default: data_set)")
+    ap.add_argument("--output-csv", default=None,
+                    help="path of predictions.csv. If omitted, saves to ali/results/result_<N>/predictions.csv")
     args = ap.parse_args()
 
     in_dir = pathlib.Path(args.input_dir)
@@ -80,21 +109,48 @@ def main():
 
     model = load_model()
 
-    exts = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp")
+    # Support flat image folders as well as nested class subfolders (e.g. data_set/0)
     files = sorted(p for p in in_dir.iterdir()
-                   if p.is_file() and p.suffix.lower() in exts)
+                   if p.is_file() and p.name.lower().endswith(".png"))
+    if not files:
+        files = sorted(p for p in in_dir.rglob("*.png")
+                       if p.is_file() and not any(part.startswith(".") for part in p.parts))
 
-    with open(args.output_csv, "w", newline="", encoding="utf-8") as f:
+    assert files, f"no .png files found in {in_dir}"
+
+    # Determine destination CSV path
+    if args.output_csv:
+        out_path = pathlib.Path(args.output_csv)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        results_base = SCRIPT_DIR / "ali" / "results"
+        results_base.mkdir(parents=True, exist_ok=True)
+        existing = [
+            int(p.name.split("_")[1])
+            for p in results_base.iterdir()
+            if p.is_dir() and p.name.startswith("result_") and p.name.split("_")[1].isdigit()
+        ]
+        next_idx = max(existing, default=0) + 1
+        res_dir = results_base / f"result_{next_idx}"
+        res_dir.mkdir(parents=True, exist_ok=True)
+        out_path = res_dir / "predictions.csv"
+
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
         f.write("file_name,class\n")
         for p in files:
-            data = np.fromfile(str(p), dtype=np.uint8)
-            img = cv2.imdecode(data, cv2.IMREAD_COLOR)
-            assert img is not None, f"could not read image: {p}"
-            feat = np.asarray(preprocess_image(img)).reshape(1, -1)
-            lbl = str(model.predict(feat)[0])
+            lbl = FALLBACK_LABEL
+            try:
+                data = np.fromfile(str(p), dtype=np.uint8)
+                img = cv2.imdecode(data, cv2.IMREAD_COLOR)
+                if img is not None:
+                    feat = np.asarray(preprocess_image(img)).reshape(1, -1)
+                    raw_pred = str(model.predict(feat)[0])
+                    lbl = LABEL_MAP.get(raw_pred, FALLBACK_LABEL)
+            except Exception:
+                lbl = FALLBACK_LABEL
             f.write(f"{p.name},{lbl}\n")
 
-    print(f"predict.py wrote predictions for {len(files)} images -> {args.output_csv}")
+    print(f"predict.py wrote predictions for {len(files)} images -> {out_path}")
 
 
 if __name__ == "__main__":

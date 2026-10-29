@@ -10,3 +10,4 @@ openpyxl
 xgboost
 lightgbm
 catboost
+Pillow
