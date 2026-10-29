@@ -40,33 +40,35 @@ Analysis of 6,960 training images across 5 classes:
 | **4** | Go Straight | 1,200 | 17.2% | Blue circular disc, white border and arrow. |
 
 ### Photometric Defect Rates (from Forensic EDA):
-- **Dark/Underexposed:** 22.5%
-- **Glare/Overexposed:** 15.6%
-- **Low Contrast:** 18.4%
-- **Blur:** Bottom 10% Laplacian variance $< 298.2$
+- **Dark/Underexposed:** 30.53% (2,125 images with >10% dark pixels)
+- **Glare/Overexposed:** 16.84% (1,172 images with >10% clipped pixels)
+- **Low Contrast:** 18.43% (1,283 images with std < 25)
+- **Severe Illumination Extremes (Combined):** 51.82% (3,607 images)
+- **Blur:** Bottom 10% Laplacian variance $< 298.21$
 - **Resolution:** $25 \times 25$ to $216 \times 203$ (median $44 \times 44$), all 3-channel RGB.
 
 ---
 
-## 4. Pipeline Architecture
+## 4. Pipeline Architecture: Dynamic Sample Triage & Adaptive Processing
 
-A decoupled, four-stage design built for rapid adaptation:
+A decoupled, adaptive design that inspects physical properties before constructing a tailored processing recipe:
 
 ```
-[Raw Input] 
-    → [Stage 1: Preprocessing]      (Light bilateral denoise + CLAHE on LAB L-channel + 64x64 resize)
-    → [Stage 2: Segmentation]       (HSV color thresholding with red hue wraparound + contour detection)
-    → [Stage 3: Feature Extraction] (Color histograms + contour geometry + interior HOG descriptors)
-    → [Stage 4: Classification]     (StandardScaler + balanced classical model: SVM / Random Forest / Boosting)
+[Raw Input Sample]
+    → [Stage 0: Pre-Flight Diagnostic Triage] (O(1) probe of Illumination, Resolution, Blur, and Chromaticity)
+        ├── [Class 4 Fast-Path]             (High blue saturation -> immediate Class 4 prediction)
+        └── [Red-Group Adaptive Pipeline]
+            → [Stage 1: Adaptive Preprocessing] (Dynamic Gamma [0.65-1.25] + LAB L-channel CLAHE [1.5-3.2] + Bilateral Denoise)
+            → [Stage 2: Calibrated Segmentation] (Decoupled dual-range HSV wraparound [0,10]|[170,180] + Adaptive Saturation floor)
+            → [Stage 3: Canonical Feature Extractor] (Dual-mode 64x64 INTER_AREA/CUBIC + 1,764-dim HOG + Contour Geometry)
+            → [Stage 4: Classification]             (StandardScaler + Class-Weighted Linear/RBF SVM / Random Forest)
 ```
 
-1. **Preprocessing:** Normalize illumination variation via CLAHE on the L-channel without corrupting chromatic information; filter high-frequency sensor noise.
-2. **Segmentation:** Extract sign region using calibrated HSV masks (accounting for red wrap at 0/180) and largest valid contour, with full-frame fallback on low-confidence masks.
-3. **Features:**
-   - **Color:** Distinguishes Class 4 (blue).
-   - **Geometry:** Polygon vertex approximation (`approxPolyDP`) and circularity isolate Class 3 (triangular).
-   - **Interior HOG & Density:** Differentiates the red-circle group (`0` vs `1` vs `2`) via gradient orientation histograms over the inner disc.
-4. **Validation Strategy:** 5-Fold Stratified Cross-Validation with class weighting to address the 3.0% representation of Class 0.
+1. **Stage 0 (Pre-Flight Triage):** Rather than a static one-size-fits-all pipeline, an $O(1)$ diagnostic probe measures brightness, blur (Laplacian variance), scale, and blue saturation to dispatch the sample to its tailored branch.
+2. **Adaptive Preprocessing:** Under deep shadows, applies non-linear gamma expansion ($\gamma=0.65$) and lifts CLAHE clip limit to $3.2$; for high-ISO sensor grain, tunes bilateral filtering ($\sigma \in [45, 85]$).
+3. **Calibrated Segmentation:** Uses decoupled dual-range red masks (`[0, 10] | [170, 180]`) with dynamic saturation floors ($S \ge 35$ for shadows) to prevent blue sky background contamination and capture closed outer contours.
+4. **Canonical Feature Normalization:** Resamples to $64 \times 64$ via `INTER_AREA` (downsampling high-res to kill moiré) or `INTER_CUBIC` (upsampling low-res to soften staircase steps), generating a scale-invariant 1,764-dimensional HOG descriptor vector.
+5. **Classification & Validation:** Evaluated via 5-Fold Stratified Cross-Validation with `class_weight='balanced'` to prevent majority class bias on minority Class 0 (3.0%).
 
 ---
 
