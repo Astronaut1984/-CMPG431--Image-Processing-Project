@@ -1,29 +1,26 @@
+"""Train with a fixed stratified track holdout and five-fold CV on training data.
+
+    python train.py --data ../Training_Set
+
+The default split reserves 20% of physical signs as test data. Five-fold grouped
+cross-validation uses only the remaining signs. The saved model is fitted only
+on that training partition; test images and their copies never enter training.
 """
-train.py — train the final model on ALL labelled images and save model.joblib.
-
-    python train.py --data "<Training Set folder or zip>"            # writes model.joblib
-    python train.py --data "<Training Set folder or zip>" --dry-run  # trains, writes nothing
-
-Steps (about 4 minutes):
-    1. load the 6,960 labelled images
-    2. add training copies: Speed 20 jitter, one defect copy of every image,
-       and every image again with a 12% and an 18% border crop -> 29,940 rows
-    3. compute stage-1 and digit features for every row
-    4. fit the Speed 20 / 30 combiner on out-of-fold scores (cross-validation by physical sign)
-    5. fit both stages on everything and save (xz-compressed, about 10 MB)
-Every setting comes from pipeline/config.py.
-"""
-
 import argparse
+import csv
 import functools
 import io
+import json
+import os
 import pathlib
+import shutil
 import time
 
 import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
 from pipeline.classifier import TwoStageSignClassifier, make_svm, pair_score
 from pipeline.config import COMBINER_C, MULTI_CROPS, PAIR
@@ -36,7 +33,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 def training_rows(images, y, groups):
     """Originals + augmented copies + multi-crop copies, as feature matrices.
-    Every copy keeps the label and the track (group) of the image it was made from."""
+    Every copy keeps the label and the track (group) of its source image."""
     src, extra, _ = build_augmented(images, y)
     X1 = [extract(images, stage1_features), extract(extra, stage1_features)]
     X2 = [extract(images, digit_features), extract(extra, digit_features)]
@@ -49,13 +46,11 @@ def training_rows(images, y, groups):
 
 
 def fit_combiner(X1, X2, Y, G, y, groups):
-    """5-fold cross-validation over the Speed 20 / 30 originals, split by track. In each fold,
-    stage 1 and the specialist are trained without that fold's signs (or their copies) and score
-    them. A logistic model then learns from these honest scores how to weigh the two."""
-    orig = np.flatnonzero(np.isin(y, PAIR))                  # rows 0..6959 of X1 / X2 are the originals
+    """Fit the combiner on 5-fold track-grouped out-of-fold pair scores."""
+    orig = np.flatnonzero(np.isin(y, PAIR))
     scores, is30 = [], []
     for _, te in StratifiedGroupKFold(5, shuffle=True, random_state=0).split(orig, y[orig], groups[orig]):
-        keep = ~np.isin(G, groups[orig[te]])                 # every row not from the held-out signs
+        keep = ~np.isin(G, groups[orig[te]])
         stage1 = make_svm().fit(X1[keep], Y[keep])
         pair = keep & np.isin(Y, PAIR)
         stage2 = make_svm().fit(X2[pair], Y[pair])
@@ -65,32 +60,153 @@ def fit_combiner(X1, X2, Y, G, y, groups):
     return LogisticRegression(C=COMBINER_C).fit(np.vstack(scores), np.concatenate(is30).astype(int))
 
 
+def fit_model(X1, X2, Y, G, y, groups):
+    combiner = fit_combiner(X1, X2, Y, G, y, groups)
+    pair = np.isin(Y, PAIR)
+    return TwoStageSignClassifier(combiner).fit(X1, Y, X2[pair], Y[pair])
+
+
+def metrics(y, pred):
+    return {
+        "accuracy": float(accuracy_score(y, pred)),
+        "weighted_f1": float(f1_score(y, pred, average="weighted")),
+        "macro_f1": float(f1_score(y, pred, average="macro")),
+        "errors": int(np.count_nonzero(y != pred)),
+        "n_images": len(y),
+        "confusion_matrix": confusion_matrix(y, pred, labels=range(5)).tolist(),
+        "per_class": classification_report(y, pred, labels=range(5), output_dict=True, zero_division=0),
+    }
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", required=True)
-    ap.add_argument("--out", default=str(HERE / "model.joblib"))
-    ap.add_argument("--dry-run", action="store_true", help="train and measure the size, write nothing")
+    ap.add_argument("--out", type=pathlib.Path, default=HERE / "model.joblib")
+    ap.add_argument("--results", type=pathlib.Path, default=HERE / "research/results/train_holdout_cv.json")
+    ap.add_argument("--test-size", type=float, default=0.2)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--dry-run", action="store_true", help="train and evaluate without writing files")
     args = ap.parse_args()
+    if not 0 < args.test_size < 1:
+        ap.error("--test-size must be between 0 and 1")
 
     t0 = time.time()
-    images, y, groups, _ = load_training_set(args.data)
-    X1, X2, Y, G = training_rows(images, y, groups)
-    print(f"features for {len(Y)} training rows ({time.time()-t0:.0f}s)")
+    images, y, groups, names = load_training_set(args.data)
 
-    combiner = fit_combiner(X1, X2, Y, G, y, groups)
-    w = combiner.coef_[0]
-    print(f"combiner weights: stage 1 {w[0]:+.2f}, specialist {w[1]:+.2f}, bias {combiner.intercept_[0]:+.2f} "
-          f"({time.time()-t0:.0f}s)")
+    # Split physical signs, stratifying their labels. All frames and copies
+    # from a sign belong to the same partition. No test augmentation is made.
+    tracks, first = np.unique(groups, return_index=True)
+    train_tracks, test_tracks = train_test_split(
+        tracks, test_size=args.test_size, stratify=y[first], random_state=args.seed
+    )
+    tr = np.flatnonzero(np.isin(groups, train_tracks))
+    te = np.flatnonzero(np.isin(groups, test_tracks))
+    assert not set(groups[tr]) & set(groups[te])
+    train_images = [images[i] for i in tr]
+    train_y, train_groups = y[tr], groups[tr]
+    print(f"Split: {len(tr)} training images ({len(train_tracks)} signs), "
+          f"{len(te)} test images ({len(test_tracks)} signs); seed {args.seed}", flush=True)
 
-    pair = np.isin(Y, PAIR)
-    clf = TwoStageSignClassifier(combiner).fit(X1, Y, X2[pair], Y[pair])
+    X1, X2, Y, G = training_rows(train_images, train_y, train_groups)
+    assert not set(G) & set(test_tracks)
+    print(f"Features ready: {len(Y)} training rows ({time.time()-t0:.0f}s)", flush=True)
+
+    report = {
+        "status": "running",
+        "protocol": "Random stratified physical-sign holdout; 5-fold StratifiedGroupKFold on training only; 5-fold inner grouped combiner fitting",
+        "seed": args.seed,
+        "test_size_requested": args.test_size,
+        "data_path": str(pathlib.Path(args.data).resolve()),
+        "split": {
+            "training_images": len(tr), "test_images": len(te),
+            "training_tracks": sorted(train_tracks.tolist()), "test_tracks": sorted(test_tracks.tolist()),
+            "training_class_counts": {str(c): int(np.count_nonzero(train_y == c)) for c in range(5)},
+            "test_class_counts": {str(c): int(np.count_nonzero(y[te] == c)) for c in range(5)},
+        },
+        "training_rows": len(Y),
+        "folds": [],
+    }
+
+    def save_results():
+        if not args.dry_run:
+            args.results.parent.mkdir(parents=True, exist_ok=True)
+            args.results.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    # All learned scaling, PCA, SVM and combiner fitting happens inside each
+    # fold. Precomputed augmentations are filtered by their source track.
+    pred = np.empty_like(train_y)
+    fold_id = np.empty(len(train_y), dtype=int)
+    cv = StratifiedGroupKFold(5, shuffle=True, random_state=args.seed)
+    for number, (ft, fv) in enumerate(cv.split(train_y, train_y, train_groups), 1):
+        started = time.time()
+        keep = np.isin(G, train_groups[ft])
+        assert not set(G[keep]) & set(train_groups[fv])
+        print(f"CV fold {number}/5: {len(ft)} train, {len(fv)} validation", flush=True)
+        clf = fit_model(X1[keep], X2[keep], Y[keep], G[keep], train_y[ft], train_groups[ft])
+        pred[fv] = clf.predict_features(X1[fv], X2[fv])
+        fold_id[fv] = number
+        fold = {
+            "fold": number, "training_images": len(ft), "validation_images": len(fv),
+            "validation_tracks": sorted(set(train_groups[fv].tolist())),
+            "seconds": time.time() - started, **metrics(train_y[fv], pred[fv]),
+        }
+        report["folds"].append(fold)
+        save_results()
+        print(f"Fold {number}: accuracy {fold['accuracy']:.6f}, weighted F1 "
+              f"{fold['weighted_f1']:.6f}, errors {fold['errors']} ({time.time()-t0:.0f}s)", flush=True)
+        del clf
+
+    report["cross_validation"] = metrics(train_y, pred)
+    report["mean_fold_accuracy"] = float(np.mean([f["accuracy"] for f in report["folds"]]))
+    report["mean_fold_weighted_f1"] = float(np.mean([f["weighted_f1"] for f in report["folds"]]))
+    report["validation_predictions"] = [
+        {"file_name": names[i], "true": int(y[i]), "predicted": int(p), "fold": int(f)}
+        for i, p, f in zip(tr, pred, fold_id)
+    ]
+    save_results()
+
+    print(f"Fitting final model on {len(tr)} training images; test remains excluded", flush=True)
+    model = fit_model(X1, X2, Y, G, train_y, train_groups)
+    report["training_fit"] = metrics(train_y, model.predict_features(X1[:len(tr)], X2[:len(tr)]))
+    test_pred = model.predict([images[i] for i in te])
+    report["test"] = metrics(y[te], test_pred)
+    report["test_predictions"] = [
+        {"file_name": names[i], "true": int(y[i]), "predicted": int(p)}
+        for i, p in zip(te, test_pred)
+    ]
+
     buf = io.BytesIO()
-    joblib.dump(clf, buf, compress=("xz", 9))
-    n_sv = [int(p[-1].support_.size) for p in (clf.stage1, clf.stage2)]
-    print(f"support vectors {n_sv}, compressed size {buf.tell() / 1e6:.1f} MB ({time.time()-t0:.0f}s)")
+    joblib.dump(model, buf, compress=("xz", 9))
+    report["model_bytes"] = buf.tell()
+    report["model_path"] = str(args.out.resolve())
     if not args.dry_run:
-        pathlib.Path(args.out).write_bytes(buf.getvalue())
-        print(f"saved {args.out}")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        backup = args.out.with_name(args.out.stem + "_before_holdout" + args.out.suffix)
+        if args.out.exists() and not backup.exists():
+            shutil.copy2(args.out, backup)
+        temporary = args.out.with_suffix(args.out.suffix + ".tmp")
+        temporary.write_bytes(buf.getvalue())
+        os.replace(temporary, args.out)
+        csv_path = args.results.with_suffix(".predictions.csv")
+        with csv_path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["file_name", "true_class", "predicted_class", "partition", "fold"])
+            for i, p, f in zip(tr, pred, fold_id):
+                writer.writerow([names[i], int(y[i]), int(p), "validation", int(f)])
+            for i, p in zip(te, test_pred):
+                writer.writerow([names[i], int(y[i]), int(p), "test", ""])
+        report["predictions_csv"] = str(csv_path.resolve())
+
+    report["status"] = "complete"
+    report["elapsed_seconds"] = time.time() - t0
+    save_results()
+    for key in ("cross_validation", "test"):
+        value = report[key]
+        print(f"{key}: accuracy {value['accuracy']:.6f}, weighted F1 "
+              f"{value['weighted_f1']:.6f}, errors {value['errors']}/{value['n_images']}", flush=True)
+    print(f"Mean fold weighted F1: {report['mean_fold_weighted_f1']:.6f}", flush=True)
+    if not args.dry_run:
+        print(f"Saved model: {args.out}\nResults: {args.results}", flush=True)
 
 
 if __name__ == "__main__":
