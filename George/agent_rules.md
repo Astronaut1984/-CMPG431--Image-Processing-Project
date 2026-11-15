@@ -1,245 +1,139 @@
-# Engineering Guidelines & Technical Strategy
+# Agent Rules — Project Structure & File Guide
 
-This document outlines the operational boundaries, codebase structure, directory functions, competition constraints, dataset insights, and architecture for the traffic sign recognition pipeline.
+## Project Overview
 
----
-
-## 1. Operational Boundaries
-
-- **Directory Scope:** All development and outputs reside strictly within `George/`. Teammate folders (`Abdallah/`, `ali/`, `Marwan/`), `Docs/`, `Training_Set/`, and root files are read-only.
-- **Naming Conventions:** All directories and files created must use lowercase letters and underscores (`_`) only.
-- **Python Environment:** Run using the `venv` environment. New package installations require explicit authorization.
-- **Version Control:** Git commits and pushes are executed manually and intentionally.
-- **Code & Documentation:** Keep implementations modular (`preprocess` → `segment` → `features` → `classify`) with transparent documentation of hyperparameter and architectural choices.
+**Traffic Sign Recognition** using Classical Image Processing & Classical Machine Learning (CPU-only, Python 3.13).
+Five classes: 0 Speed Limit 20, 1 Speed Limit 30, 2 No Heavy Trucks, 3 Priority at Intersection, 4 Go Straight.
+Graded by **weighted F1** on a hidden test set, ranked against other teams. No deep learning or pretrained networks.
 
 ---
 
-## 2. Project Tree
+## Directory Structure Tree & File Explanations
 
-```text
-.
-├── .gitignore                          # Git exclusion patterns (venv, caches, temp files)
-├── README.md                           # Repository setup guide, dataset links, and grading instructions
-├── _model.py                           # Template mock memory model used for submission harness testing
-├── find_class_properties.py            # Dataset diagnostic utility (class counts, dimensions, color modes)
-├── model.zip                           # Rudimentary instructor test model archive (to be replaced)
-├── predict.py                          # Official autograder submission CLI prediction entry point
-├── req.txt                             # Extra pip dependencies for automated grading environment
-├── requirements.txt                    # Full frozen pip package dependency specifications
-├── Abdallah/                           # Teammate Abdallah's research and pipeline module
-│   ├── Docs/                           # Documentation and visual pipeline flowcharts
-│   │   ├── README.md                   # Comprehensive technical report, ablations, and results
-│   │   └── img/                        # Architecture diagrams, ablation charts, and defect examples
-│   ├── pipeline/                       # Production pipeline modules
-│   │   ├── __init__.py                 # Package marker
-│   │   ├── augment.py                  # Synthetic defect generation and training data augmentation
-│   │   ├── classifier.py               # TwoStageSignClassifier and SVM wrapper architectures
-│   │   ├── config.py                   # Centralized pipeline configuration, paths, and hyperparameters
-│   │   ├── data.py                     # Dataset loader, track/group parser, and sample caches
-│   │   ├── features.py                 # Canonical feature extraction (HOG, LBP, color signatures)
-│   │   ├── images.py                   # Image decoding, color transformations, and geometry ops
-│   │   └── training.py                 # Multi-crop and augmented feature matrix assembly
-│   ├── research/                       # Experimental scripts, ablations, sweeps, and stress tests
-│   │   ├── __init__.py                 # Package marker
-│   │   ├── cascade.py                  # Hierarchical cascade classifier experiments
-│   │   ├── challenge.py                # Synthetic defect stress-testing suite
-│   │   ├── error_gallery.py            # Visual failure analysis generator
-│   │   ├── evaluate.py                 # Cross-validation and metric evaluation runner
-│   │   ├── experiments.py              # Candidate pipeline specifications
-│   │   ├── methods.py                  # Alternative preprocessing and feature methods
-│   │   ├── sweep.py                    # Hyperparameter grid sweep runner
-│   │   ├── variants.py                 # Architectural pipeline variants
-│   │   └── results/                    # JSON experiment logs and metric records
-│   ├── dummy.txt                       # Workspace marker
-│   ├── model.joblib                    # Serialized trained two-stage model artifact (~10 MB)
-│   ├── predict.py                      # Abdallah's autograder prediction entry point
-│   ├── requirements.txt                # Workspace-specific requirements
-│   └── train.py                        # Full model training and serialization script
-├── ali/                                # Teammate Ali's research and exploratory workspace
-│   ├── models/                         # Serialized model checkpoint storage (.gitkeep)
-│   ├── results/                        # Auto-incremented experiment logs (result_1 to result_4)
-│   │   ├── result_1/                   # Experiment iteration 1 (predictions.csv)
-│   │   ├── result_2/                   # Experiment iteration 2 (predictions.csv, report.txt)
-│   │   ├── result_3/                   # Experiment iteration 3 (predictions.csv, report.txt)
-│   │   └── result_4/                   # Experiment iteration 4 (predictions.csv, report.txt)
-│   ├── splits/                         # Stratified split definitions (.gitkeep)
-│   ├── src/                            # Modular pipeline package (__init__.py)
-│   ├── readme.md                       # Overview of Ali's module and runner instructions
-│   ├── rules_and_approach.md           # Technical guidelines, approach, and task ledger
-│   ├── run_pipeline.py                 # Automated pipeline runner with auto-incrementing results
-│   └── traffic_sign_forensic_eda.ipynb # Forensic exploratory data analysis notebook
-├── dev/                                # Empty scratchpad directory for local development and testing
-├── Docs/                               # Course-level documentation and reference materials
-│   ├── Document1_Project_Brief.pdf     # Official course assignment brief and grading specifications
-│   ├── brief_explained_and_techniques.md # Section-by-section brief analysis and technique guide
-│   └── implementation_plan.md          # Phased engineering roadmap and milestone tracker
-├── George/                             # George's isolated workspace (OUR DIRECTORY)
-│   ├── Docs/                           # Working analysis and defect documentation
-│   │   ├── defects.md                  # Defect typology catalog and mitigation strategies
-│   │   └── phase_A.md                  # Exploratory data analysis, dimensions, and class balance
-│   └── agent_rules.md                  # Primary reference: rules, tree, architecture, and ledger
-├── Marwan/                             # Teammate Marwan's workspace
-│   └── dummy.txt                       # Workspace marker / placeholder
-├── model/                              # Root model directory
-│   └── sub_model.joblib                # Instructor-provided rudimentary template model artifact
-├── src/                                # Empty project-level source directory intended for shared modules
-└── Training_Set/                       # Raw dataset directory containing training images (Classes 0-4)
+> _Note: `Training_Set` (training images), `venv` (virtual environment) and `.cache` (generated) are not described in detail._
+
+```
+Project_George/
+│
+├── agent_rules.md            # This file. Guides AI agents on architecture, file purposes and rules.
+│
+├── predict.py                # Autograder entry point. Reads --input-dir (.png only), imports
+│                             # src.features, loads model/model.joblib, writes predictions.csv.
+│                             # Never trains or splits. Always writes a valid CSV (fallback label).
+│
+├── _model.py                 # Mock model (MemoryModel) for early pipeline testing only.
+│                             # Not used by the real pipeline; ignore or delete.
+│
+├── requirements.txt          # Dependencies installed by the autograder. Must cover every src/ import.
+├── req.txt                   # Supplementary requirements file.
+├── .gitignore                # Ignore .cache/, venv/, Training_Set/. Do NOT ignore model/ or split.csv.
+├── split.csv                 # Committed train/holdout manifest (path,label,split). Created once.
+│
+├── src/                      # Reusable code shared by training, evaluation and prediction.
+│   ├── __init__.py           # Makes src a package (required for `from src.x import ...`).
+│   ├── config.py             # Paths, SEED, N_SPLITS, IMG_SIZE, HOLDOUT_FRAC, CLASS_NAMES.
+│   ├── data.py               # scan_dataset(), load_dataset(split="train"|"holdout"|"all"),
+│   │                         # get_groups() (optional group-aware CV).
+│   ├── features.py           # preprocess(), extract_features(), cached extract_all().
+│   │                         # Shared by train and predict. Per-image only; nothing is fitted here.
+│   ├── model.py              # build_pipeline(): scaler, PCA, classifier (all fitted components).
+│   ├── evaluate.py           # cross_validate() (stratified K-fold, out-of-fold predictions),
+│   │                         # write_report() (weighted F1, per-class report, confusion matrix).
+│   ├── logging_utils.py      # setup_logging(): console + log file.
+│   ├── make_split.py         # One-time: writes split.csv (stratified, seeded holdout).
+│   ├── train.py              # Training entry point (CV on train split, or --final on all data).
+│   └── eval_holdout.py       # Scores the holdout by running the real predict.py as a subprocess.
+│
+├── model/                    # Committed trained artifact (model.joblib). Must be in the repo.
+├── .cache/                   # Git-ignored: cached feature matrices, flattened holdout images.
+├── Training_Set/             # Labeled training images (not committed).
+│
+├── Docs/                     # Project documentation and planning resources.
+│   ├── Document1_Project_Brief.pdf       # Official brief, rules, grading, submission contract.
+│   ├── implementation_plan.md            # Multi-phase roadmap and timelines.
+│   └── brief_explained_and_techniques.md # Requirements analysis and classical vision techniques.
+│
+├── Research/
+│   └── traffic_sign_forensic_eda.ipynb   # EDA and image forensics (lighting, glare, blur, occlusion);
+│                                         # also where to check for duplicate images.
+│
+└── results/
+    ├── result_1/             # Earlier run: predictions.csv, report.txt.
+    └── result_N/             # Written by src.train / src.eval_holdout:
+        ├── report.txt            # out-of-fold weighted F1, per-class report, confusion matrix
+        ├── holdout_report.txt    # holdout score via predict.py
+        ├── train.log             # CV run log
+        └── train_final.log       # --final run log
 ```
 
 ---
 
-## 3. Directory & Important File Guide
-
-### 3.1 Root Directory Files
-
-- **`predict.py`**: The autograder prediction entry point required by the course submission contract. Executes CLI: `python predict.py --input-dir <path> --output-csv predictions.csv`. Reads input `.png` images, loads the serialized model from disk or `model.zip`, computes feature representations, and outputs a CSV (`file_name,class`) with a graceful fallback mechanism (`FALLBACK_LABEL = "1"`) on errors.
-- **`_model.py`**: Contains `MemoryModel`, an instructor-provided reference mock model used in the starter submission template to verify test harnesses without training a heavy model.
-- **`model.zip`**: An archive containing the instructor-provided rudimentary mock model used to test pipeline and autograder functionality. It is a temporary placeholder and will be replaced by the team's final trained model.
-- **`find_class_properties.py`**: Dataset inspection utility that locates the dataset folder, tallies images per class, verifies image dimensions, and inspects pixel modes to confirm images are standard 3-channel RGB without alpha channels.
-- **`requirements.txt` & `req.txt`**: Package dependency manifests. `req.txt` lists additional dependencies required by the autograder upon cloning (e.g., `opencv-python`, `scikit-learn`, `joblib`, `Pillow`, `xgboost`, `lightgbm`, `catboost`).
-- **`README.md`**: Project setup guide containing Google Drive links for the raw dataset and submission template, along with virtual environment setup steps.
-- **`.gitignore`**: Git rule file ignoring Python bytecache (`__pycache__`), virtual environments (`venv/`), OS metadata, and intermediate files.
-
----
-
-### 3.2 `George/` (Our Workspace)
-
-This directory is our strictly isolated development space. All George code, pipelines, experiments, and artifacts must reside here.
-
-- **`agent_rules.md`**: The master strategy and engineering reference document. Contains operating boundaries, repository structure, directory guide, competition constraints, dataset profiles, pipeline architecture, and the development milestone ledger.
-- **`Docs/phase_A.md`**: Documentation covering Phase A exploratory analysis, detailing sample counts (6,960 total), dimension boundaries ($25 \times 25$ to $216 \times 203$), file naming conventions (`<class>_<track>_<frame>.png`), and background variance.
-- **`Docs/defects.md`**: Catalog of image defects identified in the training set (glare, occlusion, motion/optical blur, uneven lighting, over-exposure, unequal dimensions) and their prospective mitigation techniques.
-
----
-
-### 3.3 `Docs/` (Project Specifications & Technical Guidance)
-
-Shared course-level reference documents providing requirements, constraints, and mathematical/algorithmic ideas.
-
-- **`Document1_Project_Brief.pdf`**: The official course brief defining submission rules, deadlines, ranking metric (Weighted F1), disallowed techniques (deep learning / multi-layer neural networks), and oral defense expectations.
-- **`brief_explained_and_techniques.md`**: Detailed translation of the project brief into concrete engineering tasks. Details class visual signatures, classical computer vision methods (color thresholding, CLAHE, morphological operations, contour analysis), feature descriptors (HOG, LBP, Hu moments), and classification strategies.
-- **`implementation_plan.md`**: Strategic engineering roadmap divided into phases: Data Audit, Modular Baseline Pipeline, Defect-Specific Robustness, Model Tuning & Ensembling, and Final Verification.
-
----
-
-### 3.4 `Abdallah/` (Teammate Abdallah's Module)
-
-A fully developed classical pipeline workspace featuring track-grouped cross-validation, data augmentation, two-stage classification, and ablation experiments.
-
-- **`train.py`**: Full training script. Loads the 6,960 training images, synthesizes defect and multi-crop augmented samples (~29,940 rows), extracts stage-1 and digit features, fits the models, and serializes the resulting classifier to `model.joblib`.
-- **`predict.py`**: Standalone autograder CLI predictor implementing image decoding, feature extraction, and batch inference using `model.joblib`.
-- **`model.joblib`**: Serialized two-stage classifier artifact (~10.0 MB) achieving 0.9949 Weighted F1 on track-grouped 5-fold CV.
-- **`pipeline/`**: Modular production package:
-  - `config.py`: Central hyperparameters, crop ratios, feature parameters, and class mapping.
-  - `data.py`: Dataset loading, GTSRB track ID extraction, and memory caching.
-  - `images.py`: Image reading/decoding, color-space conversions, and geometry normalization.
-  - `features.py`: Feature extractors (canonical stage-1 HOG/color descriptors and specialized interior digit features).
-  - `augment.py`: Synthetic defect injectors (glare discs, polygon occlusions, blur, noise, shadow).
-  - `classifier.py`: `TwoStageSignClassifier` definition (Stage 1 broad classifier + Stage 2 specialized Speed 20 vs 30 resolver).
-  - `training.py`: Feature extraction pipelines over augmented and multi-crop datasets.
-- **`research/`**: Research suite for hyperparameter optimization and validation:
-  - `sweep.py`, `experiments.py`, `methods.py`, `variants.py`: Scripts defining and sweeping feature/classifier combinations.
-  - `challenge.py`: Stress-testing harness applying unseen synthetic defects to evaluate model robustness.
-  - `error_gallery.py`: Generates visual error reports of misclassified validation signs.
-  - `evaluate.py`: Grouped cross-validation evaluation harness.
-  - `results/`: Directory storing serialized JSON logs of all sweep and cross-validation runs.
-- **`Docs/`**: Documentation including `README.md` (comprehensive performance and experiment log) and `img/` (visual flowcharts, pipeline diagrams, and ablation graphs).
-
----
-
-### 3.5 `ali/` (Teammate Ali's Module)
-
-A research and pipeline workspace focusing on forensic data analysis, experiment tracking, and automated pipeline execution.
-
-- **`run_pipeline.py`**: Automated evaluation runner that scans dataset images, runs predictions through the current model, calculates evaluation metrics (Accuracy, Weighted F1, confusion matrix), and logs outputs into auto-incrementing result folders.
-- **`traffic_sign_forensic_eda.ipynb`**: Comprehensive forensic exploratory data analysis notebook analyzing photometric defect frequencies, brightness histograms, clipping ratios, and contrast variations across all classes.
-- **`rules_and_approach.md` & `readme.md`**: Ali's internal workflow rules, technical approach, and task tracking ledger.
-- **`results/`**: Chronological experiment output folders (`result_1/` to `result_4/`) containing `predictions.csv` and evaluation `report.txt`.
-- **`models/`**, **`splits/`**, **`src/`**: Subdirectories for model storage, stratified train/validation split definitions, and modular source code.
-
----
-
-### 3.6 `Marwan/` (Teammate Marwan's Workspace)
-
-- **`dummy.txt`**: Placeholder file marking teammate Marwan's designated isolated workspace directory.
-
----
-
-### 3.7 Shared & Infrastructure Directories
-
-- **`model/`**: Root model storage directory containing `sub_model.joblib` (the template baseline model artifact). Will host final candidate submission weights.
-- **`src/`**: Shared project-level source folder reserved for shared utilities or joint modules across team members.
-- **`dev/`**: Empty scratchpad directory for intermediate development experiments, quick tests, and prototyping.
-- **`Training_Set/`**: The complete training image dataset containing 6,960 PNG images structured into 5 class subfolders (`0`, `1`, `2`, `3`, `4`).
-
----
-
-## 4. Technical Constraints & Submission Contract
-
-- **Allowed Methods:** Classical image processing and classical machine learning only. Neural networks and deep learning models are strictly prohibited (With an exception: neural networks are allowed only if they have one layer and the input is the image features rather than the raw image).
-- **Primary Metric:** Ranked on **Weighted F1 Score** (`f1_score(average="weighted")`).
-- **Autograder Contract (`predict.py`):**
-  - CLI: `python predict.py --input-dir <path> --output-csv predictions.csv`
-  - Input: Read only `.png` files; ignore other formats and hidden system files.
-  - Output: CSV with header `file_name,class` containing integer strings `0` through `4`.
-  - Runtime: Python 3.13, CPU-only, deterministic (`random_state=42`), strictly offline.
-  - Robustness: Image-level `try/except` with fallback prediction (Class `1`) to avoid unhandled failures.
-
----
-
-## 5. Dataset Profile & Defect Metrics
-
-Analysis of 6,960 training images across 5 classes:
-
-| Class | Name                     | Samples | Share | Key Visual Characteristics                                      |
-| :---: | :----------------------- | :-----: | :---: | :-------------------------------------------------------------- |
-| **0** | Speed Limit 20           |   210   | 3.0%  | Minority class. Red border ring, white disc, black digits `20`. |
-| **1** | Speed Limit 30           |  2,220  | 31.9% | Majority class. Red border ring, white disc, black digits `30`. |
-| **2** | No Heavy Trucks          |  2,010  | 28.9% | Red border ring, white disc, red truck and black car icons.     |
-| **3** | Priority at Intersection |  1,320  | 19.0% | Red triangular border, white interior, black crossroad icon.    |
-| **4** | Go Straight              |  1,200  | 17.2% | Blue circular disc, white border and arrow.                     |
-
-### Photometric Defect Rates (from Forensic EDA):
-
-- **Dark/Underexposed:** 30.53% (2,125 images with >10% dark pixels)
-- **Glare/Overexposed:** 16.84% (1,172 images with >10% clipped pixels)
-- **Low Contrast:** 18.43% (1,283 images with std < 25)
-- **Severe Illumination Extremes (Combined):** 51.82% (3,607 images)
-- **Blur:** Bottom 10% Laplacian variance $< 298.21$
-- **Resolution:** $25 \times 25$ to $216 \times 203$ (median $44 \times 44$), all 3-channel RGB.
-
----
-
-## 6. Pipeline Architecture: Dynamic Sample Triage & Adaptive Processing
-
-A decoupled, adaptive design that inspects physical properties before constructing a tailored processing recipe:
+## Data Flow
 
 ```
-[Raw Input Sample]
-    → [Stage 0: Pre-Flight Diagnostic Triage] (O(1) probe of Illumination, Resolution, Blur, and Chromaticity)
-        ├── [Class 4 Fast-Path]             (High blue saturation -> immediate Class 4 prediction)
-        └── [Red-Group Adaptive Pipeline]
-            → [Stage 1: Adaptive Preprocessing] (Dynamic Gamma [0.65-1.25] + LAB L-channel CLAHE [1.5-3.2] + Bilateral Denoise)
-            → [Stage 2: Calibrated Segmentation] (Decoupled dual-range HSV wraparound [0,10]|[170,180] + Adaptive Saturation floor)
-            → [Stage 3: Canonical Feature Extractor] (Dual-mode 64x64 INTER_AREA/CUBIC + 1,764-dim HOG + Contour Geometry)
-            → [Stage 4: Classification]             (StandardScaler + Class-Weighted Linear/RBF SVM / Random Forest)
+Training_Set/ → src/data.py → src/features.py (cached in .cache/) → src/evaluate.py (CV on train rows)
+                                                   └→ src/train.py fit → model/model.joblib
+predict.py → src/features.py + model/model.joblib → predictions.csv
+split.csv → src/data.py (train / holdout / all)
 ```
-
-1. **Stage 0 (Pre-Flight Triage):** Rather than a static one-size-fits-all pipeline, an $O(1)$ diagnostic probe measures brightness, blur (Laplacian variance), scale, and blue saturation to dispatch the sample to its tailored branch.
-2. **Adaptive Preprocessing:** Under deep shadows, applies non-linear gamma expansion ($\gamma=0.65$) and lifts CLAHE clip limit to $3.2$; for high-ISO sensor grain, tunes bilateral filtering ($\sigma \in [45, 85]$).
-3. **Calibrated Segmentation:** Uses decoupled dual-range red masks (`[0, 10] | [170, 180]`) with dynamic saturation floors ($S \ge 35$ for shadows) to prevent blue sky background contamination and capture closed outer contours.
-4. **Canonical Feature Normalization:** Resamples to $64 \times 64$ via `INTER_AREA` (downsampling high-res to kill moiré) or `INTER_CUBIC` (upsampling low-res to soften staircase steps), generating a scale-invariant 1,764-dimensional HOG descriptor vector.
-5. **Classification & Validation:** Evaluated via 5-Fold Stratified Cross-Validation with `class_weight='balanced'` to prevent majority class bias on minority Class 0 (3.0%).
 
 ---
 
-## 7. Development Ledger
+## Workflow (run from the repo root; on Windows use `py -m ...`)
 
-| Date       | Phase   | Milestone                            |   Status    | Notes                                                                 |
-| :--------- | :------ | :----------------------------------- | :---------: | :-------------------------------------------------------------------- |
-| 2026-10-28 | Phase A | Dataset Understanding & Setup        | In Progress | Beginning Phase A investigation and initial analysis.                 |
-| 2026-10-28 | Phase A | Standard Pipeline & Evaluation Suite |  Completed  | Automated runner with auto-incrementing results in `run_pipeline.py`. |
-| Pending    | Phase A | Defect Catalog & Contact Sheets      |   Pending   | Quantify defects per class.                                           |
-| Pending    | Phase A | Stratified Train/Val Split           |   Pending   | Generate reproducible train/validation index files (`seed=42`).       |
-| Pending    | Phase B | Core Pipeline Modules (`src/`)       |   Pending   | Decoupled preprocessing, segmentation, and feature extractors.        |
-| Pending    | Phase B | Classical Model Training & Tuning    |   Pending   | Train SVM / Random Forest models optimizing Weighted F1.              |
+```
+python -m src.make_split           # once; commit split.csv
+python -m src.train                # CV on train rows + model fitted on train rows
+python -m src.eval_holdout         # honest check through predict.py (use sparingly)
+python -m src.train --final        # LAST step: refit on all data, then commit model/
+python predict.py --input-dir <folder> --output-csv predictions.csv
+```
+
+- Modules in `src/` use relative imports, so run them with `-m` and dotted names. Running `python src/train.py` fails.
+- Only `predict.py` is run as a plain file.
+
+---
+
+## Detailed File Descriptions
+
+### Root Files
+
+- **`predict.py`**: Entry point executed by the grader. Accepts exactly `--input-dir` and `--output-csv`, processes only names ending in `.png` (sorted for determinism), writes the header `file_name,class` and one row per image. Unreadable images, a failed predict, or a missing model give a fallback label instead of a crash.
+- **`split.csv`**: Fixed manifest (`path,label,split`), paths relative to `Training_Set/`. Never regenerate casually, or holdout images can leak into training.
+- **`_model.py`**: Baseline mock (`MemoryModel`) from early testing. Not part of the real pipeline.
+- **`requirements.txt` & `req.txt`**: Dependency lists (e.g. `opencv-python-headless`, `joblib`, `numpy`, `scikit-learn`, `scikit-image` if used). Pin scikit-learn and numpy to the versions used for training.
+
+### `src/`
+
+- **`config.py`**: Single source for paths, seed, fold count, image size, holdout fraction and class names. Do not hard-code these elsewhere.
+- **`data.py`**: Knows files, labels and the split manifest only. Adapt `scan_dataset()` if the label layout changes.
+- **`features.py`**: Pure per-image functions. Bump `FEATURE_VERSION` whenever preprocessing or features change, or the cache serves stale data.
+- **`model.py`**: Everything that learns from data lives in this sklearn `Pipeline`, so CV refits it per fold without leakage. The classifier step is named `clf`.
+- **`evaluate.py`**: Stratified (or group-aware) K-fold; reports use out-of-fold predictions and weighted F1.
+- **`train.py`**: Logs config, class counts, feature shape, per-fold scores and timings, and saves the model. `--final` skips CV and fits on all data. `--verbose` enables DEBUG logs.
+- **`eval_holdout.py`**: Copies holdout images into a flat folder with unique names, runs `predict.py` from a different working directory, compares with true labels.
+
+### `Docs/`, `Research/`, `results/`
+
+See the tree above. `results/` holds run outputs and logs; nothing there is read by the pipeline.
+
+---
+
+## Rules for Agents
+
+1. **Keep `predict.py` and `src/features.py` in sync.** Training and prediction must use the same preprocessing and feature code. Edit features only in `src/features.py`.
+2. **No fitting in `features.py`.** Scalers, PCA, feature selection, class weighting, oversampling and augmentation belong inside the CV folds (`model.py` / `evaluate.py`), on training data only.
+3. **`predict.py` never trains or splits** and must stay deterministic (fixed seeds, sorted file order). It must work from a fresh clone with no network access.
+4. **Use CV for design decisions, the holdout sparingly.** Compare changes with `python -m src.train` (mean and std across folds, plus the per-class report). Run `eval_holdout` only at milestones and once for the final report. Do the `--final` refit last, since it makes the holdout no longer honest.
+5. **Do not touch `split.csv`** without an explicit instruction from the user.
+6. **Respect the brief.** Classical image processing and classical ML only; CPU only; Python 3.13; models committed in the repo (compressed if large); `requirements.txt`, `predict.py` and `model/` at the repo root.
+7. **Check before declaring done:** `model/model.joblib` is committed, `requirements.txt` covers all imports, and a fresh-clone run of `predict.py` in a clean venv produces a valid CSV twice with identical output.
+
+---
+
+## Ignored / Generated Directories (Reference)
+
+- **`Training_Set/`**: Raw labeled images (not committed).
+- **`venv/`**: Local virtual environment.
+- **`.cache/`**: Feature caches and the flattened holdout folder; safe to delete.
+- **`model/`**: Serialized model (`.joblib`). Ignored in this document's descriptions only; it **must** be committed.
