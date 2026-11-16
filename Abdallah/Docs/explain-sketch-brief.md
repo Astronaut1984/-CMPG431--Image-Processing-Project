@@ -47,7 +47,7 @@ The reader's stated confusions (make these the central questions):
 - `Abdallah/pipeline/` — `config.py`, `images.py`, `features.py`, `classifier.py`, `augment.py`, `training.py`.
 - `Abdallah/research/sweep.py` (functions `make_model`, `Ctx`, `screen`, and the base settings)
   and `Abdallah/research/methods.py` (`make_classifier`) — how other models were tested.
-- `Abdallah/Docs/README.md` sections 2, 3 and 7 — experiment log and scores.
+- `Abdallah/Docs/agents.md` sections 2, 3 and 7 — experiment log and scores.
 - `Abdallah/research/results/train_holdout_cv.json` — exact split and fold membership
   (`split.training_tracks`, `split.test_tracks`, `split.*_class_counts`, `folds[].validation_tracks`,
   per-fold `accuracy`, `errors`). The file is large: read only those keys.

@@ -1,9 +1,19 @@
 # Traffic Sign Recognition: Abdallah's Pipeline
 
-**Result:** weighted F1 **0.9949** on honest, track-grouped cross-validation. That's about **35 mistakes out of 6,960 images**, averaged over 3 different splits; on 3 further splits it is 0.9942 (40 mistakes).
+*This file was `Docs/README.md` until 2026-11-16. It is the main reference for anyone, person or AI agent, working in `Abdallah/`.*
+
+**Working here**
+- Use `py -3.13` (the plain `python` on this laptop has no numpy). Set `PYTHONDONTWRITEBYTECODE=1`.
+- The `.py` files are the source of truth: `predict.py` + `pipeline/` run at grading, `train.py` makes `model.joblib`. `pipeline/pipeline.ipynb` and `research/notebooks/` are documented copies of them. After changing a `.py` file, re-run the pipeline notebook: its section 15 says whether it still matches.
+- Every split is by real sign (track), never by photo. The locked test is never used to choose between models.
+- Run one heavy experiment at a time: the laptop often has only about 2 GB of free memory.
+
+**Today's shipped model** (`train.py`, seed 42, `research/results/train_holdout_cv.json`, details in [5.2](#52-the-shipped-model-locked-test-and-5-folds-trainpy)): 5 folds on 185 signs, accuracy **99.32%**, weighted F1 **0.99295**; locked test of 47 signs (1,410 photos), accuracy **99.86%**, 2 mistakes.
+
+**Research result:** weighted F1 **0.9949** on honest, track-grouped cross-validation. That's about **35 mistakes out of 6,960 images**, averaged over 3 different splits; on 3 further splits it is 0.9942 (40 mistakes).
 - On a separate **challenge set of unfamiliar defects** it scores 0.894 (section 7.15). That is the more realistic warning for the hidden test.
 - It uses only classical image processing (crop, histogram equalisation, a colour map, HOG, LBP) and classical ML (SVMs with PCA).
-- The final model file is **10.0 MB** and takes **about 2 ms per image** on a CPU.
+- The final model file is **9.6 MB** and takes **about 2 ms per image** on a CPU.
 - About 205 variations were tested to get here. They're all listed in [section 7](#7-everything-we-tried-experiment-log).
   - Round 3 (7.10–7.12) added about 75 more: image clean-up, 8 more feature families, 12 more classifiers and a digit-transplant augmentation. **None beat the final pipeline** once checked on the full two-stage pipeline.
   - An open, unguided review (7.13) judged it strong but **not** at the classical limit. Two of its ideas were adopted in round 4 (7.14–7.15): realistic training defects, and letting stage 1's opinion count in the 20 vs 30 decision. Together: 43 → 35–40 mistakes, challenge 0.886 → 0.894.
@@ -89,7 +99,7 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
 - **The 20 vs 30 decision weighs two opinions** (adopted in round 4):
   - the specialist score;
   - stage 1's own Speed 20 vs 30 score. A 5-class SVM is ten two-class SVMs, and this is the one trained on Speed 20 and Speed 30 only.
-  - A small logistic model weighs them. It is fitted in `train.py` on out-of-fold scores (each score comes from a model that never saw that sign), and the two opinions get about equal weight (−2.85 and +2.69).
+  - A small logistic model weighs them. It is fitted in `train.py` on out-of-fold scores (each score comes from a model that never saw that sign), and the two opinions get about equal weight (in the shipped model −2.83 for stage 1's score and +2.50 for the specialist's). The signs are opposite because stage 1's pair score is positive for Speed 20 and the specialist's score is positive for Speed 30.
   - Before round 4 the specialist decided alone, with a threshold of −0.05. Combining the two cut mistakes from 43 to 37 (7.15).
 - These choices cut 20/30 mistakes from 47 to 32 when the step was tested alone.
 
@@ -104,8 +114,8 @@ $$\text{red}(x,y) = \operatorname{clip}\!\left(3\cdot\frac{R - \max(G,B)}{R+G+B+
     - a low-resolution copy (shrunk to 14–24 px and enlarged again);
     - low resolution plus glare, noise or uneven light.
   - Defect copies don't change the clean score much. But without any, the damaged-image score drops from 0.975 to 0.936. The realistic ones raise the challenge score (blob occluders 84 → 89%, glare 95 → 97%).
-- **Multi-crop copies:** every image again with a 12% and an 18% crop, so off-centre signs are handled.
-- In total there are **29,940 training rows** built from 6,960 images.
+- **Multi-crop copies:** every image again with a 12% and an 18% crop, so a slightly looser or tighter frame is handled. They never move the sign, so **off-centre signs remain a weak spot** (about 63%, section 5).
+- The shipped model trains on the 5,550 photos outside the locked test: 5,550 originals + 1,800 Speed 20 copies + 5,550 defect copies + 11,100 crop copies = **24,000 training rows**. (Research runs on all 6,960 images used 29,940.)
 
 ![ablation](img/ablation.svg)
 
@@ -203,6 +213,24 @@ All 37 out-of-fold mistakes of the final pipeline (shuffle 0, `research/results/
 - **Small images fail about 10 times as often:** 1.0% of images under 43 px vs 0.1% of larger ones. Size goes together with distance, blur and defect strength, so this is a link, not proof of the cause.
 - Many of these look like lost information (the digit is covered or washed out), but some still show a readable digit. Whether they are recoverable has not been tested; a blind test, people labelling them without seeing the answer, would show it. Round 3 (7.10) tried more than 70 alternatives, and none fixed them.
 
+### 5.2 The shipped model: locked test and 5 folds (`train.py`)
+
+`train.py` locks 20% of the real signs as a test (47 of 232, balanced by class, seed 42), runs 5 grouped folds on the other 185 signs, then trains `model.joblib` on those 5,550 photos and scores the test once. Results: `research/results/train_holdout_cv.json`.
+
+| Set | Photos | Accuracy | Weighted F1 | Mistakes |
+| --- | ---: | ---: | ---: | ---: |
+| Fold 1 | 1,110 | 99.82% | 0.99817 | 2 |
+| Fold 2 | 1,110 | 99.73% | 0.99732 | 3 |
+| Fold 3 | 1,110 | 99.28% | 0.99273 | 8 |
+| Fold 4 | 1,110 | 99.37% | 0.99350 | 7 |
+| Fold 5 | 1,110 | 98.38% | 0.98303 | 18 |
+| **5 folds, average** | 5,550 | **99.32%** | **0.99295** | 38 |
+| **Locked test** | 1,410 | **99.86%** | **0.99858** | 2 |
+
+- **30 of the 38 fold mistakes are Speed 20 against 30.** Fold 5 trains on only 4 real Speed 20 signs.
+- **The test holds only one real Speed 20 sign**, and its 47 signs took part in the earlier experiments (section 7). It is a check of this fit, not a truly unseen score. A new test chosen by rule (more Speed 20, balanced by damage kind) is being prepared.
+- **Reproducible:** re-running `train.py` on 2026-11-16 gave the same answer for every one of the 5,550 fold photos and 1,410 test photos. The re-trained model's internal numbers differ around the 5th decimal (the PCA step uses multi-threaded maths whose rounding varies), which changed no answer. `pipeline/pipeline.ipynb` repeats the run and checks this.
+
 ---
 
 ## 6. Files
@@ -212,10 +240,11 @@ Two parts: **what runs at grading time** (top level and `pipeline/`) and **how i
 ```
 Abdallah/
 ├── predict.py           grader entry point: --input-dir, --output-csv
-├── train.py             trains the final model on all images, saves model.joblib
-├── model.joblib         the final model, 10.0 MB
+├── train.py             locks 20% of signs as a test, 5 folds on the rest, trains model.joblib on the rest
+├── model.joblib         the final model, 9.6 MB
 ├── requirements.txt     the 5 packages, pinned to the versions the model was trained with
 ├── pipeline/            the final pipeline only
+│   ├── pipeline.ipynb   every file below + train.py + predict.py in one explained notebook
 │   ├── config.py        every setting in one place (crop, sizes, C, PCA, copies)
 │   ├── images.py        read an image, crop the border, the redness map
 │   ├── features.py      stage-1 features (whole sign) and stage-2 features (digits)
@@ -232,8 +261,9 @@ Abdallah/
 │   ├── variants.py      every feature set the experiments name (old ones kept exactly as run)
 │   ├── cascade.py       the two-stage classifier with every option that was tried
 │   ├── error_gallery.py contact sheet of the images still classified wrong
+│   ├── notebooks/       one explained notebook per piece of research (start at 00_index.ipynb)
 │   └── results/         all result files
-└── Docs/                this report and its figures
+└── Docs/                this report (agents.md) and its figures
 ```
 
 Run from the `Abdallah` folder:
@@ -246,6 +276,7 @@ python -m research.experiments --data "<Training Set>" --which confirm3 --seeds 
 ```
 
 - `model_v1_old_pipeline.joblib` (local only, not committed, 47.8 MB): the very first model. It cannot run with the current code.
+- Also local only, not committed: `model_before_holdout.joblib` (10.0 MB, the model trained on all 6,960 images on 2026-10-29, before the locked test existed) and `model_before_retrain_20261029.joblib` (10.0 MB, the round-4 model before that retrain).
 - `predict.py` only reads files ending in `.png` (lowercase, as the brief says). It writes `file_name,class` with integer labels. A broken image gets label 1 instead of crashing, and the run ends with a warning saying how many images that happened to, so a systematic failure can't hide.
 - Reorganising into `pipeline/` and `research/` changed no numbers: the features are byte-identical on 498 checked images, and the retrained model gives the same label as before on all 6,960 images and their 6,960 damaged copies.
 - Checked grader-style (Python 3.13, same package versions, run from another folder, twice):
@@ -406,7 +437,7 @@ Same 3 shuffles as 7.7, whole two-stage pipeline, multi-crop training (`research
 - **Q5 specialist + black-hat HOG of the whole sign: 39.7** (0.9943). Per shuffle 40 / 41 / 38 vs 43 / 41 / 44, damaged images unchanged (0.983).
   - Better on 2 shuffles, tied on 1. Each shuffle it fixes 8–10 images and breaks 4–8 others.
   - It was the best of ~20 specialist variants screened, so part of the gain may be search luck.
-  - **Re-checked on 3 new shuffles** (`confirm3d`, shuffles 4–6): Q5 44.0 vs P3 43.7 ➖ (49 / 42 / 41 vs 47 / 42 / 42).
+  - **Re-checked on 3 new shuffles** (`confirm3d`, shuffles 3–5): Q5 44.0 vs P3 43.7 ➖ (49 / 42 / 41 vs 47 / 42 / 42).
   - Over all 6 shuffles: better on 3, tied on 2, worse on 1. The first gain did not repeat: **no demonstrated improvement**. The likely reason is luck of picking the best of ~20 variants. ❌ Not adopted.
   - New shuffles re-split the same 232 signs. They test stability, not new data. Only the hidden test set is truly independent.
 
@@ -517,6 +548,6 @@ Realistic training defects fixed mostly what they imitate: blob occluders 84 →
 - How it was moved into `pipeline/`:
   - The defect recipe is moved unchanged; checked identical on 1,392 images with the same random seed.
   - The combiner is fitted with 5-fold grouped CV in `train.py`. The research version used 3-fold CV inside each training fold.
-  - The final model's random draws differ from the research runs, because training is on all images. So its exact cross-validated score is not measured; the research runs above are the evidence.
+  - The final model's random draws differ from the research runs, because it trains on a different set of images. Its own fold and test scores are in section 5.2.
 - Idea 2 (crop averaging) failed and was not re-checked.
 - Still unsolved: off-centre signs (64%) and heavy JPEG (77%). These are the clearest next steps, e.g. shift and compression copies in training, judged on the same challenge set.

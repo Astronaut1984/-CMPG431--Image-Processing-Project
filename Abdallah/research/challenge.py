@@ -19,7 +19,7 @@ Every image gets exactly one defect; the 9 types are spread evenly over the 6,96
     shift_scale     sign off-centre by 8-15% and rescaled 0.85-1.15       not in any training recipe
     compound        two of: distance, specular glare, motion blur, dark + noise
 
-Round-4 adoption rules (also fixed before running; Docs/README.md section 7.14):
+Round-4 adoption rules (also fixed before running; Docs/agents.md section 7.14):
   A change is adopted only if, on the full two-stage pipeline with shuffles 0-2:
     1. its main target improves on EVERY shuffle:
        - ideas aimed at defects (realistic training defects): challenge weighted F1

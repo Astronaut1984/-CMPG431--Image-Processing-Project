@@ -117,7 +117,7 @@ These examples illustrate the techniques compared. **Their wins and losses come 
 | `pipeline/` | Final preprocessing, features, classifier and training helpers. |
 | `research/` | Experimental alternatives and evaluation scripts; unused during prediction. |
 | `research/results/` | JSON experiment scores and CSV per-image predictions. |
-| `Docs/` | Full explanation (`README.md`), this results note, PDF export and pipeline diagrams. |
+| `Docs/` | Full explanation (`agents.md`), this results note, PDF export and pipeline diagrams. |
 | `Docs/img/` | Figures and error galleries; `critique/` holds critique examples, `examples/` holds the panels above. |
 | `.venv-training/` | Local Python environment; not pipeline code. |
 

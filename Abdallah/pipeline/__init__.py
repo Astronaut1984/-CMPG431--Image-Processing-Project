@@ -9,5 +9,5 @@ pipeline — the final traffic-sign classifier: everything predict.py and train.
     data.py        load the labelled training set, with the track of each image
     training.py    augmented copies and parallel feature extraction
 
-How each choice was made: research/ and Docs/README.md.
+How each choice was made: research/ and Docs/agents.md.
 """

@@ -20,7 +20,7 @@ Read in order. Blue = input/whole sign; teal = digits/specialist; orange = decis
 
 ## Sources and accuracy decisions
 
-Read-only sources: Abdallah/train.py; pipeline/config.py, images.py, features.py, classifier.py, augment.py, training.py; research/sweep.py and methods.py; Docs/README.md sections 2, 3 and 7; split membership/class counts and fold membership/accuracy/errors in research/results/train_holdout_cv.json. Photo reference: Training_Set/0/00000_00004_00013.png.
+Read-only sources: Abdallah/train.py; pipeline/config.py, images.py, features.py, classifier.py, augment.py, training.py; research/sweep.py and methods.py; Docs/agents.md sections 2, 3 and 7; split membership/class counts and fold membership/accuracy/errors in research/results/train_holdout_cv.json. Photo reference: Training_Set/0/00000_00004_00013.png.
 
 - Current code/report takes precedence over older documentation describing training on all 6,960 images.
 - Round 1 is verified: 15% crop, 48×48 resize, equalised-grey HOG 900 + redness HOG 900, nine unsigned directions, no texture block. Round 3 uses today's 4,544 features.

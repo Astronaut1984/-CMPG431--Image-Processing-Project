@@ -108,7 +108,7 @@ def corrupt(img, rng, name=None):
 
 
 # ----------------------------------------------------------------------------- realistic defects
-# Added in round 4 (Docs/README.md 7.15): the dataset's own occluders are polygons across
+# Added in round 4 (Docs/agents.md 7.15): the dataset's own occluders are polygons across
 # the sign, glare is often clipped, and far-away signs are tiny. These copy that.
 
 def polygon_occluder(img, rng):

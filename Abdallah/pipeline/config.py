@@ -1,7 +1,7 @@
 """
 config.py — every setting of the final pipeline, in one place.
 
-Each value was chosen by experiment; the evidence is in Docs/README.md (sections 3 and 7).
+Each value was chosen by experiment; the evidence is in Docs/agents.md (sections 3 and 7).
 """
 
 CLASS_NAMES = {
