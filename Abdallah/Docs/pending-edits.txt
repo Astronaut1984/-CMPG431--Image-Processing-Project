@@ -1,5 +1,7 @@
 PENDING EDITS for "Results & limitations" (.md and .pdf)
-Status: NOT implemented yet. Waiting for the word "implement".
+Status: Edits 1-7 IMPLEMENTED on 2026-11-16 in the new document
+        "Where are we & Where to go.md / .pdf" (the old "Results & limitations" files are unchanged).
+        New edits added below this line are NOT implemented yet.
 
 RULE FOR ALL EDITS: keep everything inside the existing table rows whenever possible
 (for example a new "Notes" column). No new separate text blocks unless nothing fits.
