@@ -77,3 +77,71 @@ Measured findings and possible risks from both Claude reviews and our checks. Pr
 | 25 | Small gains may reflect random variation or trade one condition/class against another. | Use the same grouped folds, matched budgets and track-level uncertainty; check a frozen reserve once. | ![[critique-metrics.png\|360]]<br>![[critique-b-metrics.png\|360]] |
 
 Figures refer to the earlier [grouped evaluation](../research/results/training_cv_20261029.json), not the reserved test above. Images illustrate mechanisms; they do not prove the suggested fixes.
+
+
+## How the pipeline addresses defectsThese examples show the image problems and how they are addressed:
+
+Each row has three labelled panels: real images, processing outputs or illustrative training copies. The pipeline learns robustness; it does not detect and repair each defect separately. Digit-region illustrations are approximate; the specialist also uses centre features.
+
+| Problem                          | Example images | Response and limitation                                                                                      |
+| -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Background and framing**       | ![[abdallah-problem-background-1.png\|140]] ![[abdallah-problem-background-2.png\|140]] ![[abdallah-problem-background-3.png\|140]] | Remove background with a fixed crop; vary crops during training. Strongly off-centre signs remain difficult. |
+| **Darkness and weak contrast**   | ![[abdallah-problem-darkness-1.png\|140]] ![[abdallah-problem-darkness-2.png\|140]] ![[abdallah-problem-darkness-3.png\|140]] | Equalization increases contrast; redness preserves colour cues. Neither restores destroyed detail.           |
+| **Glare and occlusion**          | ![[abdallah-problem-occlusion-1.png\|140]] ![[abdallah-problem-occlusion-2.png\|140]] ![[abdallah-problem-occlusion-3.png\|140]] | Train with similar defects. A completely covered digit may remain unreadable.                                |
+| **Blur, noise and tiny signs**   | ![[abdallah-problem-blur-1.png\|140]] ![[abdallah-problem-blur-2.png\|140]] ![[abdallah-problem-blur-3.png\|140]] | Use regional features and damaged training copies. Resizing cannot restore missing information.              |
+| **Too few Speed 20 examples**    | ![[abdallah-problem-imbalance-1.png\|140]] ![[abdallah-problem-imbalance-2.png\|140]] ![[abdallah-problem-imbalance-3.png\|140]] | Add ten jittered copies per image. These provide variation, but no new physical signs.                       |
+| **Similarity between 20 and 30** | ![[abdallah-problem-similarity-1.png\|140]] ![[abdallah-problem-similarity-2.png\|140]] ![[abdallah-problem-similarity-3.png\|140]] | Focus the specialist on the left digit and combine both stages’ scores.                                      |
+
+These examples illustrate the techniques compared. **Their wins and losses come from validation results, not from judging these individual pictures.**
+
+|Area|Representative example|Overall result|
+|---|---|---|
+|**Sign localization**| ![[abdallah-tech-localization-1.png\|140]] ![[abdallah-tech-localization-2.png\|140]] ![[abdallah-tech-localization-3.png\|140]] |Fixed cropping won overall. Automatic boundaries varied between images.|
+|**Contrast**| ![[abdallah-tech-contrast-1.png\|140]] ![[abdallah-tech-contrast-2.png\|140]] ![[abdallah-tech-contrast-3.png\|140]] |Global histogram equalization won.|
+|**Image cleanup**| ![[abdallah-tech-cleanup-1.png\|140]] ![[abdallah-tech-cleanup-2.png\|140]] ![[abdallah-tech-cleanup-3.png\|140]] |Filters remove noise but can also weaken useful strokes. No final improvement was demonstrated.|
+|**Colour features**| ![[abdallah-tech-colour-1.png\|140]] ![[abdallah-tech-colour-2.png\|140]] ![[abdallah-tech-colour-3.png\|140]] |Redness-map HOG added useful information beyond grayscale. Bright areas in the map indicate stronger redness.|
+|**Shape and texture**| ![[abdallah-tech-shape-1.png\|140]] ![[abdallah-tech-shape-2.png\|140]] ![[abdallah-tech-shape-3.png\|140]] |HOG describes edge directions; LBP describes local texture. Both were retained. LBP colours represent pattern codes.|
+|**Keypoint descriptors**| ![[abdallah-tech-keypoints-1.png\|140]] ![[abdallah-tech-keypoints-2.png\|140]] ![[abdallah-tech-keypoints-3.png\|140]] |Dense SIFT samples local patches. It and bag-of-words alternatives lost to the final feature combination.|
+|**Classifiers**| ![[abdallah-tech-classifier-1.png\|140]] ![[abdallah-tech-classifier-2.png\|140]] ![[abdallah-tech-classifier-3.png\|140]] |RBF SVM remained the chosen classifier. The displayed Speed 20 prediction was checked using the saved model.|
+|**Feature reduction**| ![[abdallah-tech-pca-1.png\|140]] ![[abdallah-tech-pca-2.png\|140]] ![[abdallah-tech-pca-3.png\|140]] |PCA reduces **numbers**, rather than image dimensions. PCA 192 preserved performance and reduced model size.|
+|**20/30 specialist**| ![[abdallah-tech-specialist-1.png\|140]] ![[abdallah-tech-specialist-2.png\|140]] ![[abdallah-tech-specialist-3.png\|140]] |The specialist examines the distinguishing digit plus surrounding centre information. Retained.|
+|**Synthetic digit transplant**| ![[abdallah-tech-transplant-1.png\|140]] ![[abdallah-tech-transplant-2.png\|140]] ![[abdallah-tech-transplant-3.png\|140]] |A real “2” was pasted into a different sign. It did not improve the full pipeline and was rejected.|
+|**Ensembles and crop averaging**| ![[abdallah-tech-ensemble-1.png\|140]] ![[abdallah-tech-ensemble-2.png\|140]] ![[abdallah-tech-ensemble-3.png\|140]] |Averaging predictions across these views gave no reliable gain. **Multiple crops remain useful during training.**|
+|**Latest improvements**| ![[abdallah-tech-latest-1.png\|140]] ![[abdallah-tech-latest-2.png\|140]] ![[abdallah-tech-latest-3.png\|140]] |More realistic defect copies and combining both stages’ scores were adopted.|
+
+
+## Abdallah folder: quick guide
+
+| Folder | Contains |
+|---|---|
+| `pipeline/` | Final preprocessing, features, classifier and training helpers. |
+| `research/` | Experimental alternatives and evaluation scripts; unused during prediction. |
+| `research/results/` | JSON experiment scores and CSV per-image predictions. |
+| `Docs/` | Full explanation (`README.md`), this results note, PDF export and pipeline diagrams. |
+| `Docs/img/` | Figures and error galleries; `critique/` holds critique examples, `examples/` holds the panels above. |
+| `.venv-training/` | Local Python environment; not pipeline code. |
+
+**Main files:**
+- `train.py`: splits by physical sign, runs grouped CV, evaluates the reserved test and saves the training-partition model.
+- `predict.py`: loads `model.joblib`, classifies PNGs and writes a prediction CSV.
+- `model.joblib`: saved scalers, PCA, SVMs and score combiner; `model_before_*.joblib` / `model_v1_old_pipeline.joblib` are backups.
+- `requirements.txt`: Python dependencies. `dummy.txt`: placeholder.
+
+**Inside `pipeline/`:**
+- `config.py`: class labels and pipeline settings.
+- `images.py`: image decoding, fixed crop, resizing and redness map.
+- `features.py`: whole-sign HOG/LBP and specialist digit/centre features.
+- `classifier.py`: both SVM stages and their score combination.
+- `augment.py`: jitter and synthetic defects.
+- `data.py`: loads labels and physical-sign groups.
+- `training.py`: builds augmented copies and extracts features in parallel.
+- `__init__.py`: package overview.
+
+**Inside `research/`:**
+- `evaluate.py`: grouped CV and synthetic stress evaluation.
+- `experiments.py` / `sweep.py`: named comparisons / broad variant screening.
+- `methods.py` / `variants.py`: alternative processing methods / feature definitions.
+- `cascade.py`: configurable experimental two-stage classifier.
+- `challenge.py`: additional defect generators for challenge evaluation.
+- `error_gallery.py`: creates images of misclassified examples.
+- `__init__.py`: experiment overview and usage.
