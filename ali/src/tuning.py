@@ -298,6 +298,21 @@ def clean_param_names_for_config(
             else:
                 clean[stripped] = v
 
+        elif classifier_type == ClassifierType.CATBOOST:
+            if stripped == "iterations":
+                clean["cb_iterations"] = int(v)
+            elif stripped == "depth":
+                clean["cb_depth"] = int(v)
+            elif stripped == "learning_rate":
+                clean["cb_learning_rate"] = float(v)
+            elif stripped == "l2_leaf_reg":
+                clean["cb_l2_leaf_reg"] = float(v)
+            else:
+                clean[stripped] = v
+
+        elif classifier_type == ClassifierType.XGBOOST:
+            clean[stripped] = v
+
         else:
             clean[stripped] = v
 
@@ -403,6 +418,10 @@ def tune_hyperparameters(
         c_type = ClassifierType.KNN
     elif "voting" in name_lower:
         c_type = ClassifierType.VOTING_ENSEMBLE
+    elif "catboost" in name_lower:
+        c_type = ClassifierType.CATBOOST
+    elif "xgb" in name_lower:
+        c_type = ClassifierType.XGBOOST
 
     # Resolve parameter grid
     if param_grid is None or len(param_grid) == 0:
@@ -411,8 +430,12 @@ def tune_hyperparameters(
     # Normalize parameter keys to match exact pipeline structure (e.g. Scikit-Learn 1.9 Calibrated wrappers)
     norm_param_grid = normalize_param_grid_for_pipeline(pipeline, param_grid)
 
-    # Thread Contention Defense: If GridSearchCV runs in parallel (n_jobs != 1),
-    # clamp inner classifier n_jobs=1 to prevent nested CPU starvation.
+    # Thread Contention & GPU VRAM Defense:
+    # For GPU-based classifiers (CatBoost, XGBoost), enforce n_jobs=1 in GridSearchCV
+    # to prevent CUDA out-of-memory errors from concurrent process workers.
+    if c_type in (ClassifierType.CATBOOST, ClassifierType.XGBOOST, ClassifierType.GPU_ENSEMBLE):
+        n_jobs = 1
+
     search_pipeline = clone(pipeline)
     if n_jobs != 1 and hasattr(search_pipeline.named_steps.get("classifier"), "n_jobs"):
         try:
