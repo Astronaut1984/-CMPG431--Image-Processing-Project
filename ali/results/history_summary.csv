@@ -1,0 +1,7 @@
+experiment_id,classifier,pipeline_mode,canvas_size,class_weight,use_hog,signed_hog,use_color,use_shape,use_lbp,num_splits,mean_test_acc,std_test_acc,mean_macro_f1,std_macro_f1,class0_f1_mean,class1_f1_mean,class2_f1_mean,class3_f1_mean,class4_f1_mean,updated_at
+EXP_linear_svm_baseline_d48fc5c90afd,linear_svm,baseline,"(48, 48)",balanced,True,True,True,True,True,1,0.9857,0.0,0.9753,0.0,0.9286,0.9864,0.9885,0.9928,0.9805,2026-11-17T09:41:44.110793
+EXP_catboost_baseline_1d28d140f008,catboost,baseline,"(48, 48)",balanced,True,True,True,True,True,1,0.9857,0.0,0.9753,0.0,0.9286,0.9864,0.9885,0.9928,0.9805,2026-11-17T03:22:46.406319
+EXP_catboost_baseline_3378334b08d6,catboost,baseline,"(48, 48)",balanced,True,True,True,True,True,10,0.985,0.0035,0.9688,0.014,0.8901,0.9822,0.9879,0.9916,0.992,2026-11-17T13:27:03.927982
+EXP_catboost_baseline_88a82882edbc,catboost,baseline,"(48, 48)",balanced,True,True,True,True,True,10,0.9828,0.0049,0.9657,0.0171,0.883,0.9801,0.9859,0.9904,0.9889,2026-11-17T10:55:50.618064
+EXP_gpu_ensemble_adaptive_8bc070d82bf5,gpu_ensemble,adaptive,"(48, 48)",balanced,True,True,True,True,False,1,0.9724,0.0,0.9505,0.0,0.8462,0.9654,0.9804,0.9855,0.9748,2026-11-16T23:29:05.888490
+EXP_linear_svm_adaptive_5e029100830c,linear_svm,adaptive,"(48, 48)",balanced,True,True,True,True,False,1,0.968,0.0,0.9015,0.0,0.6,0.9609,0.9861,0.9899,0.9706,2026-11-16T23:32:12.760208

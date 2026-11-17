@@ -1,0 +1,48 @@
+{
+  "experiment_id": "EXP_linear_svm_adaptive_5e029100830c",
+  "is_inner_cv": false,
+  "evaluated_splits_count": 1,
+  "evaluated_splits": [
+    "split_1"
+  ],
+  "accuracy": {
+    "mean": 0.968,
+    "std": 0.0
+  },
+  "f1_macro": {
+    "mean": 0.9014984382105643,
+    "std": 0.0
+  },
+  "f1_weighted": {
+    "mean": 0.9651087679290439,
+    "std": 0.0
+  },
+  "per_class_f1": {
+    "0": {
+      "name": "Speed 20",
+      "mean": 0.6,
+      "std": 0.0
+    },
+    "1": {
+      "name": "Speed 30",
+      "mean": 0.9608938547486033,
+      "std": 0.0
+    },
+    "2": {
+      "name": "No Heavy Trucks",
+      "mean": 0.9861111111111112,
+      "std": 0.0
+    },
+    "3": {
+      "name": "Warning Triangle",
+      "mean": 0.98989898989899,
+      "std": 0.0
+    },
+    "4": {
+      "name": "Ahead Only",
+      "mean": 0.9705882352941176,
+      "std": 0.0
+    }
+  },
+  "updated_at": "2026-11-16T23:32:12.760208"
+}
