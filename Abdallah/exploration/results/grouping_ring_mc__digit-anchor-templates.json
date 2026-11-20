@@ -1,0 +1,30 @@
+{
+ "30": {
+  "before": 968,
+  "after": 725,
+  "photos": 242250,
+  "fixed": 282,
+  "broken": 39
+ },
+ "10": {
+  "before": 318,
+  "after": 300,
+  "photos": 80750,
+  "fixed": 58,
+  "broken": 40
+ },
+ "5": {
+  "before": 157,
+  "after": 177,
+  "photos": 40375,
+  "fixed": 7,
+  "broken": 27
+ },
+ "3": {
+  "before": 104,
+  "after": 118,
+  "photos": 24225,
+  "fixed": 9,
+  "broken": 23
+ }
+}

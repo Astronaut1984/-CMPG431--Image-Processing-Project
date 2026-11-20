@@ -1,0 +1,10 @@
+{
+ "base:digit": {
+  "mb": 9.4,
+  "ms": 4.49
+ },
+ "ring:digit+anchor+templates": {
+  "mb": 10.8,
+  "ms": 9.17
+ }
+}

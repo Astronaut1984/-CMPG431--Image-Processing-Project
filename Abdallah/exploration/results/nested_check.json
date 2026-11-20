@@ -1,0 +1,114 @@
+{
+ "s1pair+digit": {
+  "cross_fitted": 288,
+  "nested": 275,
+  "per_split_cross": [
+   26,
+   21,
+   33,
+   25,
+   34,
+   23,
+   33,
+   32,
+   27,
+   34
+  ],
+  "per_split_nested": [
+   26,
+   20,
+   33,
+   25,
+   29,
+   21,
+   34,
+   28,
+   29,
+   30
+  ]
+ },
+ "s1pair+digit+anchor": {
+  "cross_fitted": 161,
+  "nested": 154,
+  "per_split_cross": [
+   13,
+   9,
+   17,
+   14,
+   19,
+   12,
+   19,
+   20,
+   18,
+   20
+  ],
+  "per_split_nested": [
+   11,
+   10,
+   16,
+   15,
+   19,
+   11,
+   19,
+   17,
+   19,
+   17
+  ]
+ },
+ "s1pair+digit+anchor+templates": {
+  "cross_fitted": 152,
+  "nested": 138,
+  "per_split_cross": [
+   14,
+   8,
+   17,
+   13,
+   21,
+   11,
+   17,
+   16,
+   16,
+   19
+  ],
+  "per_split_nested": [
+   11,
+   8,
+   17,
+   13,
+   17,
+   11,
+   16,
+   13,
+   16,
+   16
+  ]
+ },
+ "s1pair+anchor": {
+  "cross_fitted": 177,
+  "nested": 168,
+  "per_split_cross": [
+   13,
+   11,
+   16,
+   17,
+   23,
+   12,
+   20,
+   18,
+   22,
+   25
+  ],
+  "per_split_nested": [
+   10,
+   11,
+   17,
+   17,
+   20,
+   12,
+   20,
+   19,
+   22,
+   20
+  ]
+ }
+}

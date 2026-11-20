@@ -1,0 +1,452 @@
+{
+ "base": {
+  "new01_s0": {
+   "errors": 51,
+   "outside": 11,
+   "swaps": 40,
+   "approx_full": 38,
+   "routed_without_digit_score": 4
+  },
+  "new02_s0": {
+   "errors": 55,
+   "outside": 6,
+   "swaps": 49,
+   "approx_full": 27,
+   "routed_without_digit_score": 5
+  },
+  "locked_s0": {
+   "errors": 38,
+   "outside": 9,
+   "swaps": 29,
+   "approx_full": 31,
+   "routed_without_digit_score": 2
+  },
+  "ali_01": {
+   "errors": 68,
+   "outside": 15,
+   "swaps": 53,
+   "approx_full": 46,
+   "routed_without_digit_score": 8
+  }
+ },
+ "codex_phog": {
+  "new01_s0": {
+   "errors": 109,
+   "outside": 41,
+   "swaps": 68,
+   "approx_full": 70,
+   "routed_without_digit_score": 20
+  },
+  "new02_s0": {
+   "errors": 104,
+   "outside": 38,
+   "swaps": 66,
+   "approx_full": 63,
+   "routed_without_digit_score": 16
+  },
+  "locked_s0": {
+   "errors": 75,
+   "outside": 33,
+   "swaps": 42,
+   "approx_full": 57,
+   "routed_without_digit_score": 9
+  },
+  "ali_01": {
+   "errors": 118,
+   "outside": 33,
+   "swaps": 85,
+   "approx_full": 67,
+   "routed_without_digit_score": 13
+  }
+ },
+ "codex_colorhog": {
+  "new01_s0": {
+   "errors": 52,
+   "outside": 13,
+   "swaps": 39,
+   "approx_full": 41,
+   "routed_without_digit_score": 5
+  },
+  "new02_s0": {
+   "errors": 54,
+   "outside": 10,
+   "swaps": 44,
+   "approx_full": 32,
+   "routed_without_digit_score": 7
+  },
+  "locked_s0": {
+   "errors": 43,
+   "outside": 15,
+   "swaps": 28,
+   "approx_full": 35,
+   "routed_without_digit_score": 5
+  },
+  "ali_01": {
+   "errors": 67,
+   "outside": 13,
+   "swaps": 54,
+   "approx_full": 43,
+   "routed_without_digit_score": 5
+  }
+ },
+ "codex_family": {
+  "new01_s0": {
+   "errors": 206,
+   "outside": 165,
+   "swaps": 41,
+   "approx_full": 191,
+   "routed_without_digit_score": 49
+  },
+  "new02_s0": {
+   "errors": 213,
+   "outside": 163,
+   "swaps": 50,
+   "approx_full": 186,
+   "routed_without_digit_score": 45
+  },
+  "locked_s0": {
+   "errors": 190,
+   "outside": 161,
+   "swaps": 29,
+   "approx_full": 182,
+   "routed_without_digit_score": 33
+  },
+  "ali_01": {
+   "errors": 266,
+   "outside": 208,
+   "swaps": 58,
+   "approx_full": 236,
+   "routed_without_digit_score": 57
+  }
+ },
+ "codex_resolution": {
+  "new01_s0": {
+   "errors": 52,
+   "outside": 11,
+   "swaps": 41,
+   "approx_full": 38,
+   "routed_without_digit_score": 4
+  },
+  "new02_s0": {
+   "errors": 55,
+   "outside": 6,
+   "swaps": 49,
+   "approx_full": 27,
+   "routed_without_digit_score": 5
+  },
+  "locked_s0": {
+   "errors": 38,
+   "outside": 9,
+   "swaps": 29,
+   "approx_full": 31,
+   "routed_without_digit_score": 2
+  },
+  "ali_01": {
+   "errors": 68,
+   "outside": 15,
+   "swaps": 53,
+   "approx_full": 46,
+   "routed_without_digit_score": 8
+  }
+ },
+ "codex_cohog": {
+  "new01_s0": {
+   "errors": 60,
+   "outside": 17,
+   "swaps": 43,
+   "approx_full": 44,
+   "routed_without_digit_score": 5
+  },
+  "new02_s0": {
+   "errors": 66,
+   "outside": 12,
+   "swaps": 54,
+   "approx_full": 35,
+   "routed_without_digit_score": 6
+  },
+  "locked_s0": {
+   "errors": 54,
+   "outside": 11,
+   "swaps": 43,
+   "approx_full": 30,
+   "routed_without_digit_score": 4
+  },
+  "ali_01": {
+   "errors": 90,
+   "outside": 19,
+   "swaps": 71,
+   "approx_full": 47,
+   "routed_without_digit_score": 7
+  }
+ },
+ "codex_radial": {
+  "new01_s0": {
+   "errors": 69,
+   "outside": 18,
+   "swaps": 51,
+   "approx_full": 42,
+   "routed_without_digit_score": 9
+  },
+  "new02_s0": {
+   "errors": 74,
+   "outside": 22,
+   "swaps": 52,
+   "approx_full": 42,
+   "routed_without_digit_score": 13
+  },
+  "locked_s0": {
+   "errors": 55,
+   "outside": 19,
+   "swaps": 36,
+   "approx_full": 42,
+   "routed_without_digit_score": 8
+  },
+  "ali_01": {
+   "errors": 89,
+   "outside": 23,
+   "swaps": 66,
+   "approx_full": 50,
+   "routed_without_digit_score": 11
+  }
+ },
+ "codex_dct": {
+  "new01_s0": {
+   "errors": 111,
+   "outside": 53,
+   "swaps": 58,
+   "approx_full": 77,
+   "routed_without_digit_score": 13
+  },
+  "new02_s0": {
+   "errors": 105,
+   "outside": 53,
+   "swaps": 52,
+   "approx_full": 74,
+   "routed_without_digit_score": 14
+  },
+  "locked_s0": {
+   "errors": 94,
+   "outside": 41,
+   "swaps": 53,
+   "approx_full": 62,
+   "routed_without_digit_score": 9
+  },
+  "ali_01": {
+   "errors": 115,
+   "outside": 55,
+   "swaps": 60,
+   "approx_full": 83,
+   "routed_without_digit_score": 15
+  }
+ },
+ "codex_vlad": {
+  "new01_s0": {
+   "errors": 396,
+   "outside": 215,
+   "swaps": 181,
+   "approx_full": 242,
+   "routed_without_digit_score": 58
+  },
+  "new02_s0": {
+   "errors": 436,
+   "outside": 256,
+   "swaps": 180,
+   "approx_full": 280,
+   "routed_without_digit_score": 101
+  },
+  "locked_s0": {
+   "errors": 348,
+   "outside": 202,
+   "swaps": 146,
+   "approx_full": 228,
+   "routed_without_digit_score": 71
+  },
+  "ali_01": {
+   "errors": 431,
+   "outside": 232,
+   "swaps": 199,
+   "approx_full": 263,
+   "routed_without_digit_score": 94
+  }
+ },
+ "codex_chi2": {
+  "new01_s0": {
+   "errors": 119,
+   "outside": 27,
+   "swaps": 92,
+   "approx_full": 54,
+   "routed_without_digit_score": 9
+  },
+  "new02_s0": {
+   "errors": 97,
+   "outside": 23,
+   "swaps": 74,
+   "approx_full": 49,
+   "routed_without_digit_score": 9
+  },
+  "locked_s0": {
+   "errors": 94,
+   "outside": 25,
+   "swaps": 69,
+   "approx_full": 53,
+   "routed_without_digit_score": 5
+  },
+  "ali_01": {
+   "errors": 133,
+   "outside": 33,
+   "swaps": 100,
+   "approx_full": 63,
+   "routed_without_digit_score": 9
+  }
+ },
+ "codex_whiten": {
+  "new01_s0": {
+   "errors": 46,
+   "outside": 13,
+   "swaps": 33,
+   "approx_full": 35,
+   "routed_without_digit_score": 6
+  },
+  "new02_s0": {
+   "errors": 45,
+   "outside": 12,
+   "swaps": 33,
+   "approx_full": 34,
+   "routed_without_digit_score": 8
+  },
+  "locked_s0": {
+   "errors": 36,
+   "outside": 13,
+   "swaps": 23,
+   "approx_full": 30,
+   "routed_without_digit_score": 4
+  },
+  "ali_01": {
+   "errors": 52,
+   "outside": 13,
+   "swaps": 39,
+   "approx_full": 38,
+   "routed_without_digit_score": 5
+  }
+ },
+ "codex_prototype": {
+  "new01_s0": {
+   "errors": 114,
+   "outside": 27,
+   "swaps": 87,
+   "approx_full": 55,
+   "routed_without_digit_score": 12
+  },
+  "new02_s0": {
+   "errors": 114,
+   "outside": 31,
+   "swaps": 83,
+   "approx_full": 56,
+   "routed_without_digit_score": 24
+  },
+  "locked_s0": {
+   "errors": 102,
+   "outside": 22,
+   "swaps": 80,
+   "approx_full": 43,
+   "routed_without_digit_score": 4
+  },
+  "ali_01": {
+   "errors": 139,
+   "outside": 32,
+   "swaps": 107,
+   "approx_full": 65,
+   "routed_without_digit_score": 16
+  }
+ },
+ "codex_patches": {
+  "new01_s0": {
+   "errors": 51,
+   "outside": 19,
+   "swaps": 32,
+   "approx_full": 40,
+   "routed_without_digit_score": 8
+  },
+  "new02_s0": {
+   "errors": 49,
+   "outside": 12,
+   "swaps": 37,
+   "approx_full": 32,
+   "routed_without_digit_score": 7
+  },
+  "locked_s0": {
+   "errors": 32,
+   "outside": 12,
+   "swaps": 20,
+   "approx_full": 27,
+   "routed_without_digit_score": 4
+  },
+  "ali_01": {
+   "errors": 55,
+   "outside": 11,
+   "swaps": 44,
+   "approx_full": 38,
+   "routed_without_digit_score": 5
+  }
+ },
+ "codex_morph": {
+  "new01_s0": {
+   "errors": 170,
+   "outside": 81,
+   "swaps": 89,
+   "approx_full": 109,
+   "routed_without_digit_score": 30
+  },
+  "new02_s0": {
+   "errors": 187,
+   "outside": 74,
+   "swaps": 113,
+   "approx_full": 97,
+   "routed_without_digit_score": 35
+  },
+  "locked_s0": {
+   "errors": 137,
+   "outside": 60,
+   "swaps": 77,
+   "approx_full": 82,
+   "routed_without_digit_score": 20
+  },
+  "ali_01": {
+   "errors": 216,
+   "outside": 75,
+   "swaps": 141,
+   "approx_full": 108,
+   "routed_without_digit_score": 26
+  }
+ },
+ "codex_ring": {
+  "new01_s0": {
+   "errors": 47,
+   "outside": 12,
+   "swaps": 35,
+   "approx_full": 34,
+   "routed_without_digit_score": 4
+  },
+  "new02_s0": {
+   "errors": 45,
+   "outside": 7,
+   "swaps": 38,
+   "approx_full": 21,
+   "routed_without_digit_score": 5
+  },
+  "locked_s0": {
+   "errors": 35,
+   "outside": 13,
+   "swaps": 22,
+   "approx_full": 30,
+   "routed_without_digit_score": 3
+  },
+  "ali_01": {
+   "errors": 63,
+   "outside": 14,
+   "swaps": 49,
+   "approx_full": 42,
+   "routed_without_digit_score": 7
+  }
+ }
+}

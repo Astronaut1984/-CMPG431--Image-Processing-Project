@@ -1,0 +1,14 @@
+READ-ONLY REVIEW. Do not edit, create or delete any file. Do not commit. Do not run anything heavy (no model fitting on more than ~600 photos; memory is short). Never open Abdallah/images/outside_tests or score any split's test photos.
+
+Context: Abdallah/exploration/ (absolute G:\Study\CMP31\Image Processing\Project\-CMPG431--Image-Processing-Project\Abdallah\exploration) is a research harness looking for a better classical traffic-sign pipeline (5 GTSRB classes; brief in codex/BRIEF.md; today's pipeline in ../pipeline and ../train.py). Read README.md, RULE.md, common.py, opinions.py, pair_screen.py, s1_screen.py, full_eval.py, summary.py, grouping.py, final_scores.py, s1_variants.py, and your own codex_s1.py.
+
+Headline claim to check: on 43 sign-grouped splits (../comparison/splits/all_splits.json), adding the 'anchor' opinion (zero-aligned left digit, from ../research/exp_digit_anchor.py) to the Speed 20/30 referee cuts mean fold mistakes from 36.37 to 24.74 per split, better on 43/43 splits (exploration/results via `python -m exploration.summary "base_mc:digit" "base_mc:digit+anchor"`, run from Abdallah/). The in-run baseline agrees with the official baseline run (../comparison/results/abdallah_runs.json, exact train.py recipe): 405 vs 414 mistakes on 11 splits, 73 photos answered differently.
+
+Your job: try hard to find any reason this claim could be wrong or inflated. In particular:
+1. Leakage: can any photo's answer come from a model that saw its sign (originals or copies; copies come from pipeline.training.build_augmented over all 6,960 photos and are filtered by their SOURCE photo's sign)? Check row_table, rows, the fold masks in pair_screen.compute and s1_screen.compute, and full_eval's cross-fitted referee (fold f decided by a logistic fitted on the other folds' out-of-fold scores).
+2. Could the anchor features or the referee use anything label-related (file names, track ids, order)?
+3. Is the comparison like-for-like (same stage-1 answers, same referee recipe, same photos counted)?
+4. Bugs in summary.py (families, clean/damaged counts, Speed 20 recall), grouping.py (local_vote, evaluate_local), final_scores.py (not run yet: will it score tests/outside correctly, any leakage of test photos into the referee or training?).
+You may run small read-only Python checks from Abdallah/ with PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 using C:\Users\LOQ\AppData\Local\Programs\Python\Python313\python.exe (loading cached .npy/.npz results is fine).
+
+Answer (final message only, no file): a short list of concrete findings, each with file:line, severity (blocks the claim / changes numbers a little / cosmetic) and how you verified it. Say plainly if you found nothing that blocks the claim.
