@@ -1,0 +1,57 @@
+{
+  "experiment_id": "EXP_catboost_baseline_3378334b08d6",
+  "is_inner_cv": false,
+  "evaluated_splits_count": 10,
+  "evaluated_splits": [
+    "split_1",
+    "split_10",
+    "split_2",
+    "split_3",
+    "split_4",
+    "split_5",
+    "split_6",
+    "split_7",
+    "split_8",
+    "split_9"
+  ],
+  "accuracy": {
+    "mean": 0.9849523809523809,
+    "std": 0.0034718026957440786
+  },
+  "f1_macro": {
+    "mean": 0.9687528385510815,
+    "std": 0.01404410687624751
+  },
+  "f1_weighted": {
+    "mean": 0.9847484677149927,
+    "std": 0.003512501477378134
+  },
+  "per_class_f1": {
+    "0": {
+      "name": "Speed 20",
+      "mean": 0.8901064392747962,
+      "std": 0.06621799608244139
+    },
+    "1": {
+      "name": "Speed 30",
+      "mean": 0.9821847784395767,
+      "std": 0.005766124289667708
+    },
+    "2": {
+      "name": "No Heavy Trucks",
+      "mean": 0.987901245184989,
+      "std": 0.003989044583830906
+    },
+    "3": {
+      "name": "Warning Triangle",
+      "mean": 0.991614536928443,
+      "std": 0.00443613827756223
+    },
+    "4": {
+      "name": "Ahead Only",
+      "mean": 0.9919571929276021,
+      "std": 0.005261611690534175
+    }
+  },
+  "updated_at": "2026-11-17T13:27:03.927982"
+}

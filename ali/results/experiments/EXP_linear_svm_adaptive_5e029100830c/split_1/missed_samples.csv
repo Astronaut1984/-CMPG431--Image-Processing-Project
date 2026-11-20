@@ -1,0 +1,9 @@
+file_path,true_label,true_name,pred_label,pred_name,confidence,true_prob
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/0/00000_00004_00011.png,0,Speed 20,1,Speed 30,0.5030458626643705,0.476397886721145
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/0/00000_00004_00014.png,0,Speed 20,1,Speed 30,0.6491609161908287,0.34049100357336504
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/3/00011_00028_00016.png,3,Warning Triangle,1,Speed 30,0.6039064499270359,0.33367870408842626
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/4/00035_00002_00006.png,4,Ahead Only,2,No Heavy Trucks,0.4506001448274582,0.36834475252627075
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/4/00035_00002_00004.png,4,Ahead Only,1,Speed 30,0.5838322235611239,0.05880095344819131
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/1/00001_00003_00007.png,1,Speed 30,2,No Heavy Trucks,0.5411396705652884,0.3346060391614261
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/0/00000_00004_00003.png,0,Speed 20,1,Speed 30,0.6231373952123506,0.37261615869014164
+/home/goldenhero/Desktop/study/image_processing/project/code/data_set/0/00000_00004_00026.png,0,Speed 20,1,Speed 30,0.7296488683675131,0.2527031788895072

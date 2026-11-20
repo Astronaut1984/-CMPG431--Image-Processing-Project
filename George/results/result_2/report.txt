@@ -1,0 +1,22 @@
+Weighted F1 (out-of-fold): 0.9836
+Per-fold: [0.9906, 0.9786, 0.9791, 0.9856, 0.9837] (mean 0.9835, std 0.0044)
+
+Per-class report:
+                          precision    recall  f1-score   support
+
+          Speed Limit 20     1.0000    0.8202    0.9012       178
+          Speed Limit 30     0.9738    0.9852    0.9795      1887
+         No Heavy Trucks     0.9815    0.9941    0.9878      1709
+Priority at Intersection     0.9955    0.9893    0.9924      1122
+             Go Straight     0.9911    0.9863    0.9887      1020
+
+                accuracy                         0.9838      5916
+               macro avg     0.9884    0.9550    0.9699      5916
+            weighted avg     0.9839    0.9838    0.9836      5916
+
+Confusion matrix (rows=true, cols=pred):
+[[ 146   29    2    0    1]
+ [   0 1859   21    2    5]
+ [   0    9 1699    1    0]
+ [   0    8    1 1110    3]
+ [   0    4    8    2 1006]]

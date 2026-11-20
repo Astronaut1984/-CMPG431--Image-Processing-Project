@@ -1,0 +1,16 @@
+file_path,true_label,true_name,pred_label,pred_name
+data_set/4/00035_00002_00006.png,4,Ahead Only,1,Speed 30
+data_set/0/00000_00004_00003.png,0,Speed 20,1,Speed 30
+data_set/4/00035_00024_00012.png,4,Ahead Only,2,No Heavy Trucks
+data_set/4/00035_00002_00003.png,4,Ahead Only,2,No Heavy Trucks
+data_set/0/00000_00004_00012.png,0,Speed 20,1,Speed 30
+data_set/1/00001_00038_00000.png,1,Speed 30,2,No Heavy Trucks
+data_set/0/00000_00004_00023.png,0,Speed 20,1,Speed 30
+data_set/3/00011_00028_00002.png,3,Warning Triangle,4,Ahead Only
+data_set/1/00001_00063_00002.png,1,Speed 30,2,No Heavy Trucks
+data_set/1/00001_00038_00013.png,1,Speed 30,2,No Heavy Trucks
+data_set/4/00035_00002_00005.png,4,Ahead Only,2,No Heavy Trucks
+data_set/1/00001_00003_00000.png,1,Speed 30,2,No Heavy Trucks
+data_set/0/00000_00004_00002.png,0,Speed 20,1,Speed 30
+data_set/3/00011_00028_00013.png,3,Warning Triangle,4,Ahead Only
+data_set/3/00011_00028_00025.png,3,Warning Triangle,4,Ahead Only

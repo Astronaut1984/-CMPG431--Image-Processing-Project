@@ -1,0 +1,164 @@
+{
+  "mode": "baseline",
+  "canonical": {
+    "target_size": [
+      48,
+      48
+    ],
+    "pad_mode": "reflect"
+  },
+  "probes": {
+    "dark_ratio_thresh": 0.25,
+    "dark_mean_v_thresh": 65.0,
+    "noise_mad_thresh": 12.0,
+    "specular_glare_ratio_thresh": 0.003,
+    "compound_clutter_dim_thresh": 34,
+    "compound_bimodal_peak_thresh": 12,
+    "compound_valley_ratio_thresh": 0.7
+  },
+  "filters": {
+    "denoise_method": "bilateral",
+    "bilateral_d": 5,
+    "bilateral_sigma_clean": 45.0,
+    "bilateral_sigma_heavy": 85.0,
+    "contrast_method": "clahe",
+    "clahe_clip_clean": 2.0,
+    "clahe_clip_shadow": 3.2,
+    "clahe_grid_size": [
+      8,
+      8
+    ],
+    "gamma_lut_value": 0.65,
+    "red_s_min_daylight": 50,
+    "red_v_min_daylight": 40,
+    "red_s_min_shadow": 35,
+    "red_v_min_shadow": 30,
+    "blue_h_band": [
+      100,
+      130
+    ],
+    "blue_s_min": 60,
+    "blue_v_min": 45,
+    "glare_upscale_factor": 4.0,
+    "glare_close_kernel_size": 5,
+    "crop_compound_clutter": false,
+    "auto_gamma_darkness": true,
+    "darkness_gamma_threshold": 40.0
+  },
+  "features": {
+    "use_hog": true,
+    "signed_hog": true,
+    "hog_cell_size": [
+      6,
+      6
+    ],
+    "hog_cells_per_block": [
+      2,
+      2
+    ],
+    "hog_block_stride": [
+      1,
+      1
+    ],
+    "use_color_hist": true,
+    "color_hist_bins": [
+      8,
+      8,
+      8
+    ],
+    "use_shape_geometry": true,
+    "use_lbp": true,
+    "lbp_radius": 1,
+    "lbp_n_points": 8,
+    "lbp_grid": [
+      4,
+      4
+    ],
+    "use_multiscale_hog": false,
+    "multiscale_cell_size": [
+      4,
+      4
+    ],
+    "use_spatial_disc_color": true
+  },
+  "model": {
+    "classifier_type": "catboost",
+    "class_weight": "balanced",
+    "random_state": 42,
+    "use_pca": false,
+    "pca_n_components": 0.95,
+    "svm_c": 0.1,
+    "svm_max_iter": 3000,
+    "svm_dual": false,
+    "rbf_c": 5.0,
+    "rbf_gamma": "scale",
+    "rf_n_estimators": 200,
+    "rf_max_depth": 20,
+    "n_jobs": -1,
+    "voting_weights": [
+      0.75,
+      0.25
+    ],
+    "cb_iterations": 600,
+    "cb_depth": 6,
+    "cb_learning_rate": 0.05,
+    "cb_l2_leaf_reg": 3.0
+  },
+  "tuning": {
+    "enabled": false,
+    "scoring_metric": "f1_macro",
+    "linear_svm_grid": {
+      "classifier__C": [
+        0.01,
+        0.05,
+        0.1,
+        0.5,
+        1.0,
+        5.0
+      ]
+    },
+    "rbf_svm_grid": {
+      "classifier__C": [
+        1.0,
+        5.0,
+        10.0
+      ],
+      "classifier__gamma": [
+        "scale",
+        0.01,
+        0.001
+      ]
+    },
+    "rf_grid": {
+      "classifier__n_estimators": [
+        100,
+        200,
+        300
+      ],
+      "classifier__max_depth": [
+        15,
+        20,
+        25,
+        null
+      ]
+    }
+  },
+  "dataset": {
+    "data_root": "data_set",
+    "splits_root": "ali/splits",
+    "active_split": 1,
+    "active_fold": 1,
+    "test_mode": false
+  },
+  "augmentation": {
+    "enabled": false,
+    "copies_per_image": 1,
+    "symmetric": true,
+    "p_low_res": 0.5,
+    "p_jitter": 0.5,
+    "p_lighting": 0.3,
+    "p_glare": 0.2,
+    "p_noise": 0.15,
+    "random_seed": 42
+  }
+}
