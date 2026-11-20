@@ -1,0 +1,134 @@
+{
+ "training_photos": 6960,
+ "training_rows": 29940,
+ "corner_copies": false,
+ "model_file": "model_candidate_all.joblib",
+ "model_bytes": 10035532,
+ "clean": {
+  "accuracy": 0.9986666666666667,
+  "weighted_f1": 0.9986670182790137,
+  "macro_f1": 0.998807829384172,
+  "errors": 3,
+  "n_images": 2250,
+  "confusion_matrix": [
+   [
+    60,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    720,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    658,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    419,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    390
+   ]
+  ],
+  "recall": {
+   "Speed 20": 1.0,
+   "Speed 30": 1.0,
+   "No trucks": 0.996969696969697,
+   "Priority": 0.9976190476190476,
+   "Straight": 1.0
+  }
+ },
+ "damaged": {
+  "accuracy": 0.9915555555555555,
+  "weighted_f1": 0.9913045034994559,
+  "macro_f1": 0.9708778167190493,
+  "errors": 19,
+  "n_images": 2250,
+  "confusion_matrix": [
+   [
+    48,
+    12,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    717,
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    658,
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    0,
+    418,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    390
+   ]
+  ],
+  "recall": {
+   "Speed 20": 0.8,
+   "Speed 30": 0.9958333333333333,
+   "No trucks": 0.996969696969697,
+   "Priority": 0.9952380952380953,
+   "Straight": 1.0
+  },
+  "accuracy_by_strength": {
+   "high": {
+    "photos": 1125,
+    "accuracy": 0.9893333333333333
+   },
+   "medium": {
+    "photos": 1125,
+    "accuracy": 0.9937777777777778
+   }
+  },
+  "accuracy_by_combination": {
+   "global+rain": {
+    "photos": 751,
+    "accuracy": 0.9906790945406125
+   },
+   "disc": {
+    "photos": 731,
+    "accuracy": 0.9972640218878249
+   },
+   "polygon": {
+    "photos": 768,
+    "accuracy": 0.9869791666666666
+   }
+  }
+ },
+ "elapsed_seconds": 127.24453210830688
+}

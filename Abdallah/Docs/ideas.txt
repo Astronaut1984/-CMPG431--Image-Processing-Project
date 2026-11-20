@@ -1,5 +1,22 @@
 IDEAS for the Abdallah pipeline
-Status: NOT implemented. Each idea waits for the word "implement" / "ok".
+Status (2026-11-17): ideas 1-4 carried out; nothing adopted into pipeline/ yet.
+  IDEA 1 done (old folds/test): Tests/offcentre/RESULTS.md. Corner copies: 38 -> 27 fold mistakes,
+         corner-placed signs 30% -> 70%. Not yet re-checked on the new folds (section 9 postponed).
+  IDEA 2 done: damage labels (research/defects.py), locked test v2 (research/splits/locked_test.json,
+         47 signs, 2 Speed 20, the angled sign 3_00028), 3 fold shuffles (research/splits/folds.json),
+         baseline on them (research/results/newfolds_baseline.md: 26/29/29 mistakes).
+  IDEA 4 done: research/datasets_search.md (hidden test most likely the 2,250 GTSRB test photos).
+  IDEA 3 done: originals fetched (gtsrb_original_train/, outside_tests/clean/); staff recipe from the
+         originals (research/results/staff_damage_truth/README.md); damaged outside test
+         (outside_tests/damaged/, 1,125 medium + 1,125 high). Scored on 2026-11-20 (see below).
+Status (2026-11-20): locked test + outside test unsealed for a 23-split comparison.
+  Comparison vs Ali (comparison/, Comparison.pdf): our pipeline wins by macro F1 on folds, tests and
+         outside damaged; outside clean is a practical tie.
+  Exploration (exploration/, Exploration.pdf): WINNER SAVED, NOT ADOPTED (user, 2026-11-20) =
+         red-ring alignment + zero-aligned digit reader + digit templates; fold mistakes 36.4 -> 22.5
+         per split (better on 43 of 43), tests 7.4 -> 4.9, outside damaged 22.3 -> 16.5; ~2x slower.
+         Its code stays in exploration/; pipeline/ is unchanged until the user decides.
+The text below is the original plan, kept as written.
 
 ============================================================
 IDEA 1 - Off-centre signs: measure the problem, then try to fix it

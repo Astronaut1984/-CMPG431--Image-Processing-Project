@@ -1,0 +1,16 @@
+{
+  "total_pairs": 6960,
+  "usable_templates": 6760,
+  "excluded_by_family": {
+    "disc": 176,
+    "rain": 24
+  },
+  "family_frequencies": {
+    "polygon": 1819,
+    "global+rain": 1879,
+    "unchanged": 1390,
+    "disc": 1872
+  },
+  "rain_max_rmse": 3,
+  "glare_max_rmse": 8
+}

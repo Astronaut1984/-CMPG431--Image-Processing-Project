@@ -1,0 +1,61 @@
+{
+ "photos": 6960,
+ "identical": 1390,
+ "kinds": {
+  "dark shape": 2036,
+  "none": 1390,
+  "global bright": 1041,
+  "bright blob": 888,
+  "dark shape + bright marks": 471,
+  "global other": 406,
+  "small local change": 324,
+  "bright marks": 225,
+  "dark shape + bright blob": 160,
+  "global noise": 17,
+  "global blur": 2
+ },
+ "detector_accuracy_vs_truth": {
+  "covered": {
+   "labelled": 2274,
+   "truly": 2667,
+   "both": 1671,
+   "right_when_given": 0.735,
+   "caught": 0.627
+  },
+  "glare": {
+   "labelled": 1528,
+   "truly": 2089,
+   "both": 1378,
+   "right_when_given": 0.902,
+   "caught": 0.66
+  },
+  "streaks": {
+   "labelled": 1001,
+   "truly": 696,
+   "both": 447,
+   "right_when_given": 0.447,
+   "caught": 0.642
+  },
+  "dark": {
+   "labelled": 1284,
+   "truly": 0,
+   "both": 0,
+   "right_when_given": 0.0,
+   "caught": 0.0
+  },
+  "blurry": {
+   "labelled": 251,
+   "truly": 2,
+   "both": 0,
+   "right_when_given": 0.0,
+   "caught": 0.0
+  },
+  "clean": {
+   "labelled": 1629,
+   "truly": 1390,
+   "both": 581,
+   "right_when_given": 0.357,
+   "caught": 0.418
+  }
+ }
+}
