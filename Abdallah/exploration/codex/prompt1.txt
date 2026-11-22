@@ -1,4 +1,0 @@
-Your working folder is Abdallah/exploration (absolute: G:\Study\CMP31\Image Processing\Project\-CMPG431--Image-Processing-Project\Abdallah\exploration).
-Read codex/BRIEF.md in it now and carry it out completely. It contains the task, the harness, the hard rules (where you may write, no test photos, disk, memory, no neural networks, do not commit) and the deliverable (codex/REPORT.md).
-Run Python from the parent folder Abdallah/ (so `-m exploration.s1_screen` imports work), always with the environment variables PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4, using C:\Users\LOQ\AppData\Local\Programs\Python\Python313\python.exe.
-Check free memory before each heavy run as the brief says. Work until the report is written.

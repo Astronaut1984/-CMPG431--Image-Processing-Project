@@ -1,0 +1,1 @@
+not an image: predict.py must ignore this file
