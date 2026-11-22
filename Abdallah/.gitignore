@@ -7,3 +7,4 @@ images/
 exploration/cache/
 # old model backups and candidates stay local (78 MB); model.joblib is the shipped one
 model_*.joblib
+Techniques/

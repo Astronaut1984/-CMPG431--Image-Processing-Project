@@ -271,6 +271,23 @@ def head_to_head(A, B, splits):
     return verdict, table, per_table
 
 
+def full_html():
+    """Both pipelines trained once on ALL 6,960 photos (every sign), scored on the outside test (run_full.py)."""
+    rep = C.load_results(C.RESULTS / "full_runs.json")
+    if not rep or "Abdallah" not in rep or "Ali" not in rep:
+        return ""
+    rows = []
+    for kind in ("clean", "damaged"):
+        yt = np.array(rep["outside"][kind])
+        for name in ("Abdallah", "Ali"):
+            rows.append(tr_one("#", f"{name}, outside {kind}", cmat(yt, np.array(rep[name][f"outside_{kind}"])),
+                               f"train + predict {rep[name]['seconds'] / 60:.1f} min").replace("<tr><td>#</td>", "<tr><td></td>"))
+    return ("<h2>Final models: trained once on ALL 6,960 training photos, scored on the outside test</h2>"
+            "<p>Unlike the rows above (21 models, each missing its test signs), here each pipeline is trained once on every "
+            "training sign, as it would be shipped, then answers the same 2,250 clean and 2,250 damaged outside photos. "
+            "One model each, so one score each (no average).</p>" + HEAD + "".join(rows) + "</table>")
+
+
 def to_pdf(html, pdf, scratch_name):
     tmp = C.RESULTS / scratch_name
     tmp.write_text(f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html}</body></html>",
@@ -300,7 +317,7 @@ def main():
         html = (f"<h1>Comparison: Abdallah's vs Ali's pipeline</h1>"
                 f"<p>Both pipelines ran on the same {len(splits)} splits and the same outside test, with the same protocol. "
                 f"Green = the better one on that row. Pages after this summary are AbdallahComparison.pdf and AliComparison.pdf, unchanged.</p>"
-                f"{verdict}{table}{splits_html(judge, splits)}{METRIC_BOX}{per}"
+                f"{verdict}{table}{full_html()}{splits_html(judge, splits)}{METRIC_BOX}{per}"
                 f"<div class=pb></div>{parts['abdallah'][0]}<div class=pb></div>{parts['ali'][0]}")
         to_pdf(html, C.ABD / "Comparison.pdf", "comparison_report.html")
 
