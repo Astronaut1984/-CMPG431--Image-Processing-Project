@@ -1,5 +1,30 @@
 # Image Processing Project
 
+> **This is the `archive` branch (since 2026-11-22):** everything the team built before the Phase 0
+> submission. The submission itself is on `main`. Work on this branch with
+> `git pull origin archive`, not `main`.
+
+## Where to put the image data on this branch
+
+All image data is in the team Drive folder `images`:
+https://drive.google.com/drive/folders/1EwUIqaFRrGDa415ywG5klnJbd9ywT7Gg?usp=sharing
+(it holds `training_set/`, `gtsrb_original_train/`, `outside_tests/`; git ignores all of them).
+
+```
+<repo root>/
+  Training_Set/            <- a copy of images/training_set   (root code, George/, ali/ notebooks)
+    0 ... 4/*.png
+  Abdallah/
+    images/                <- the whole Drive folder "images"  (Abdallah's research and comparison)
+      training_set/
+      gtsrb_original_train/
+      outside_tests/
+```
+
+1. Download the Drive folder `images` ("Download all" gives a zip) and unzip it into `Abdallah/`,
+   so you get `Abdallah/images/training_set/...`.
+2. Copy `Abdallah/images/training_set` to the repository root and rename the copy `Training_Set`.
+
 ---
 
 ## Required Links:
