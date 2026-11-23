@@ -33,7 +33,7 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 
 ## Data (not in git)
 
-The team's Drive folder: **DRIVE_LINK_HERE**
+The team's Drive folder `images`: https://drive.google.com/drive/folders/1EwUIqaFRrGDa415ywG5klnJbd9ywT7Gg?usp=sharing
 
 It holds:
 - `training_set/`: the 6,960 labelled photos the TA gave us. Folder = class; the file name is `sign_track_frame.png`.
@@ -45,7 +45,20 @@ It holds:
   - `corner/`: the sign moved off-centre.
   - `sheets/`: a picture of each variant.
 
-Put them in `data/` (for example `data/training_set/0/00000_00000_00000.png`). Then:
+**Where to put it on this branch (`main`):** download the Drive folder `images` (Drive's "Download all"
+gives a zip), unzip it at the repository root and **rename `images` to `data`**:
+
+```
+<repo root>/
+  data/                                  <- the Drive folder "images", renamed (git ignores it)
+    training_set/0 ... 4/*.png             e.g. data/training_set/0/00000_00000_00000.png
+    gtsrb_original_train/
+    outside_tests/
+  predict.py
+  ...
+```
+
+`predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
 
 ```
 python train.py --data data/training_set --all     # rebuild model.joblib (about 5 min)
