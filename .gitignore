@@ -13,3 +13,6 @@ venv/
 predictions.csv
 results/*.predictions.csv
 results/notebook_holdout_cv.json
+
+# typing hints
+typings/
