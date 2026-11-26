@@ -12,7 +12,7 @@ python predict.py --input-dir <folder of .png images> --output-csv predictions.c
 
 - Python 3.13, CPU only, no network needed. Only files ending in `.png` are read; everything else is ignored.
 - Output: `file_name,class`, one row per `.png`.
-- About 5 ms per photo after the model loads.
+- About 16 ms per photo, model loading included (2,250 photos in about 36 s on a laptop CPU).
 
 **Quick self-test:** `python check_submission.py` runs `predict.py` on `samples/` (25 outside-test photos + one non-image
 file), checks the CSV against the brief's rules, runs it twice to confirm the same answers, and scores it against
