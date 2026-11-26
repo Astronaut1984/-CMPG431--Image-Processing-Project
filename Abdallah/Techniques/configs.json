@@ -1,0 +1,385 @@
+{
+ "shipped": {
+  "about": "Comparison.pdf winner (train.py recipe)",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eq",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  }
+ },
+ "A_anchor": {
+  "about": "shipped stage 1 + specialist on digit+anchored-digit features (tuned gamma x2)",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eq",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  }
+ },
+ "B_eqclahe_anchor": {
+  "about": "equalise+CLAHE 8x8 stage 1 + digit+anchor specialist",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eqclahe:1:8",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  }
+ },
+ "C_eqclahe_anchor_tmpl": {
+  "about": "B + digit templates as a third combiner input",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eqclahe:1:8",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  },
+  "templates": true
+ },
+ "D_eqclahe_only": {
+  "about": "equalise+CLAHE 8x8 stage 1, shipped specialist",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eqclahe:1:8",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  }
+ },
+ "E_ring_anchor_tmpl": {
+  "about": "ring-aligned stage 1 + digit+anchor specialist + templates (close to the exploration winner)",
+  "s1_recipe": {
+   "fn": "exploration.codex_s1.ring_aligned"
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  },
+  "templates": true
+ },
+ "F_anchor_tmpl": {
+  "about": "shipped stage 1 + digit+anchor specialist + digit templates as a third combiner input",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eq",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  },
+  "templates": true
+ },
+ "G_tunedsvm_anchor_tmpl": {
+  "about": "F with the tuned stage-1 SVM (PCA 384, C 3, gamma x0.5)",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eq",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 384,
+   "C": 3.0,
+   "gamma": 0.5
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  },
+  "templates": true
+ },
+ "H_anchor_nocombiner": {
+  "about": "A, but the specialist decides 20 vs 30 alone (no combiner)",
+  "s1_recipe": {
+   "crop": 0.15,
+   "size": 48,
+   "contrast": "eq",
+   "denoise": null,
+   "align": null,
+   "blocks": [
+    [
+     "hog",
+     "gray",
+     8,
+     18,
+     true
+    ],
+    [
+     "hog",
+     "red",
+     8,
+     18,
+     true
+    ],
+    [
+     "lbp",
+     2,
+     4
+    ]
+   ]
+  },
+  "s1_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 1.0
+  },
+  "s2_feats": [
+   "digit_feat",
+   "anchor_feat"
+  ],
+  "s2_model": {
+   "pca": 192,
+   "C": 10.0,
+   "gamma": 2.0
+  },
+  "combiner": "specialist"
+ }
+}

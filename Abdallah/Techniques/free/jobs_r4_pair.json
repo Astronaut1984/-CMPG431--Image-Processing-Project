@@ -1,0 +1,101 @@
+[
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.5,
+"class_weight": null
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:48"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.7,
+"priors": "orig"
+},
+"folds": "all",
+"mode": "both"
+}
+]

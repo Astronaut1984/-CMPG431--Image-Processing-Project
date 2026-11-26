@@ -1,0 +1,8 @@
+[{"kind": "vote", "name": "qda+logreg stack", "task": "pair", "how": "stack", "C": 0.1, "folds": "tune", "members": [
+ {"task": "pair", "fs": "D", "family": "qda", "prep": ["std", "pca:32"], "policy": "B", "params": {"reg": 0.5, "priors": "orig"}},
+ {"task": "pair", "fs": "D", "family": "logreg", "prep": ["std", "pca:64", "std"], "policy": "A", "params": {"C": 3, "class_weight": null}}]},
+ {"kind": "vote", "name": "qda+logreg mean", "task": "pair", "how": "mean", "folds": "tune", "members": [
+ {"task": "pair", "fs": "D", "family": "qda", "prep": ["std", "pca:32"], "policy": "B", "params": {"reg": 0.5, "priors": "orig"}},
+ {"task": "pair", "fs": "D", "family": "logreg", "prep": ["std", "pca:64", "std"], "policy": "A", "params": {"C": 3, "class_weight": null}}]},
+ {"kind": "vote", "name": "qda alone (calibrated)", "task": "pair", "how": "stack", "C": 0.1, "folds": "tune", "members": [
+ {"task": "pair", "fs": "D", "family": "qda", "prep": ["std", "pca:32"], "policy": "B", "params": {"reg": 0.5, "priors": "orig"}}]}]

@@ -1,0 +1,2 @@
+[{"task": "pair", "fs": "D", "family": "mda", "prep": ["std", "pca:32", "std"], "policy": "B", "params": {"k": 2, "reg": 0.1, "priors": "orig"}, "folds": "tune"},
+ {"task": "pair", "fs": "D", "family": "mda", "prep": ["std", "pca:32", "std"], "policy": "B", "params": {"k": 3, "reg": 0.3, "priors": "orig"}, "folds": "tune"}]

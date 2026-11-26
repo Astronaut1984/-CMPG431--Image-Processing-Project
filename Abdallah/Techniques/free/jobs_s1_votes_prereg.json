@@ -1,0 +1,719 @@
+[
+{
+"kind": "pipe",
+"name": "v1 svm+knn+lda+mlp mean (primary)",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "v2 svm+lda mean",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "v3 svm+knn+lda mean",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "v4 svm+knn+lda+mlp stack",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "stack",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "v5 four mean, no judge-1 input",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": false,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "v6 svm+lda mean, no judge-1 input",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": false,
+"folds": "all"
+}
+]

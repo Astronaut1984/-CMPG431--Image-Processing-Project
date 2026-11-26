@@ -1,0 +1,46 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "pair",
+"fs": "digit",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+},
+"folds": "all",
+"mode": "both"
+}
+]

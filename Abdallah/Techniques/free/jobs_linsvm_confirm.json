@@ -1,0 +1,34 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"l1blocks:hog",
+"chi2:2"
+],
+"policy": "O",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "both"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"l1blocks:hog",
+"chi2:1"
+],
+"policy": "O",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "both"
+}
+]

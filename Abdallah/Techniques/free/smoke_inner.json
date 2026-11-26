@@ -1,0 +1,2 @@
+[{"task": "pair", "fs": "D", "family": "qda", "prep": ["std", "pca:32"], "policy": "B", "params": {"reg": 0.5, "priors": "orig"}, "folds": "tune", "mode": "inner"},
+ {"task": "pair", "fs": "D", "family": "logreg", "prep": ["std", "pca:64", "std"], "policy": "A", "params": {"C": 3, "class_weight": null}, "folds": "tune", "mode": "inner"}]

@@ -7,4 +7,9 @@ images/
 exploration/cache/
 # old model backups and candidates stay local (78 MB); model.joblib is the shipped one
 model_*.joblib
-Techniques/
+# Techniques/: code, reports and small results are kept; the bulky per-setting scores of the free search stay local (~210 MB)
+Techniques/results/free/
+Techniques/results/free_inner/
+Techniques/results/free_tests/
+Techniques/results/stack/
+catboost_info/

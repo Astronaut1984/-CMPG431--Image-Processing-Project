@@ -1,0 +1,1051 @@
+[
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:48"
+],
+"policy": "B",
+"params": {
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:48"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.3
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 3
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"hidden": [
+64
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"hidden": [
+64
+],
+"alpha": 3
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "dsift+struct",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 500,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 500,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "B",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "B",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "B",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 500,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q+lbpleft",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "B",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "B",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.03,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.03,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mda",
+"prep": [
+"std",
+"pca:48",
+"std"
+],
+"policy": "B",
+"params": {
+"k": 2,
+"reg": 1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 2,
+"l2": 15,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 2,
+"l2": 40,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 3,
+"l2": 15,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 3,
+"l2": 40,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 3,
+"l2": 15,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"depth": 3,
+"l2": 40,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "B",
+"params": {
+"depth": 3,
+"l2": 15,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "B",
+"params": {
+"depth": 3,
+"l2": 15,
+"iters": 600,
+"lr": 0.07,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 5,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 8,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "B",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "B",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "B",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 5,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q+lbpleft",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+}
+]

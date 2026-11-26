@@ -1,0 +1,106 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 31,
+"weights": "distance"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:384",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 7,
+"weights": "distance"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std",
+"pca:384",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.003,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+}
+]

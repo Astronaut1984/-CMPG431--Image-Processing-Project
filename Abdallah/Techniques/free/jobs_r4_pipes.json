@@ -1,0 +1,713 @@
+[
+{
+"kind": "pipe",
+"name": "r4 svm pca:128 C1 g1",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "r4 svm pca:96 C1 g0.5",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.5,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "r4 svm pca:96 C0.3 g1",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "r4 qda pca:48 reg0.5",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:48"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "r4 qda pca:32 reg0.3",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.3,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "r4 qda pca:32 reg0.7",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.7,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "combiner C=0.1",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 0.1,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "combiner C=10",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 10.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "combiner without judge 1's pair input",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": false,
+"folds": "all"
+}
+]

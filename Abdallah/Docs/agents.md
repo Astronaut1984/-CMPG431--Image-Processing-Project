@@ -8,7 +8,9 @@
 - Every split is by real sign (track), never by photo. The locked test is never used to choose between models.
 - Run one heavy experiment at a time: the laptop often has only about 2 GB of free memory.
 
-**Today's shipped model** (`train.py`, seed 42, `research/results/train_holdout_cv.json`, details in [5.2](#52-the-shipped-model-locked-test-and-5-folds-trainpy)): 5 folds on 185 signs, accuracy **99.32%**, weighted F1 **0.99295**; locked test of 47 signs (1,410 photos), accuracy **99.86%**, 2 mistakes.
+**Submitted since 2026-11-26 (branch `main`): pipeline F**, which is this pipeline plus the zero-aligned digit and the digit templates in the Speed 20 vs 30 decision. See `Techniques/FINAL_CHECK.md` and `Techniques/Techniques.pdf`. This folder's `pipeline/` and `model.joblib` are still the earlier version described below.
+
+**This folder's model** (`train.py`, seed 42, `research/results/train_holdout_cv.json`, details in [5.2](#52-the-shipped-model-locked-test-and-5-folds-trainpy)): 5 folds on 185 signs, accuracy **99.32%**, weighted F1 **0.99295**; locked test of 47 signs (1,410 photos), accuracy **99.86%**, 2 mistakes.
 
 **Research result:** weighted F1 **0.9949** on honest, track-grouped cross-validation. That's about **35 mistakes out of 6,960 images**, averaged over 3 different splits; on 3 further splits it is 0.9942 (40 mistakes).
 - On a separate **challenge set of unfamiliar defects** it scores 0.894 (section 7.15). That is the more realistic warning for the hidden test.

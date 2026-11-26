@@ -1,0 +1,191 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "uniform"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "equal"
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std",
+"pca:384",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std",
+"pca:384",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.001,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+128
+],
+"alpha": 1
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+}
+]

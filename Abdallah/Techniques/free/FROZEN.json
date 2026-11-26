@@ -1,0 +1,35 @@
+{
+ "frozen_at": "2026-11-24T02:29:53",
+ "rule": "Codex codex/free_s1_r2_answer.md section 3: among F1-F6 and the single-SVM pipeline, keep those within 2 mistakes of the 25-fold minimum; then fewer judge-1 members, fewer final-combiner columns, fewer mistakes, fewer outside-pair mistakes, ID order.",
+ "scores_25_folds": {
+  "F1": 87,
+  "F2": 88,
+  "F3": 89,
+  "F4": 89,
+  "F5": 93,
+  "F6": 89,
+  "single-SVM pipeline": 96
+ },
+ "within_2": [
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F6"
+ ],
+ "fewest_members": [
+  "F1",
+  "F2"
+ ],
+ "fewest_columns": "F2",
+ "frozen": "F2 S+K+L+M mean, no judge-1 input (= v5)",
+ "controls": [
+  "F1 S+K+L+M mean (= v1)",
+  "round-3 best per family: svm LA P96 + qda LA+ink + mlpD + templates",
+  "F reference: svmF + templates",
+  "shipped-like: digit SVM"
+ ],
+ "reference": "F reference: svmF + templates",
+ "shipped_like": "shipped-like: digit SVM",
+ "note": "Written before any test or outside score of these pipelines was computed or read."
+}

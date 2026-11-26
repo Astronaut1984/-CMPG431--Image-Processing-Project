@@ -1,0 +1,75 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.001,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"l1blocks:hog",
+"chi2:1"
+],
+"policy": "O",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"l1blocks:hog",
+"chi2:1"
+],
+"policy": "O",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "linsvm",
+"prep": [
+"l1blocks:hog",
+"chi2:2"
+],
+"policy": "O",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+}
+]

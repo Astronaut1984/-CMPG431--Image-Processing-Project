@@ -1,0 +1,2482 @@
+[
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.003,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.03,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.003,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.03,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.003,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.03,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "logreg",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "linsvm",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 0.3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:128"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "digit",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pcaw:16"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pcaw:16"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pcaw:16"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pcaw:16"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:32",
+"l2"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:32",
+"l2"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:32",
+"l2"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:32",
+"l2"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:64",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:64",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 3,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:64",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "uniform"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "knn",
+"prep": [
+"std",
+"pca:64",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "lda",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:8"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:8"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:8"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:8"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:16"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.9,
+"priors": "equal"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:8",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.001,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:8",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.01,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:8",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:8",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:16",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.001,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:16",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.01,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:16",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:16",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.001,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.01,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 0.1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "gnb",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "B",
+"params": {
+"var_smoothing": 1,
+"priors": "orig"
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 8,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.2,
+"leaf": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.2,
+"leaf": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.2,
+"leaf": 8,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": "sqrt",
+"leaf": 8,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.5,
+"leaf": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.5,
+"leaf": 3,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "rf",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 300,
+"max_features": 0.5,
+"leaf": 8,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 8,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.2,
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.2,
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.2,
+"leaf": 8,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": "sqrt",
+"leaf": 8,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.5,
+"leaf": 1,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.5,
+"leaf": 3,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "et",
+"prep": [],
+"policy": "A",
+"params": {
+"n": 400,
+"max_features": 0.5,
+"leaf": 8,
+"bootstrap": false,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 7,
+"l2": 1,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 7,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 7,
+"l2": 1,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 7,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 1,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 150,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "hgb",
+"prep": [],
+"policy": "A",
+"params": {
+"lr": 0.08,
+"bins": 63,
+"min_leaf": 20,
+"leaves": 15,
+"l2": 10,
+"iters": 300,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 3,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 3,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 5,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 5,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 7,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 7,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 3,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 3,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 5,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 5,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 7,
+"l2": 3,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "Q",
+"family": "cat",
+"prep": [],
+"policy": "A",
+"params": {
+"iters": 600,
+"lr": 0.07,
+"depth": 7,
+"l2": 15,
+"borders": 64,
+"subsample": 0.8,
+"weights": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 0.1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 10
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 10
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 0.1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 10
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 1
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:64",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 10
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:1"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 0.1,
+"class_weight": null
+},
+"folds": "tune"
+},
+{
+"task": "pair",
+"fs": "lefthog+lbpleft",
+"family": "linsvm",
+"prep": [
+"l1blocks:lefthog+lbpleft",
+"chi2:2"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"class_weight": null
+},
+"folds": "tune"
+}
+]

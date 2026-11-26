@@ -1,0 +1,435 @@
+[
+{
+"kind": "pipe",
+"name": "F2 S+K+L+M mean, no judge-1 input (= v5) [tests]",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": false,
+"folds": "tests"
+},
+{
+"kind": "pipe",
+"name": "F1 S+K+L+M mean (= v1) [tests]",
+"j1": {
+"kind": "vote",
+"task": "s1",
+"how": "mean",
+"C": 0.1,
+"members": [
+{
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+}
+]
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "tests"
+},
+{
+"kind": "pipe",
+"name": "round-3 best per family: svm LA P96 + qda LA+ink + mlpD + templates [tests]",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "tests"
+},
+{
+"kind": "pipe",
+"name": "F reference: svmF + templates [tests]",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "tests"
+},
+{
+"kind": "pipe",
+"name": "shipped-like: digit SVM [tests]",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "digit",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "tests"
+}
+]

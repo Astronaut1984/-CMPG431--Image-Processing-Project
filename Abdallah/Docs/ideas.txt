@@ -16,6 +16,11 @@ Status (2026-11-20): locked test + outside test unsealed for a 23-split comparis
          red-ring alignment + zero-aligned digit reader + digit templates; fold mistakes 36.4 -> 22.5
          per split (better on 43 of 43), tests 7.4 -> 4.9, outside damaged 22.3 -> 16.5; ~2x slower.
          Its code stays in exploration/; pipeline/ is unchanged until the user decides.
+Status (2026-11-26): pipeline F (Techniques/, Techniques.pdf) ADOPTED by the user and submitted on main
+         (commit ee82001): same stage 1 + specialist with the zero-aligned digit (gamma x2) + digit
+         templates as a third referee opinion. Fresh 6-split check: Techniques/FINAL_CHECK.md (fold mistakes
+         34.8 -> 23.3 per split, tests 6.7 -> 4.3, outside damaged 19 -> 16). This folder's pipeline/ and
+         model.joblib are still the earlier version; main's pipeline/ holds F.
 The text below is the original plan, kept as written.
 
 ============================================================

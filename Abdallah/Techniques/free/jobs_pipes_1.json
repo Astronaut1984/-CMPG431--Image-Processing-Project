@@ -1,0 +1,478 @@
+[
+{
+"kind": "pipe",
+"name": "judge 1 alone",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "shipped-like: digit SVM",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "digit",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "F reference: svmF + templates",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "svmLA replacement: svmLA + templates",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "three specialists: svmLA + qdaLA + mlpD + templates",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "round-3 best per family: svm LA P96 + qda LA+ink + mlpD + templates",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "three specialists: svmLA + qdaLA + mlpD + templates (mean)",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "mean",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "round-3 best per family: svm LA P96 + qda LA+ink + mlpD + templates (mean)",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "mean",
+"j1_input": true,
+"folds": "all"
+}
+]

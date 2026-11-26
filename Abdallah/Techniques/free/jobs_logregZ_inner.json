@@ -1,0 +1,32 @@
+[
+{
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.001,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+},
+{
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+},
+"folds": "all",
+"mode": "inner"
+}
+]

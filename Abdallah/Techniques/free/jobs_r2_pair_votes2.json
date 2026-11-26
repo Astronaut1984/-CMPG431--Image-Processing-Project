@@ -1,0 +1,716 @@
+[
+{
+"kind": "vote",
+"name": "svmLA+qdaLA mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+mlp mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+mlp stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+svmF mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+svmF stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+svmF mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+svmF stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+mlp mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+mlp stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "qdaLA+mlp mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "qdaLA+mlp stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+mlp+svmF+qdaD mean",
+"task": "pair",
+"how": "mean",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+}
+]
+},
+{
+"kind": "vote",
+"name": "svmLA+qdaLA+mlp+svmF+qdaD stack",
+"task": "pair",
+"how": "stack",
+"C": 0.1,
+"folds": "all",
+"members": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:64"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 2,
+"class_weight": "balanced"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+}
+]
+}
+]

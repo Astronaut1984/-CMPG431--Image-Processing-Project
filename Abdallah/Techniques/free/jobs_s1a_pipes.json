@@ -1,0 +1,873 @@
+[
+{
+"kind": "pipe",
+"name": "judge 1 = svm hog std > pca:192 A {'C': 10, 'gmult': 1, 'class_weight': 'balanced'}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 10,
+"gmult": 1,
+"class_weight": "balanced"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = knn hog std > pca:192 > lda O {'k': 15, 'weights': 'distance'}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "distance"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = knn hog std > pca:192 > lda O {'k': 15, 'weights': 'uniform'}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "knn",
+"prep": [
+"std",
+"pca:192",
+"lda"
+],
+"policy": "O",
+"params": {
+"k": 15,
+"weights": "uniform"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = lda hog std > pca:384 B {'shrinkage': 0.3, 'priors': 'equal'}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": 0.3,
+"priors": "equal"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = lda hog std > pca:384 B {'shrinkage': 'auto', 'priors': 'equal'}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "lda",
+"prep": [
+"std",
+"pca:384"
+],
+"policy": "B",
+"params": {
+"shrinkage": "auto",
+"priors": "equal"
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = logreg hog std > pca:384 > std A {'C': 0.01, 'class_weight': None}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std",
+"pca:384",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.01,
+"class_weight": null
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = logreg hog std > pca:384 > std A {'C': 0.001, 'class_weight': None}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "logreg",
+"prep": [
+"std",
+"pca:384",
+"std"
+],
+"policy": "A",
+"params": {
+"C": 0.001,
+"class_weight": null
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = mlp hog std > pca:128 > std A {'hidden': [64], 'alpha': 0.1}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+64
+],
+"alpha": 0.1
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = mlp hog std > pca:128 > std A {'hidden': [128], 'alpha': 1}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "mlp",
+"prep": [
+"std",
+"pca:128",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+128
+],
+"alpha": 1
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = svm hog std > pca:192 A {'C': 100, 'gmult': 1, 'class_weight': None}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 100,
+"gmult": 1,
+"class_weight": null
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+},
+{
+"kind": "pipe",
+"name": "judge 1 = svm hog std > pca:192 A {'C': 1, 'gmult': 0.3, 'class_weight': None}",
+"j1": {
+"task": "s1",
+"fs": "hog",
+"family": "svm",
+"prep": [
+"std",
+"pca:192"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 0.3,
+"class_weight": null
+}
+},
+"j2": [
+{
+"task": "pair",
+"fs": "lefthog+anchor",
+"family": "svm",
+"prep": [
+"std",
+"pca:96"
+],
+"policy": "A",
+"params": {
+"C": 1,
+"gmult": 1,
+"class_weight": null
+}
+},
+{
+"task": "pair",
+"fs": "lefthog+anchor+ink",
+"family": "qda",
+"prep": [
+"std",
+"pca:32"
+],
+"policy": "B",
+"params": {
+"reg": 0.5,
+"priors": "orig"
+}
+},
+{
+"task": "pair",
+"fs": "D",
+"family": "mlp",
+"prep": [
+"std",
+"pca:32",
+"std"
+],
+"policy": "A",
+"params": {
+"hidden": [
+32
+],
+"alpha": 3
+}
+},
+{
+"task": "pair",
+"fs": "ink",
+"family": "tmpl",
+"prep": [],
+"policy": "O",
+"params": {}
+}
+],
+"C": 1.0,
+"how": "stack",
+"j1_input": true,
+"folds": "all"
+}
+]
