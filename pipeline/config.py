@@ -20,6 +20,7 @@ DIGIT_SIZE = 64      # stage 2 zooms the sign to 64 x 64 to read the digits
 # ---------------------------------------------------------------- classifier
 SVM_C = 10.0         # RBF SVM regularisation, both stages
 PCA_DIMS = 192       # numbers kept by PCA before each SVM
+SPECIALIST_GAMMA = 2.0   # the Speed 20 vs 30 SVM uses 2 x the usual RBF gamma (a more detailed boundary)
 PAIR = (0, 1)        # stage 2 re-decides every image stage 1 calls Speed 20 or Speed 30
 FALLBACK_LABEL = 1   # label for an unreadable image: Speed 30, the most common class
 COMBINER_C = 1.0     # regularisation of the logistic model weighing stage 1 vs the specialist
