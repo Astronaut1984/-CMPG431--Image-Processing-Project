@@ -61,9 +61,26 @@ gives a zip), unzip it at the repository root and **rename `images` to `data`**:
 `predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
 
 ```
-python train.py --data data/training_set --all     # rebuild model.joblib (about 5 min)
-python train.py --data data/training_set           # evaluation run (about 10 min)
+python train.py --data data/training_set --all     # rebuild model.joblib (about 2 min on a laptop CPU)
+python train.py --data data/training_set           # quick check of one split (about 10 min)
 ```
+
+**The two commands are not the same thing:**
+
+| | `--all` | without `--all` |
+|---|---|---|
+| What it is for | Builds the model that is submitted | A quick sanity check of the recipe |
+| Photos | All 6,960 train the model | 20% of the physical signs are held out as a test; the rest are split into 5 folds |
+| Models trained | 1 | 6 (5 fold models + 1 model on all folds, scored on the held-out test) |
+| Writes | `model.joblib` | `results/train_holdout_cv.json` (`model.joblib` is not touched) |
+
+**The run without `--all` is not the project's real evaluation.** Its test and folds never change, because the random
+seed is fixed (`--seed 42`). That makes it repeatable, but it scores the recipe on **one** particular split, and one
+lucky or unlucky split can mislead. (Its test and folds keep every physical sign together and balance the classes.)
+
+**The real testing is on the `archive` branch:** the same pipeline scored on 23 different splits (each a random test
+of whole signs + 5 folds) and on an outside test of 4,500 GTSRB photos from signs it never trained on. Those numbers
+are in `Abdallah/Comparison.pdf` there. The "Results" table below comes from the single seed-42 run plus the outside test.
 
 ## How it works (short)
 
