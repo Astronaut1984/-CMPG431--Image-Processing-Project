@@ -26,7 +26,7 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 | `model.joblib` | The trained model (about 12 MB). It was trained on all 6,960 training photos. |
 | `pipeline/` | The pipeline as modules. `config` holds every setting. `images` handles reading, cropping and the redness map. `features` holds the two "looks" at a sign. `classifier` holds Judge 1, the Speed 20/30 specialist, the digit templates and the referee. `augment` makes training copies. `data` and `training` load and prepare the training set. |
 | `train.py` | Training. `--all` makes the shipped model. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
-| `pipeline_explained.ipynb` | The whole pipeline in one notebook, step by step, with the reason behind each choice and a picture of each step. **Not yet updated:** it still shows the version before the aligned digit and the digit templates (26 Nov). |
+| `pipeline_explained.ipynb` | The whole pipeline in one notebook, step by step, with the reason behind each choice and a picture of each step. |
 | `results/train_holdout_cv.json` | The stored evaluation run (seed 42): every fold and test score and every prediction. |
 | `check_submission.py`, `samples/` | The self-test above. |
 | `data/` (not in git) | The image data. Download it from the Drive folder below. |
