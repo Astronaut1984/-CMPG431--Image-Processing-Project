@@ -57,7 +57,7 @@ UNIFORM_LUT = _uniform_lut()
 def lbp_histograms(gray, radius=2, grid=4):
     """Compare each pixel with its 8 neighbours on a square `radius` px out (diagonals are
     radius * 1.41 px away; no interpolation, unlike circular LBP). 1 = neighbour as bright or
-    brighter. Count the 59 pattern types in each cell of a grid x grid layout -> 59 * grid^2."""
+    brighter. Count the 59 pattern types in each cell of a grid_y x grid_x layout -> 59 * gy * gx."""
     r = radius
     g = gray.astype(np.int16)
     centre = g[r:-r, r:-r]
@@ -68,10 +68,11 @@ def lbp_histograms(gray, radius=2, grid=4):
         code |= (g[r + dy:H - r + dy, r + dx:W - r + dx] >= centre).astype(np.uint8) << i
     patterns = UNIFORM_LUT[code]
     h, w = patterns.shape
+    grid_y, grid_x = (grid, grid) if isinstance(grid, int) else grid
     hists = []
-    for gy in range(grid):
-        for gx in range(grid):
-            cell = patterns[gy * h // grid:(gy + 1) * h // grid, gx * w // grid:(gx + 1) * w // grid]
+    for gy in range(grid_y):
+        for gx in range(grid_x):
+            cell = patterns[gy * h // grid_y:(gy + 1) * h // grid_y, gx * w // grid_x:(gx + 1) * w // grid_x]
             hist = np.bincount(cell.ravel(), minlength=59).astype(np.float32)
             hists.append(hist / max(hist.sum(), 1))
     e = np.concatenate(hists)
@@ -122,7 +123,7 @@ def digit_features(img, crop=CROP):
 # ----------------------------------------------------------------------------- stage 2: the digit aligned on the "0"
 # Speed 20 and Speed 30 share the "0". Finding the "0" first and measuring the left digit from it
 # puts the left digit in the same place every time, even when the sign is off-centre.
-_HOG_ANCHOR = _hog((24, 32), cell=4, bins=9)                                  # 1,260
+_HOG_ANCHOR = _hog((24, 32), cell=4, bins=18, signed=True)                   # 2,520
 _INK_KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
 
 
@@ -171,18 +172,44 @@ def aligned_left_digit(img, crop=CROP):
 INK_DIMS = 192          # the last 192 stage-2 numbers: the 12 x 16 digit thumbnail the templates compare
 
 
+def _silhouette_profiles(thumb):
+    """Per-row left-edge, right-edge, and horizontal center-of-mass on the 12 x 16 ink -> 48 numbers."""
+    h, w = thumb.shape
+    xs = np.linspace(0.0, 1.0, w, dtype=np.float32)
+    left_edge = np.ones(h, dtype=np.float32)
+    right_edge = np.zeros(h, dtype=np.float32)
+    com = np.full(h, 0.5, dtype=np.float32)
+    for r in range(h):
+        row = thumb[r]
+        s = float(row.sum())
+        if s > 1e-4:
+            com[r] = float((row * xs).sum() / s)
+        active = np.flatnonzero(row >= 0.25)
+        if len(active):
+            left_edge[r] = xs[active[0]]
+            right_edge[r] = xs[active[-1]]
+    return np.concatenate([left_edge, right_edge, com])
+
+
 def stage2_features(img, crop=CROP):
-    """Everything the Speed 20 vs 30 decision uses -> 6,000 numbers.
+    """Everything the Speed 20 vs 30 decision uses -> 8,016 numbers.
 
     4,260  digit_features (above)
-    1,548  the aligned left digit: HOG 1,260 + 12 x 16 thumbnail 192 + row / column profiles 96
+    2,520  the aligned left digit: signed 18-bin HOG
+      708  the aligned left digit: uniform LBP (radius 1, 4 x 3 grid)
+      192  the aligned left digit: 12 x 16 thumbnail
+       96  the aligned left digit: row / column mean profiles
+       48  the aligned left digit: left-edge, right-edge & center-of-mass silhouette profiles
       192  the same 12 x 16 thumbnail again, for the digit templates (classifier.DigitTemplates)
     """
     aligned = aligned_left_digit(img, crop)
+    aligned_u8 = np.uint8(aligned * 255)
     thumb = cv2.resize(aligned, (12, 16), interpolation=cv2.INTER_AREA)
     return np.concatenate([digit_features(img, crop),
-                           _HOG_ANCHOR.compute(np.uint8(aligned * 255)).ravel(),
+                           _HOG_ANCHOR.compute(aligned_u8).ravel(),
+                           lbp_histograms(aligned_u8, radius=1, grid=(4, 3)),
                            thumb.ravel(),
                            thumb.reshape(16, 3, 4).mean(axis=2).ravel(),
                            thumb.reshape(4, 4, 12).mean(axis=1).ravel(),
+                           _silhouette_profiles(thumb),
                            thumb.ravel()]).astype(np.float32)

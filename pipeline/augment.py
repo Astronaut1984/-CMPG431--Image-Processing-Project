@@ -159,13 +159,37 @@ def low_res(img, rng):
     return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
 
 
+def rain_streaks(img, rng):
+    """Parallel rain streaks matching the staff additive_box3 recipe:
+    0.85x brightness + 1px LINE_4 binary mask + unnormalized 3x3 boxFilter
+    + 21.675 additive step per covered kernel pixel, clipped at 217."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    out = img.astype(np.float32) * 0.85
+    rain_layer = np.zeros((h, w), np.uint8)
+    angle = np.deg2rad(rng.uniform(60.0, 120.0))
+    length = rng.uniform(0.15, 0.28) * s
+    vector = np.array([np.cos(angle), np.sin(angle)]) * max(1.0, length - 1.0) / 2.0
+    n_streaks = int(rng.integers(9, 23))
+    for _ in range(n_streaks):
+        centre = np.array([rng.uniform(0, w), rng.uniform(0, h)])
+        p1 = np.rint(centre - vector).astype(int)
+        p2 = np.rint(centre + vector).astype(int)
+        cv2.line(rain_layer, tuple(p1), tuple(p2), 1, 1, cv2.LINE_4)
+    counts = cv2.boxFilter(
+        rain_layer.astype(np.float32), -1, (3, 3), normalize=False, borderType=cv2.BORDER_REFLECT_101
+    )
+    out = np.clip(out + 21.675 * counts[..., None], 0.0, 217.0)
+    return np.rint(out).astype(np.uint8)
+
+
 def training_defect(img, rng):
     """The defect given to each training copy: half the time one of the 6 defects above,
-    otherwise a polygon occluder, thin bars, hard glare, low resolution, or low resolution
-    followed by glare / noise / uneven light."""
+    otherwise a polygon occluder, thin bars, hard glare, rain streaks, low resolution, or
+    low resolution followed by glare / noise / uneven light."""
     if rng.random() < 0.5:
         return corrupt(img, rng)
-    k = int(rng.integers(5))
-    if k == 4:
+    k = int(rng.integers(6))
+    if k == 5:
         return DEFECTS[("glare", "noise", "uneven_light")[int(rng.integers(3))]](low_res(img, rng), rng)
-    return (polygon_occluder, thin_bars, hard_glare, low_res)[k](img, rng)
+    return (polygon_occluder, thin_bars, hard_glare, rain_streaks, low_res)[k](img, rng)
