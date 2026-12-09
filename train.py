@@ -1,4 +1,4 @@
-"""Train the traffic-sign model.
+"""Train the traffic-sign model (M2, 10 Dec 2026: see pipeline/m2.py).
 
     python train.py --data data/training_set --all     # the shipped model.joblib: every photo
     python train.py --data data/training_set           # evaluation: 20% of signs held out + 5 folds
@@ -22,60 +22,41 @@ import time
 
 import joblib
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
-from pipeline.classifier import TwoStageSignClassifier
-from pipeline.config import COMBINER_C, MULTI_CROPS, PAIR
+from pipeline.config import CROP, MULTI_CROPS, PAIR
 from pipeline.data import load_training_set
-from pipeline.features import stage1_features, stage2_features
-from pipeline.training import build_augmented, extract
+from pipeline.features import pair_features, stage1_features
+from pipeline.m2 import M2Classifier, Rows
+from pipeline.training import build_copies, extract
 
 HERE = pathlib.Path(__file__).resolve().parent
 
 
 def training_rows(images, y, groups):
-    """Originals + augmented copies + multi-crop copies, as feature matrices.
-    Every copy keeps the label and the track (group) of its source image.
+    """Feature matrices of the originals, their copies (pipeline.training.build_copies) and their 12% / 18%
+    crops: stage-1 features for every row, the two Speed 20 / 30 feature sets for the Speed 20 / 30 rows.
+    Every copy keeps the label and the sign (group) of its source photo."""
+    src, extra, kind = build_copies(images, y)
+    po = np.flatnonzero(np.isin(y, PAIR))
+    pe = np.flatnonzero(np.isin(src, po))
+    s1 = {"O": extract(images, stage1_features), "C": extract(extra, stage1_features),
+          "K": np.vstack([extract(images, functools.partial(stage1_features, crop=c)) for c in MULTI_CROPS])}
 
-    X1: stage-1 features of every row (order: originals, copies, 12% crops, 18% crops).
-    X2: stage-2 features of the Speed 20 / 30 rows only, in the same order (stage 2 never
-        trains on other classes). X2o: stage-2 features of every original photo (for scoring)."""
-    src, extra, _ = build_augmented(images, y)
-    po = np.flatnonzero(np.isin(y, PAIR))                  # Speed 20 / 30 originals
-    pe = np.flatnonzero(np.isin(y[src], PAIR))             # Speed 20 / 30 copies
-    X1 = [extract(images, stage1_features), extract(extra, stage1_features)]
-    X2o = extract(images, stage2_features)
-    X2 = [X2o[po], extract([extra[j] for j in pe], stage2_features)]
-    Y, G = [y, y[src]], [groups, groups[src]]
-    for c in MULTI_CROPS:
-        X1.append(extract(images, functools.partial(stage1_features, crop=c)))
-        X2.append(extract([images[i] for i in po], functools.partial(stage2_features, crop=c)))
-        Y.append(y); G.append(groups)
-    X1, X2, Y, G = np.vstack(X1), np.vstack(X2), np.concatenate(Y), np.concatenate(G)
-    assert len(X2) == np.count_nonzero(np.isin(Y, PAIR))
-    return X1, X2, X2o, Y, G
+    def pair(ims, crop):
+        f = extract(ims, lambda im: np.concatenate(pair_features(im, crop=crop)))
+        return f[:, :6000], f[:, 6000:]
+    s2, ag = {}, {}
+    s2["O"], ag["O"] = pair([images[i] for i in po], CROP)
+    s2["C"], ag["C"] = pair([extra[j] for j in pe], CROP)
+    K = [pair([images[i] for i in po], c) for c in MULTI_CROPS]
+    s2["K"], ag["K"] = np.vstack([k[0] for k in K]), np.vstack([k[1] for k in K])
+    return Rows(y, groups, src, kind, s1, s2, ag)
 
 
-def fit_model(X1, X2, Y, G, y, groups):
-    """X1, Y, G: every training row; X2: stage-2 features of its Speed 20 / 30 rows, in order.
-    The first len(y) rows are the original photos (labels y, signs groups).
-
-    The combiner is fitted on 5-fold sign-grouped out-of-fold scores: each fold's Speed 20 / 30
-    originals are scored by a model that never saw their sign (nor any copy of it)."""
-    P = np.flatnonzero(np.isin(Y, PAIR))                   # which rows X2 belongs to
-    original_p = P < len(y)
-    orig = np.flatnonzero(np.isin(y, PAIR))                # = the first len(orig) rows of X2
-    scores, is30 = [], []
-    for _, te in StratifiedGroupKFold(5, shuffle=True, random_state=0).split(orig, y[orig], groups[orig]):
-        keep = ~np.isin(G, groups[orig[te]])
-        kp = keep[P]
-        inner = TwoStageSignClassifier(None).fit(X1[keep], Y[keep], X2[kp], Y[P][kp], G[P][kp], original_p[kp])
-        scores.append(inner.pair_scores(X1[orig[te]], X2[te]))
-        is30.append(y[orig[te]] == PAIR[1])
-    combiner = LogisticRegression(C=COMBINER_C).fit(np.vstack(scores), np.concatenate(is30).astype(int))
-    return TwoStageSignClassifier(combiner).fit(X1, Y, X2, Y[P], G[P], original_p)
+def fit_model(R, mask):
+    return M2Classifier().fit(R, mask, log=lambda m: print("  " + m, flush=True))
 
 
 def metrics(y, pred):
@@ -88,6 +69,14 @@ def metrics(y, pred):
         "confusion_matrix": confusion_matrix(y, pred, labels=range(5)).tolist(),
         "per_class": classification_report(y, pred, labels=range(5), output_dict=True, zero_division=0),
     }
+
+
+def pair_of(R, photos, images):
+    """The two Speed 20 / 30 feature matrices of these original photos: precomputed for true Speed 20 / 30
+    photos, computed here for the few other photos stage 1 wrongly calls 20 or 30."""
+    pos = {p: i for i, p in enumerate(R.pidx)}
+    f = [(R.s2["O"][pos[p]], R.ag["O"][pos[p]]) if p in pos else pair_features(images[p]) for p in photos]
+    return np.stack([a for a, _ in f]), np.stack([b for _, b in f])
 
 
 def save_model(model, out):
@@ -103,10 +92,10 @@ def save_model(model, out):
 
 def train_all(images, y, groups, args, t0):
     """The shipped model: every photo of every sign, no held-out test."""
-    X1, X2, _, Y, G = training_rows(images, y, groups)
-    print(f"Training on all {len(y)} photos ({len(set(groups))} signs): {len(Y)} rows "
+    R = training_rows(images, y, groups)
+    print(f"Training on all {len(y)} photos ({len(set(groups))} signs) + {len(R.src)} copies "
           f"({time.time()-t0:.0f}s)", flush=True)
-    model = fit_model(X1, X2, Y, G, y, groups)
+    model = fit_model(R, np.ones(len(y), bool))
     if args.dry_run:
         print("dry run: model not saved")
         return
@@ -149,13 +138,12 @@ def main():
     print(f"Split: {len(tr)} training images ({len(train_tracks)} signs), "
           f"{len(te)} test images ({len(test_tracks)} signs); seed {args.seed}", flush=True)
 
-    X1, X2, X2o, Y, G = training_rows(train_images, train_y, train_groups)
-    assert not set(G) & set(test_tracks)
-    print(f"Features ready: {len(Y)} training rows ({time.time()-t0:.0f}s)", flush=True)
+    R = training_rows(train_images, train_y, train_groups)
+    print(f"Features ready: {len(tr)} photos + {len(R.src)} copies ({time.time()-t0:.0f}s)", flush=True)
 
     report = {
         "status": "running",
-        "protocol": "Random stratified physical-sign holdout; 5-fold StratifiedGroupKFold on training only; 5-fold inner grouped combiner fitting",
+        "protocol": "Random stratified physical-sign holdout; 5-fold StratifiedGroupKFold on training only; 3-fold inner grouped judge fitting",
         "seed": args.seed,
         "test_size_requested": args.test_size,
         "data_path": str(pathlib.Path(args.data).resolve()),
@@ -165,7 +153,7 @@ def main():
             "training_class_counts": {str(c): int(np.count_nonzero(train_y == c)) for c in range(5)},
             "test_class_counts": {str(c): int(np.count_nonzero(y[te] == c)) for c in range(5)},
         },
-        "training_rows": len(Y),
+        "training_copies": len(R.src),
         "folds": [],
     }
 
@@ -174,18 +162,19 @@ def main():
             args.results.parent.mkdir(parents=True, exist_ok=True)
             args.results.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    # All learned scaling, PCA, SVM and combiner fitting happens inside each
-    # fold. Precomputed augmentations are filtered by their source track.
+    # All learned scaling, PCA, classifiers and the judge are fitted inside each
+    # fold. Precomputed copies are filtered by their source sign.
     pred = np.empty_like(train_y)
     fold_id = np.empty(len(train_y), dtype=int)
     cv = StratifiedGroupKFold(5, shuffle=True, random_state=args.seed)
     for number, (ft, fv) in enumerate(cv.split(train_y, train_y, train_groups), 1):
         started = time.time()
-        keep = np.isin(G, train_groups[ft])
-        assert not set(G[keep]) & set(train_groups[fv])
+        mask = np.zeros(len(tr), bool)
+        mask[ft] = True
+        assert not set(train_groups[ft]) & set(train_groups[fv])
         print(f"CV fold {number}/5: {len(ft)} train, {len(fv)} validation", flush=True)
-        clf = fit_model(X1[keep], X2[keep[np.isin(Y, PAIR)]], Y[keep], G[keep], train_y[ft], train_groups[ft])
-        pred[fv] = clf.predict_features(X1[fv], lambda rows: X2o[fv[rows]])
+        clf = fit_model(R, mask)
+        pred[fv] = clf.predict_features(R.s1["O"][fv], lambda rows: pair_of(R, fv[rows], train_images))
         fold_id[fv] = number
         fold = {
             "fold": number, "training_images": len(ft), "validation_images": len(fv),
@@ -208,8 +197,8 @@ def main():
     save_results()
 
     print(f"Fitting final model on {len(tr)} training images; test remains excluded", flush=True)
-    model = fit_model(X1, X2, Y, G, train_y, train_groups)
-    report["training_fit"] = metrics(train_y, model.predict_features(X1[:len(tr)], lambda rows: X2o[rows]))
+    model = fit_model(R, np.ones(len(tr), bool))
+    report["training_fit"] = metrics(train_y, model.predict_features(R.s1["O"], lambda rows: pair_of(R, rows, train_images)))
     test_pred = model.predict([images[i] for i in te])
     report["test"] = metrics(y[te], test_pred)
     report["test_predictions"] = [

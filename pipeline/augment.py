@@ -169,3 +169,41 @@ def training_defect(img, rng):
     if k == 4:
         return DEFECTS[("glare", "noise", "uneven_light")[int(rng.integers(3))]](low_res(img, rng), rng)
     return (polygon_occluder, thin_bars, hard_glare, low_res)[k](img, rng)
+
+
+def rain_streaks(img, rng):
+    """Parallel rain streaks drawn like the TA's rain (Ali / George): darken to 85%, 9-22 thin
+    streaks, a 3 x 3 box blur of the streak mask added as brightness, capped at 217."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    out = img.astype(np.float32) * 0.85
+    rain_layer = np.zeros((h, w), np.uint8)
+    angle = np.deg2rad(rng.uniform(60.0, 120.0))
+    length = rng.uniform(0.15, 0.28) * s
+    vector = np.array([np.cos(angle), np.sin(angle)]) * max(1.0, length - 1.0) / 2.0
+    n_streaks = int(rng.integers(9, 23))
+    for _ in range(n_streaks):
+        centre = np.array([rng.uniform(0, w), rng.uniform(0, h)])
+        p1 = np.rint(centre - vector).astype(int)
+        p2 = np.rint(centre + vector).astype(int)
+        cv2.line(rain_layer, tuple(p1), tuple(p2), 1, 1, cv2.LINE_4)
+    counts = cv2.boxFilter(rain_layer.astype(np.float32), -1, (3, 3), normalize=False, borderType=cv2.BORDER_REFLECT_101)
+    out = np.clip(out + 21.675 * counts[..., None], 0.0, 217.0)
+    return np.rint(out).astype(np.uint8)
+
+
+def homemade_defect(img, rng):
+    """The homemade defect of the M2 training copies (signs other than Speed 20): one of 9 at random,
+    equally likely: uneven light, glare blob, blur, noise, dark, hard glare, low resolution,
+    low resolution + glare / noise / uneven light, rain streaks.
+    Not used any more (unlike the TA's damage): bar occluder, solid polygon, thin bars."""
+    k = int(rng.integers(9))
+    if k < 5:
+        return DEFECTS[("uneven_light", "glare", "blur", "noise", "dark")[k]](img, rng)
+    if k == 5:
+        return hard_glare(img, rng)
+    if k == 6:
+        return low_res(img, rng)
+    if k == 7:
+        return DEFECTS[("glare", "noise", "uneven_light")[int(rng.integers(3))]](low_res(img, rng), rng)
+    return rain_streaks(img, rng)

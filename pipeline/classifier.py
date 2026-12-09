@@ -1,5 +1,8 @@
 """
-classifier.py — the two-stage classifier that is saved inside model.joblib.
+classifier.py — the digit templates (used by m2.py) and the previous pipeline F (submitted for Phase 0,
+no longer shipped; model.joblib now holds m2.M2Classifier).
+
+Pipeline F:
 
 Stage 1: stage-1 features -> scaler -> PCA 192 -> RBF SVM, all 5 classes.
 Stage 2: every image stage 1 calls Speed 20 or Speed 30 is re-decided. Three opinions are

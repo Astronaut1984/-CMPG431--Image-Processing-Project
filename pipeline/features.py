@@ -68,10 +68,11 @@ def lbp_histograms(gray, radius=2, grid=4):
         code |= (g[r + dy:H - r + dy, r + dx:W - r + dx] >= centre).astype(np.uint8) << i
     patterns = UNIFORM_LUT[code]
     h, w = patterns.shape
+    grid_y, grid_x = (grid, grid) if isinstance(grid, int) else grid
     hists = []
-    for gy in range(grid):
-        for gx in range(grid):
-            cell = patterns[gy * h // grid:(gy + 1) * h // grid, gx * w // grid:(gx + 1) * w // grid]
+    for gy in range(grid_y):
+        for gx in range(grid_x):
+            cell = patterns[gy * h // grid_y:(gy + 1) * h // grid_y, gx * w // grid_x:(gx + 1) * w // grid_x]
             hist = np.bincount(cell.ravel(), minlength=59).astype(np.float32)
             hists.append(hist / max(hist.sum(), 1))
     e = np.concatenate(hists)
@@ -123,6 +124,7 @@ def digit_features(img, crop=CROP):
 # Speed 20 and Speed 30 share the "0". Finding the "0" first and measuring the left digit from it
 # puts the left digit in the same place every time, even when the sign is off-centre.
 _HOG_ANCHOR = _hog((24, 32), cell=4, bins=9)                                  # 1,260
+_HOG_ANCHOR_SIGNED = _hog((24, 32), cell=4, bins=18, signed=True)            # 2,520 (Ali / George)
 _INK_KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
 
 
@@ -186,3 +188,39 @@ def stage2_features(img, crop=CROP):
                            thumb.reshape(16, 3, 4).mean(axis=2).ravel(),
                            thumb.reshape(4, 4, 12).mean(axis=1).ravel(),
                            thumb.ravel()]).astype(np.float32)
+
+
+def _silhouette_profiles(thumb):
+    """Per-row left edge, right edge and horizontal centre of mass of the 12 x 16 ink -> 48 numbers."""
+    h, w = thumb.shape
+    xs = np.linspace(0.0, 1.0, w, dtype=np.float32)
+    left_edge = np.ones(h, dtype=np.float32)
+    right_edge = np.zeros(h, dtype=np.float32)
+    com = np.full(h, 0.5, dtype=np.float32)
+    for r in range(h):
+        row = thumb[r]
+        s = float(row.sum())
+        if s > 1e-4:
+            com[r] = float((row * xs).sum() / s)
+        active = np.flatnonzero(row >= 0.25)
+        if len(active):
+            left_edge[r] = xs[active[0]]
+            right_edge[r] = xs[active[-1]]
+    return np.concatenate([left_edge, right_edge, com])
+
+
+def pair_features(img, crop=CROP):
+    """Both Speed 20 vs 30 feature vectors of one image, sharing the work:
+    stage2_features (6,000, above) and the Ali / George digit features (7,824):
+    4,260 digit_features + the aligned left digit as signed 18-bin HOG 2,520, LBP (radius 1, 4 x 3 grid) 708,
+    12 x 16 thumbnail 192, row / column profiles 96, silhouette profiles 48."""
+    aligned = aligned_left_digit(img, crop)
+    aligned_u8 = np.uint8(aligned * 255)
+    thumb = cv2.resize(aligned, (12, 16), interpolation=cv2.INTER_AREA)
+    digit = digit_features(img, crop)
+    profiles = [thumb.reshape(16, 3, 4).mean(axis=2).ravel(), thumb.reshape(4, 4, 12).mean(axis=1).ravel()]
+    s2 = np.concatenate([digit, _HOG_ANCHOR.compute(aligned_u8).ravel(), thumb.ravel(), *profiles, thumb.ravel()])
+    ag = np.concatenate([digit, _HOG_ANCHOR_SIGNED.compute(aligned_u8).ravel(),
+                         lbp_histograms(aligned_u8, radius=1, grid=(4, 3)), thumb.ravel(), *profiles,
+                         _silhouette_profiles(thumb)])
+    return s2.astype(np.float32), ag.astype(np.float32)

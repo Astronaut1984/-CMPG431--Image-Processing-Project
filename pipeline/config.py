@@ -1,5 +1,5 @@
 """
-config.py — every setting of the final pipeline, in one place.
+config.py — the shared settings. M2's own settings (its readers and judge) are at the top of m2.py.
 
 Each value was chosen by experiment; the reasons are in pipeline_explained.ipynb.
 """

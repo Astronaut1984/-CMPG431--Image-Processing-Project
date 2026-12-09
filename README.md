@@ -1,6 +1,7 @@
 # Traffic-sign recognition (CMPG431 Image Processing)
 
-Classical image processing + classical machine learning (no neural networks). It recognises 5 signs:
+Classical image processing + classical machine learning (one small neural network with a single hidden layer of 32
+units, inside the 2-3 layers the TA allows). It recognises 5 signs:
 0 Speed 20 · 1 Speed 30 · 2 No heavy trucks · 3 Priority at intersection · 4 Go straight.
 
 ## Run it (what the autograder does)
@@ -12,7 +13,7 @@ python predict.py --input-dir <folder of .png images> --output-csv predictions.c
 
 - Python 3.13, CPU only, no network needed. Only files ending in `.png` are read; everything else is ignored.
 - Output: `file_name,class`, one row per `.png`.
-- About 16 ms per photo, model loading included (2,250 photos in about 36 s on a laptop CPU).
+- About 5 ms per photo after loading (2,250 photos in about 11 s on a laptop CPU; loading the model takes under 1 s).
 
 **Quick self-test:** `python check_submission.py` runs `predict.py` on `samples/` (25 outside-test photos + one non-image
 file), checks the CSV against the brief's rules, runs it twice to confirm the same answers, and scores it against
@@ -23,8 +24,8 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 | Path | What it is |
 |---|---|
 | `predict.py` | Entry point. Loads `model.joblib`, writes the CSV. |
-| `model.joblib` | The trained model (about 12 MB). It was trained on all 6,960 training photos. |
-| `pipeline/` | The pipeline as modules. `config` holds every setting. `images` handles reading, cropping and the redness map. `features` holds the two "looks" at a sign. `classifier` holds Judge 1, the Speed 20/30 specialist, the digit templates and the referee. `augment` makes training copies. `data` and `training` load and prepare the training set. |
+| `model.joblib` | The trained model M2 (about 11 MB). It was trained on all 6,960 training photos. |
+| `pipeline/` | The pipeline as modules. `config` holds the shared settings. `images` handles reading, cropping and the redness map. `features` holds the stage-1 and digit features. `m2` holds the model: stage 1, the four digit readers and the judge. `classifier` holds the digit templates (and the previous pipeline F). `augment` and `ta_damage` (+ `ta_damage_pool.json.gz`, the TA's measured damage) make training copies. `data` and `training` load and prepare the training set. |
 | `train.py` | Training. `--all` makes the shipped model. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
 | `pipeline_explained.ipynb` | The whole pipeline in one notebook, step by step, with the reason behind each choice and a picture of each step. |
 | `results/train_holdout_cv.json` | The stored evaluation run (seed 42): every fold and test score and every prediction. |
@@ -61,7 +62,7 @@ gives a zip), unzip it at the repository root and **rename `images` to `data`**:
 `predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
 
 ```
-python train.py --data data/training_set --all     # rebuild model.joblib (about 2.5 min on a laptop CPU)
+python train.py --data data/training_set --all     # rebuild model.joblib (about 3 min on a laptop CPU)
 python train.py --data data/training_set           # quick check of one split (about 6 min)
 ```
 
@@ -78,48 +79,45 @@ python train.py --data data/training_set           # quick check of one split (a
 seed is fixed (`--seed 42`). That makes it repeatable, but it scores the recipe on **one** particular split, and one
 lucky or unlucky split can mislead. (Its test and folds keep every physical sign together and balance the classes.)
 
-**The real testing is on the `archive` branch:** the pipeline scored on many different splits (each a random test of
-whole signs + 5 folds) and on an outside test of 4,500 GTSRB photos from signs it never trained on. The earlier version
-(without the aligned digit and the templates) is in `Abdallah/Comparison.pdf` (23 splits); this version against it is
-in `Abdallah/Techniques/Techniques.pdf` (5 splits) and `Abdallah/Techniques/FINAL_CHECK.md` (6 other splits).
-The "Results" table below comes from the single seed-42 run plus the outside test.
+**The real testing is on the `archive` branch:** each pipeline scored on several splits (each a random test of whole
+signs + 5 folds) and on outside tests built from the 2,250 GTSRB test photos of our 5 classes (signs it never trained
+on). M2 was chosen among 11 pipelines in `Abdallah/final2.pdf` (code and raw results in `Abdallah/night_run/mix2/`).
+The "Results" table below comes from the single seed-42 run plus the outside tests.
 
 ## How it works (short)
 
 1. Cut 15% off each edge of the photo.
-2. **Judge 1** looks at the whole sign at 48×48 pixels and picks one of the 5 signs. It uses three measurements:
-   - edge directions on the grey image (HOG)
-   - edge directions on a "how red" map
-   - surface texture (LBP)
-
-   These are compressed to 192 numbers (PCA) and passed to an RBF SVM.
-3. If Judge 1 says Speed 20 or 30, the photo is zoomed to 64×64 and a **referee** (logistic regression) weighs
-   three opinions to decide 20 or 30:
-   - Judge 1's own 20-vs-30 score
-   - a **specialist** SVM that reads the digits. It also gets the left digit **aligned on the "0"**: the "0" is found
-     first (template match on the ink), and the left digit is cut out at a fixed place from it, so an off-centre
-     sign still gives a well-placed "2" or "3".
-   - **digit templates:** the aligned left digit is compared with one "2" or "3" template per training sign,
-     ignoring the 2 worst of 12 tiles so a sticker or glare over part of the digit does not decide.
-4. Training adds the following copies of each photo:
-   - one with a random defect (glare, blur, occluder, darkness, ...)
-   - 10 jittered copies of each Speed 20 photo (only 7 real Speed 20 signs exist)
+2. **Stage 1** looks at the whole sign at 48×48 pixels and picks one of the 5 signs: edge directions on the grey image
+   (HOG), edge directions on a "how red" map, and surface texture (LBP), compressed to 192 numbers (PCA), into an RBF SVM.
+3. If stage 1 says Speed 20 or 30, four **digit readers** each give an opinion, and a **judge** (logistic regression)
+   weighs them together with stage 1's own 20-vs-30 score:
+   - an RBF SVM on Ali and George's digit features (the left digit aligned on the "0": signed HOG, texture, outline)
+   - a QDA on the left digit's HOG + the aligned digit
+   - a small neural network (MLP, one hidden layer of 32) on all digit features
+   - **digit templates:** the aligned left digit compared with one "2" or "3" per training sign, ignoring the 2 worst
+     of 12 tiles so a sticker or glare over part of the digit does not decide.
+   The judge is trained on the readers' opinions about signs they did not see, so it learns how far to trust each one.
+4. Training copies of each photo:
    - the photo again with a 12% and an 18% border cut
+   - signs other than Speed 20: one with a homemade defect (uneven light, glare, blur, noise, darkness, far away, rain)
+   - every photo: one with extra **TA-style damage** (the TA's own polygons, glare and rain, measured from the training
+     photos), because Phase 0 showed the hidden test is damaged more heavily than the training photos
+   - Speed 20: 10 shifted copies and 2 more TA-style copies (only 7 real Speed 20 signs exist)
 
 ## Results
 
 | Test | Accuracy | Weighted F1 |
 |---|---|---|
-| 5 folds (5,550 photos, signs never seen by their fold model) | 99.53% (26 mistakes) | 0.9952 |
-| Held-out test (1,410 photos of 47 signs) | 99.86% (2 mistakes) | 0.9986 |
-| Outside test, clean (2,250 photos, shipped model) | 99.87% (3 mistakes) | 0.9987 |
-| Outside test, damaged (2,250 photos, shipped model) | 99.29% (16 mistakes) | 0.9928 |
+| 5 folds (5,550 photos, signs never seen by their fold model) | 99.66% (19 mistakes) | 0.9966 |
+| Held-out test (1,410 photos of 47 signs) | 99.93% (1 mistake) | 0.9993 |
+| Outside test, clean (2,250 photos, shipped model) | 99.91% (2 mistakes) | 0.9991 |
+| Outside test, damaged (2,250 photos, one TA-style damage each) | 99.33% (15 mistakes) | 0.9934 |
+| Outside test, Phase-0-like damage (4,500 photos, heavier TA-style damage) | 98.13% (84 mistakes) | 0.9808 |
 
-The team compared the earlier version of this pipeline (without the aligned digit and the templates) with a CatBoost
-pipeline on 23 different splits. It made 35.5 vs 96.2 mistakes per split, 7.2 vs 18.4 per test, and 21.9 vs 76.1 on
-damaged outside photos. On clean outside photos the two tied. Adding the aligned digit and the templates then cut the
-mistakes again on 6 fresh splits: 34.8 to 23.3 per split, 6.7 to 4.3 per test, and 19 to 16 on damaged outside
-photos (clean: 3 for both).
+The previous model (pipeline F, submitted for Phase 0, where it scored 97.13% weighted F1) gave 26 / 2 / 3 / 16 / 123
+mistakes on the same five tests. The last test is the one built to match Phase 0: F scores 97.10% there, close to its
+real Phase 0 score; M2 scores 98.08%. On 2 fresh splits M2 also matched or beat F on the folds and locked tests
+(`Abdallah/final2.pdf`).
 
 **History:** every earlier experiment, the other team members' pipelines and the full comparison reports are on the
 `archive` branch.
