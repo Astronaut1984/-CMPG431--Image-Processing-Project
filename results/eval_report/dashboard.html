@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Traffic Sign Model Evaluation</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f6f8; color: #222; margin: 0; padding: 24px; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0 0 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .kpi .lbl { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+  .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .box { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .box h3 { margin: 0 0 10px; font-size: 15px; }
+  .box ul { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14px; }
+  .suite { margin-top: 24px; }
+  .suite-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+                background: #282a2e; color: #f2f2f2; padding: 12px 16px; border-radius: 10px 10px 0 0; }
+  .suite-hdr h2 { margin: 0; font-size: 18px; }
+  .ds-card { background: #fff; border: 1px solid #e3e6ea; border-top: none; }
+  .ds-card:last-child { border-radius: 0 0 10px 10px; }
+  .ds-card summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+                      padding: 12px 16px; cursor: pointer; list-style: none; }
+  .ds-card summary:hover { background: #f8fafc; }
+  .ds-name { font-weight: 600; font-size: 15px; }
+  .ds-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #444; align-items: center; }
+  .ds-body { padding: 16px; border-top: 1px solid #eef0f3; background: #fafbfc; }
+  .badge { padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+  .badge.good { background: #dcfce7; color: #166534; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.bad { background: #fee2e2; color: #991b1b; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
+  th, td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: right; }
+  th { background: #f3f4f6; text-align: center; }
+  td:first-child { text-align: left; }
+  td.diag { background: #ecfdf5; font-weight: 700; color: #065f46; }
+  td.err { background: #fef2f2; font-weight: 700; color: #b91c1c; }
+  td.zero { color: #ccc; text-align: center; }
+  td.tot { font-weight: 600; background: #f9fafb; }
+  .sheets img { max-width: 100%; border-radius: 6px; border: 1px solid #ddd; margin-top: 8px; display: block; }
+  .note { font-size: 13px; color: #666; }
+</style></head><body><div class="wrap">
+  <h1>Traffic-Sign Model Evaluation Dashboard</h1>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total Images</div><div class="val">54,056</div></div>
+    <div class="kpi"><div class="lbl">Overall Accuracy</div><div class="val">91.74%</div></div>
+    <div class="kpi"><div class="lbl">Weighted F1</div><div class="val">0.9168</div></div>
+    <div class="kpi"><div class="lbl">Macro F1</div><div class="val">0.9024</div></div>
+    <div class="kpi"><div class="lbl">Total Errors</div><div class="val">4,464</div></div>
+    <div class="kpi"><div class="lbl">Stage 2 Impact</div><div class="val">+605 / -51</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="box"><h3>Hardest Datasets</h3><ul><li><strong>outside_tests / corner/corner_strong/damaged</strong> — <span class="badge bad">32.18%</span> (1526/2250 errors, Macro F1 0.2676)</li><li><strong>outside_tests / corner/corner_strong/clean</strong> — <span class="badge bad">33.38%</span> (1499/2250 errors, Macro F1 0.2706)</li><li><strong>amir_test / 02_extreme_hard</strong> — <span class="badge bad">80.00%</span> (10/50 errors, Macro F1 0.7846)</li><li><strong>amir_test / 04_held_out_degraded</strong> — <span class="badge bad">87.05%</span> (373/2880 errors, Macro F1 0.8534)</li><li><strong>amir_test / 05_gtsrb_4000_stress</strong> — <span class="badge bad">91.13%</span> (599/6750 errors, Macro F1 0.9104)</li><li><strong>amir_test / 01_hard_unseen</strong> — <span class="badge bad">94.44%</span> (2/36 errors, Macro F1 0.9441)</li></ul></div>
+    <div class="box"><h3>Most Common Confusions</h3><ul><li><strong>1 (30) → 2 (NoTruck)</strong>: 703 errors (15.7%)</li><li><strong>0 (20) → 1 (30)</strong>: 629 errors (14.1%)</li><li><strong>2 (NoTruck) → 4 (Straight)</strong>: 477 errors (10.7%)</li><li><strong>1 (30) → 3 (Priority)</strong>: 420 errors (9.4%)</li><li><strong>3 (Priority) → 2 (NoTruck)</strong>: 418 errors (9.4%)</li><li><strong>1 (30) → 4 (Straight)</strong>: 332 errors (7.4%)</li></ul></div>
+  </div>
+  
+            <section class="suite">
+              <div class="suite-hdr">
+                <h2>gtsrb_original_train</h2>
+                <div><span class="badge good">100.00%</span> &nbsp; 0 / 6,960 errors &nbsp;|&nbsp;
+                W-F1 <b>1.0000</b> &nbsp;|&nbsp; M-F1 <b>1.0000</b> &nbsp;|&nbsp;
+                Stage 2: <b>+0/-0</b></div>
+              </div>
+              
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">gtsrb_original_train</span>
+                    <span class="ds-meta">
+                      <span class="badge good">100.00%</span>
+                      <span>Err: <b>0</b>/6960</span>
+                      <span>W-F1: <b>1.0000</b></span>
+                      <span>M-F1: <b>1.0000</b></span>
+                      <span>S2: <b>+0/-0</b></span>
+                      <span>Top: <b>none</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">210</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">210</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">2220</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">2220</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="zero">·</td><td class="diag">2010</td><td class="zero">·</td><td class="zero">·</td><td class="tot">2010</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">1320</td><td class="zero">·</td><td class="tot">1320</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">1200</td><td class="tot">1200</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>210</td></tr><tr><td>1: Speed limit 30</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>2220</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>2010</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>1320</td></tr><tr><td>4: Go straight</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>1200</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <p class="note">No misclassified images.</p>
+                  </div>
+                </details>
+                
+            </section>
+            
+            <section class="suite">
+              <div class="suite-hdr">
+                <h2>outside_tests</h2>
+                <div><span class="badge bad">89.70%</span> &nbsp; 3,477 / 33,750 errors &nbsp;|&nbsp;
+                W-F1 <b>0.8969</b> &nbsp;|&nbsp; M-F1 <b>0.8770</b> &nbsp;|&nbsp;
+                Stage 2: <b>+271/-13</b></div>
+              </div>
+              
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">clean</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.87%</span>
+                      <span>Err: <b>3</b>/2250</span>
+                      <span>W-F1: <b>0.9987</b></span>
+                      <span>M-F1: <b>0.9988</b></span>
+                      <span>S2: <b>+10/-0</b></span>
+                      <span>Top: <b>NoTruck→30 (1)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">60</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">720</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">1</td><td class="diag">658</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9986</td><td>1.0000</td><td><strong>0.9993</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9970</td><td><strong>0.9985</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/clean.png" target="_blank"><img src="wrong_sheets/outside_tests/clean.png" loading="lazy" alt="clean"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">damaged</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.29%</span>
+                      <span>Err: <b>16</b>/2250</span>
+                      <span>W-F1: <b>0.9928</b></span>
+                      <span>M-F1: <b>0.9773</b></span>
+                      <span>S2: <b>+16/-1</b></span>
+                      <span>Top: <b>20→30 (9)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">51</td><td class="err">9</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">2</td><td class="diag">717</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">1</td><td class="diag">658</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">2</td><td class="zero">·</td><td class="diag">418</td><td class="zero">·</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9623</td><td>0.8500</td><td><strong>0.9027</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9835</td><td>0.9958</td><td><strong>0.9896</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9985</td><td>0.9970</td><td><strong>0.9977</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9952</td><td><strong>0.9976</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9974</td><td>1.0000</td><td><strong>0.9987</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/damaged.png" target="_blank"><img src="wrong_sheets/outside_tests/damaged.png" loading="lazy" alt="damaged"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/disc_extreme</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">95.78%</span>
+                      <span>Err: <b>95</b>/2250</span>
+                      <span>W-F1: <b>0.9571</b></span>
+                      <span>M-F1: <b>0.9259</b></span>
+                      <span>S2: <b>+22/-0</b></span>
+                      <span>Top: <b>30→NoTruck (33)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">38</td><td class="err">15</td><td class="err">7</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">685</td><td class="err">33</td><td class="zero">·</td><td class="err">2</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="zero">·</td><td class="diag">657</td><td class="err">1</td><td class="err">2</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="err">10</td><td class="diag">403</td><td class="err">7</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="err">18</td><td class="zero">·</td><td class="diag">372</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.6333</td><td><strong>0.7755</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9786</td><td>0.9514</td><td><strong>0.9648</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9062</td><td>0.9955</td><td><strong>0.9487</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.9975</td><td>0.9595</td><td><strong>0.9782</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9713</td><td>0.9538</td><td><strong>0.9625</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__disc_extreme_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__disc_extreme_p1.png" loading="lazy" alt="by_kind/disc_extreme"></a><a href="wrong_sheets/outside_tests/by_kind__disc_extreme_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__disc_extreme_p2.png" loading="lazy" alt="by_kind/disc_extreme"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/disc_high</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.78%</span>
+                      <span>Err: <b>5</b>/2250</span>
+                      <span>W-F1: <b>0.9978</b></span>
+                      <span>M-F1: <b>0.9967</b></span>
+                      <span>S2: <b>+16/-0</b></span>
+                      <span>Top: <b>NoTruck→30 (2)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">59</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">720</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">2</td><td class="diag">657</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.9833</td><td><strong>0.9916</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9959</td><td>1.0000</td><td><strong>0.9979</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9955</td><td><strong>0.9977</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__disc_high.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__disc_high.png" loading="lazy" alt="by_kind/disc_high"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/disc_medium</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.82%</span>
+                      <span>Err: <b>4</b>/2250</span>
+                      <span>W-F1: <b>0.9982</b></span>
+                      <span>M-F1: <b>0.9985</b></span>
+                      <span>S2: <b>+15/-0</b></span>
+                      <span>Top: <b>NoTruck→30 (2)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">60</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">720</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">2</td><td class="diag">657</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9972</td><td>1.0000</td><td><strong>0.9986</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9955</td><td><strong>0.9977</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__disc_medium.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__disc_medium.png" loading="lazy" alt="by_kind/disc_medium"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/polygon_extreme</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">97.69%</span>
+                      <span>Err: <b>52</b>/2250</span>
+                      <span>W-F1: <b>0.9741</b></span>
+                      <span>M-F1: <b>0.9100</b></span>
+                      <span>S2: <b>+15/-0</b></span>
+                      <span>Top: <b>20→30 (33)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">26</td><td class="err">33</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">713</td><td class="err">6</td><td class="err">1</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">2</td><td class="diag">652</td><td class="err">1</td><td class="err">5</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">1</td><td class="zero">·</td><td class="diag">419</td><td class="zero">·</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="err">2</td><td class="zero">·</td><td class="diag">388</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.4333</td><td><strong>0.6047</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9519</td><td>0.9903</td><td><strong>0.9707</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9864</td><td>0.9879</td><td><strong>0.9871</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.9952</td><td>0.9976</td><td><strong>0.9964</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9873</td><td>0.9949</td><td><strong>0.9911</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__polygon_extreme_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__polygon_extreme_p1.png" loading="lazy" alt="by_kind/polygon_extreme"></a><a href="wrong_sheets/outside_tests/by_kind__polygon_extreme_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__polygon_extreme_p2.png" loading="lazy" alt="by_kind/polygon_extreme"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/polygon_high</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.02%</span>
+                      <span>Err: <b>22</b>/2250</span>
+                      <span>W-F1: <b>0.9896</b></span>
+                      <span>M-F1: <b>0.9608</b></span>
+                      <span>S2: <b>+20/-0</b></span>
+                      <span>Top: <b>20→30 (18)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">42</td><td class="err">18</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">720</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">2</td><td class="diag">657</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.7000</td><td><strong>0.8235</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9730</td><td>1.0000</td><td><strong>0.9863</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9955</td><td><strong>0.9977</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__polygon_high.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__polygon_high.png" loading="lazy" alt="by_kind/polygon_high"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/polygon_medium</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">98.71%</span>
+                      <span>Err: <b>29</b>/2250</span>
+                      <span>W-F1: <b>0.9863</b></span>
+                      <span>M-F1: <b>0.9526</b></span>
+                      <span>S2: <b>+22/-2</b></span>
+                      <span>Top: <b>20→30 (20)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">40</td><td class="err">20</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">1</td><td class="diag">719</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">3</td><td class="diag">653</td><td class="zero">·</td><td class="err">4</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9756</td><td>0.6667</td><td><strong>0.7921</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9690</td><td>0.9986</td><td><strong>0.9836</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9894</td><td><strong>0.9947</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9873</td><td>1.0000</td><td><strong>0.9936</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__polygon_medium.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__polygon_medium.png" loading="lazy" alt="by_kind/polygon_medium"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/rain_extreme</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">97.51%</span>
+                      <span>Err: <b>56</b>/2250</span>
+                      <span>W-F1: <b>0.9733</b></span>
+                      <span>M-F1: <b>0.9227</b></span>
+                      <span>S2: <b>+16/-0</b></span>
+                      <span>Top: <b>20→30 (29)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">31</td><td class="err">29</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">717</td><td class="err">2</td><td class="err">1</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">8</td><td class="diag">640</td><td class="err">7</td><td class="err">5</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">3</td><td class="zero">·</td><td class="diag">416</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.5167</td><td><strong>0.6813</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9472</td><td>0.9958</td><td><strong>0.9709</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9969</td><td>0.9697</td><td><strong>0.9831</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.9811</td><td>0.9905</td><td><strong>0.9858</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9848</td><td>1.0000</td><td><strong>0.9924</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__rain_extreme_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__rain_extreme_p1.png" loading="lazy" alt="by_kind/rain_extreme"></a><a href="wrong_sheets/outside_tests/by_kind__rain_extreme_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__rain_extreme_p2.png" loading="lazy" alt="by_kind/rain_extreme"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/rain_high</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">98.62%</span>
+                      <span>Err: <b>31</b>/2250</span>
+                      <span>W-F1: <b>0.9853</b></span>
+                      <span>M-F1: <b>0.9499</b></span>
+                      <span>S2: <b>+16/-2</b></span>
+                      <span>Top: <b>20→30 (21)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">39</td><td class="err">21</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">1</td><td class="diag">718</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">3</td><td class="diag">653</td><td class="err">2</td><td class="err">2</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">1</td><td class="zero">·</td><td class="diag">419</td><td class="zero">·</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9750</td><td>0.6500</td><td><strong>0.7800</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9664</td><td>0.9972</td><td><strong>0.9815</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9985</td><td>0.9894</td><td><strong>0.9939</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.9952</td><td>0.9976</td><td><strong>0.9964</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__rain_high.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__rain_high.png" loading="lazy" alt="by_kind/rain_high"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">by_kind/rain_medium</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.38%</span>
+                      <span>Err: <b>14</b>/2250</span>
+                      <span>W-F1: <b>0.9937</b></span>
+                      <span>M-F1: <b>0.9811</b></span>
+                      <span>S2: <b>+18/-1</b></span>
+                      <span>Top: <b>20→30 (8)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">52</td><td class="err">8</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">1</td><td class="diag">719</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">3</td><td class="diag">656</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9811</td><td>0.8667</td><td><strong>0.9204</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9849</td><td>0.9986</td><td><strong>0.9917</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9939</td><td><strong>0.9970</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/by_kind__rain_medium.png" target="_blank"><img src="wrong_sheets/outside_tests/by_kind__rain_medium.png" loading="lazy" alt="by_kind/rain_medium"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">corner/corner_mild/clean</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">98.62%</span>
+                      <span>Err: <b>31</b>/2250</span>
+                      <span>W-F1: <b>0.9862</b></span>
+                      <span>M-F1: <b>0.9892</b></span>
+                      <span>S2: <b>+43/-0</b></span>
+                      <span>Top: <b>NoTruck→30 (9)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">60</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">715</td><td class="err">5</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">9</td><td class="diag">647</td><td class="zero">·</td><td class="err">4</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">7</td><td class="err">1</td><td class="diag">411</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">4</td><td class="zero">·</td><td class="zero">·</td><td class="diag">386</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9728</td><td>0.9931</td><td><strong>0.9828</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9908</td><td>0.9803</td><td><strong>0.9855</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9786</td><td><strong>0.9892</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9872</td><td>0.9897</td><td><strong>0.9885</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/corner__corner_mild__clean.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_mild__clean.png" loading="lazy" alt="corner/corner_mild/clean"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">corner/corner_mild/damaged</span>
+                    <span class="ds-meta">
+                      <span class="badge warn">95.82%</span>
+                      <span>Err: <b>94</b>/2250</span>
+                      <span>W-F1: <b>0.9580</b></span>
+                      <span>M-F1: <b>0.9325</b></span>
+                      <span>S2: <b>+38/-5</b></span>
+                      <span>Top: <b>NoTruck→30 (24)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">45</td><td class="err">15</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">5</td><td class="diag">704</td><td class="err">9</td><td class="err">2</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="err">1</td><td class="err">24</td><td class="diag">616</td><td class="err">5</td><td class="err">14</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="err">1</td><td class="err">7</td><td class="err">4</td><td class="diag">407</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">6</td><td class="zero">·</td><td class="zero">·</td><td class="diag">384</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.8654</td><td>0.7500</td><td><strong>0.8036</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9312</td><td>0.9778</td><td><strong>0.9539</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.9793</td><td>0.9333</td><td><strong>0.9558</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.9831</td><td>0.9690</td><td><strong>0.9760</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9624</td><td>0.9846</td><td><strong>0.9734</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/outside_tests/corner__corner_mild__damaged_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_mild__damaged_p1.png" loading="lazy" alt="corner/corner_mild/damaged"></a><a href="wrong_sheets/outside_tests/corner__corner_mild__damaged_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_mild__damaged_p2.png" loading="lazy" alt="corner/corner_mild/damaged"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">corner/corner_strong/clean</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">33.38%</span>
+                      <span>Err: <b>1499</b>/2250</span>
+                      <span>W-F1: <b>0.3051</b></span>
+                      <span>M-F1: <b>0.2706</b></span>
+                      <span>S2: <b>+2/-0</b></span>
+                      <span>Top: <b>30→NoTruck (277)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">2</td><td class="err">7</td><td class="err">18</td><td class="err">11</td><td class="err">22</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">76</td><td class="err">277</td><td class="err">212</td><td class="err">155</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="err">1</td><td class="err">32</td><td class="diag">318</td><td class="err">148</td><td class="err">161</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">21</td><td class="err">160</td><td class="diag">159</td><td class="err">80</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">25</td><td class="err">76</td><td class="err">93</td><td class="diag">196</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.6667</td><td>0.0333</td><td><strong>0.0635</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.4720</td><td>0.1056</td><td><strong>0.1725</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.3746</td><td>0.4818</td><td><strong>0.4215</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.2552</td><td>0.3786</td><td><strong>0.3049</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.3192</td><td>0.5026</td><td><strong>0.3904</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><p class="note">Showing 2 grid page(s). See <code>wrong_images.csv</code> for all 1499 errors.</p><a href="wrong_sheets/outside_tests/corner__corner_strong__clean_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_strong__clean_p1.png" loading="lazy" alt="corner/corner_strong/clean"></a><a href="wrong_sheets/outside_tests/corner__corner_strong__clean_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_strong__clean_p2.png" loading="lazy" alt="corner/corner_strong/clean"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">corner/corner_strong/damaged</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">32.18%</span>
+                      <span>Err: <b>1526</b>/2250</span>
+                      <span>W-F1: <b>0.3021</b></span>
+                      <span>M-F1: <b>0.2676</b></span>
+                      <span>S2: <b>+2/-2</b></span>
+                      <span>Top: <b>30→NoTruck (266)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">2</td><td class="err">2</td><td class="err">15</td><td class="err">15</td><td class="err">26</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="err">2</td><td class="diag">99</td><td class="err">266</td><td class="err">199</td><td class="err">154</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">37</td><td class="diag">257</td><td class="err">143</td><td class="err">223</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">21</td><td class="err">153</td><td class="diag">172</td><td class="err">74</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">29</td><td class="err">90</td><td class="err">77</td><td class="diag">194</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.5000</td><td>0.0333</td><td><strong>0.0625</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.5266</td><td>0.1375</td><td><strong>0.2181</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>0.3291</td><td>0.3894</td><td><strong>0.3567</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>0.2838</td><td>0.4095</td><td><strong>0.3353</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.2891</td><td>0.4974</td><td><strong>0.3657</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><p class="note">Showing 2 grid page(s). See <code>wrong_images.csv</code> for all 1526 errors.</p><a href="wrong_sheets/outside_tests/corner__corner_strong__damaged_p1.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_strong__damaged_p1.png" loading="lazy" alt="corner/corner_strong/damaged"></a><a href="wrong_sheets/outside_tests/corner__corner_strong__damaged_p2.png" target="_blank"><img src="wrong_sheets/outside_tests/corner__corner_strong__damaged_p2.png" loading="lazy" alt="corner/corner_strong/damaged"></a></div>
+                  </div>
+                </details>
+                
+            </section>
+            
+            <section class="suite">
+              <div class="suite-hdr">
+                <h2>amir_test</h2>
+                <div><span class="badge bad">92.60%</span> &nbsp; 987 / 13,346 errors &nbsp;|&nbsp;
+                W-F1 <b>0.9244</b> &nbsp;|&nbsp; M-F1 <b>0.9175</b> &nbsp;|&nbsp;
+                Stage 2: <b>+334/-38</b></div>
+              </div>
+              
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">01_hard_unseen</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">94.44%</span>
+                      <span>Err: <b>2</b>/36</span>
+                      <span>W-F1: <b>0.9441</b></span>
+                      <span>M-F1: <b>0.9441</b></span>
+                      <span>S2: <b>+2/-0</b></span>
+                      <span>Top: <b>20→30 (1)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">6</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">7</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">8</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">8</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="zero">·</td><td class="diag">7</td><td class="zero">·</td><td class="zero">·</td><td class="tot">7</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">7</td><td class="zero">·</td><td class="tot">7</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="err">1</td><td class="zero">·</td><td class="diag">6</td><td class="tot">7</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.8571</td><td><strong>0.9231</strong></td><td>7</td></tr><tr><td>1: Speed limit 30</td><td>0.8889</td><td>1.0000</td><td><strong>0.9412</strong></td><td>8</td></tr><tr><td>2: No heavy trucks</td><td>0.8750</td><td>1.0000</td><td><strong>0.9333</strong></td><td>7</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>7</td></tr><tr><td>4: Go straight</td><td>1.0000</td><td>0.8571</td><td><strong>0.9231</strong></td><td>7</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/amir_test/01_hard_unseen.png" target="_blank"><img src="wrong_sheets/amir_test/01_hard_unseen.png" loading="lazy" alt="01_hard_unseen"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">02_extreme_hard</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">80.00%</span>
+                      <span>Err: <b>10</b>/50</span>
+                      <span>W-F1: <b>0.7846</b></span>
+                      <span>M-F1: <b>0.7846</b></span>
+                      <span>S2: <b>+0/-2</b></span>
+                      <span>Top: <b>20→30 (7)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">3</td><td class="err">7</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">10</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">10</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">10</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="zero">·</td><td class="diag">9</td><td class="err">1</td><td class="zero">·</td><td class="tot">10</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">9</td><td class="err">1</td><td class="tot">10</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">1</td><td class="zero">·</td><td class="zero">·</td><td class="diag">9</td><td class="tot">10</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>0.3000</td><td><strong>0.4615</strong></td><td>10</td></tr><tr><td>1: Speed limit 30</td><td>0.5556</td><td>1.0000</td><td><strong>0.7143</strong></td><td>10</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9000</td><td><strong>0.9474</strong></td><td>10</td></tr><tr><td>3: Priority at intersection</td><td>0.9000</td><td>0.9000</td><td><strong>0.9000</strong></td><td>10</td></tr><tr><td>4: Go straight</td><td>0.9000</td><td>0.9000</td><td><strong>0.9000</strong></td><td>10</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/amir_test/02_extreme_hard.png" target="_blank"><img src="wrong_sheets/amir_test/02_extreme_hard.png" loading="lazy" alt="02_extreme_hard"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">03_held_out_clean</span>
+                    <span class="ds-meta">
+                      <span class="badge good">100.00%</span>
+                      <span>Err: <b>0</b>/1380</span>
+                      <span>W-F1: <b>1.0000</b></span>
+                      <span>M-F1: <b>1.0000</b></span>
+                      <span>S2: <b>+0/-0</b></span>
+                      <span>Top: <b>none</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">30</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">30</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">450</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">450</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="zero">·</td><td class="zero">·</td><td class="tot">390</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">270</td><td class="zero">·</td><td class="tot">270</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">240</td><td class="tot">240</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>30</td></tr><tr><td>1: Speed limit 30</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>450</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>390</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>270</td></tr><tr><td>4: Go straight</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>240</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <p class="note">No misclassified images.</p>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">04_held_out_degraded</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">87.05%</span>
+                      <span>Err: <b>373</b>/2880</span>
+                      <span>W-F1: <b>0.8695</b></span>
+                      <span>M-F1: <b>0.8534</b></span>
+                      <span>S2: <b>+24/-17</b></span>
+                      <span>Top: <b>30→NoTruck (89)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">111</td><td class="err">51</td><td class="err">13</td><td class="err">1</td><td class="err">4</td><td class="tot">180</td></tr><tr><th>1: 30</th><td class="err">6</td><td class="diag">780</td><td class="err">89</td><td class="err">5</td><td class="err">20</td><td class="tot">900</td></tr><tr><th>2: NoTruck</th><td class="err">1</td><td class="err">26</td><td class="diag">717</td><td class="err">10</td><td class="err">26</td><td class="tot">780</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">11</td><td class="err">55</td><td class="diag">448</td><td class="err">26</td><td class="tot">540</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">8</td><td class="err">20</td><td class="err">1</td><td class="diag">451</td><td class="tot">480</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9407</td><td>0.6167</td><td><strong>0.7450</strong></td><td>180</td></tr><tr><td>1: Speed limit 30</td><td>0.8904</td><td>0.8667</td><td><strong>0.8784</strong></td><td>900</td></tr><tr><td>2: No heavy trucks</td><td>0.8020</td><td>0.9192</td><td><strong>0.8566</strong></td><td>780</td></tr><tr><td>3: Priority at intersection</td><td>0.9634</td><td>0.8296</td><td><strong>0.8915</strong></td><td>540</td></tr><tr><td>4: Go straight</td><td>0.8558</td><td>0.9396</td><td><strong>0.8957</strong></td><td>480</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><p class="note">Showing 2 grid page(s). See <code>wrong_images.csv</code> for all 373 errors.</p><a href="wrong_sheets/amir_test/04_held_out_degraded_p1.png" target="_blank"><img src="wrong_sheets/amir_test/04_held_out_degraded_p1.png" loading="lazy" alt="04_held_out_degraded"></a><a href="wrong_sheets/amir_test/04_held_out_degraded_p2.png" target="_blank"><img src="wrong_sheets/amir_test/04_held_out_degraded_p2.png" loading="lazy" alt="04_held_out_degraded"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">05_gtsrb_4000_stress</span>
+                    <span class="ds-meta">
+                      <span class="badge bad">91.13%</span>
+                      <span>Err: <b>599</b>/6750</span>
+                      <span>W-F1: <b>0.9104</b></span>
+                      <span>M-F1: <b>0.9104</b></span>
+                      <span>S2: <b>+298/-19</b></span>
+                      <span>Top: <b>20→30 (392)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">924</td><td class="err">392</td><td class="err">16</td><td class="zero">·</td><td class="err">18</td><td class="tot">1350</td></tr><tr><th>1: 30</th><td class="err">2</td><td class="diag">1333</td><td class="err">14</td><td class="zero">·</td><td class="err">1</td><td class="tot">1350</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">51</td><td class="diag">1275</td><td class="zero">·</td><td class="err">24</td><td class="tot">1350</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="err">15</td><td class="err">35</td><td class="diag">1300</td><td class="zero">·</td><td class="tot">1350</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="err">2</td><td class="err">29</td><td class="zero">·</td><td class="diag">1319</td><td class="tot">1350</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>0.9978</td><td>0.6844</td><td><strong>0.8120</strong></td><td>1350</td></tr><tr><td>1: Speed limit 30</td><td>0.7434</td><td>0.9874</td><td><strong>0.8482</strong></td><td>1350</td></tr><tr><td>2: No heavy trucks</td><td>0.9313</td><td>0.9444</td><td><strong>0.9378</strong></td><td>1350</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9630</td><td><strong>0.9811</strong></td><td>1350</td></tr><tr><td>4: Go straight</td><td>0.9684</td><td>0.9770</td><td><strong>0.9727</strong></td><td>1350</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><p class="note">Showing 2 grid page(s). See <code>wrong_images.csv</code> for all 599 errors.</p><a href="wrong_sheets/amir_test/05_gtsrb_4000_stress_p1.png" target="_blank"><img src="wrong_sheets/amir_test/05_gtsrb_4000_stress_p1.png" loading="lazy" alt="05_gtsrb_4000_stress"></a><a href="wrong_sheets/amir_test/05_gtsrb_4000_stress_p2.png" target="_blank"><img src="wrong_sheets/amir_test/05_gtsrb_4000_stress_p2.png" loading="lazy" alt="05_gtsrb_4000_stress"></a></div>
+                  </div>
+                </details>
+                
+                <details class="ds-card">
+                  <summary>
+                    <span class="ds-name">gtsrb_official_test_2250</span>
+                    <span class="ds-meta">
+                      <span class="badge good">99.87%</span>
+                      <span>Err: <b>3</b>/2250</span>
+                      <span>W-F1: <b>0.9987</b></span>
+                      <span>M-F1: <b>0.9988</b></span>
+                      <span>S2: <b>+10/-0</b></span>
+                      <span>Top: <b>NoTruck→30 (1)</b></span>
+                    </span>
+                  </summary>
+                  <div class="ds-body">
+                    <div class="grid-2">
+                      <div><h4>Confusion Matrix</h4><table class="cm"><thead><tr><th>True \ Pred</th><th>0: 20</th><th>1: 30</th><th>2: NoTruck</th><th>3: Priority</th><th>4: Straight</th><th>Total</th></tr></thead><tbody><tr><th>0: 20</th><td class="diag">60</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">60</td></tr><tr><th>1: 30</th><td class="zero">·</td><td class="diag">720</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="tot">720</td></tr><tr><th>2: NoTruck</th><td class="zero">·</td><td class="err">1</td><td class="diag">658</td><td class="zero">·</td><td class="err">1</td><td class="tot">660</td></tr><tr><th>3: Priority</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">419</td><td class="err">1</td><td class="tot">420</td></tr><tr><th>4: Straight</th><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="zero">·</td><td class="diag">390</td><td class="tot">390</td></tr></tbody></table></div>
+                      <div><h4>Per-Class Metrics</h4>
+                        <table class="pc"><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Supp</th></tr></thead>
+                        <tbody><tr><td>0: Speed limit 20</td><td>1.0000</td><td>1.0000</td><td><strong>1.0000</strong></td><td>60</td></tr><tr><td>1: Speed limit 30</td><td>0.9986</td><td>1.0000</td><td><strong>0.9993</strong></td><td>720</td></tr><tr><td>2: No heavy trucks</td><td>1.0000</td><td>0.9970</td><td><strong>0.9985</strong></td><td>660</td></tr><tr><td>3: Priority at intersection</td><td>1.0000</td><td>0.9976</td><td><strong>0.9988</strong></td><td>420</td></tr><tr><td>4: Go straight</td><td>0.9949</td><td>1.0000</td><td><strong>0.9974</strong></td><td>390</td></tr></tbody></table>
+                      </div>
+                    </div>
+                    <div class="sheets"><h4>Misclassified Images</h4><a href="wrong_sheets/amir_test/gtsrb_official_test_2250.png" target="_blank"><img src="wrong_sheets/amir_test/gtsrb_official_test_2250.png" loading="lazy" alt="gtsrb_official_test_2250"></a></div>
+                  </div>
+                </details>
+                
+            </section>
+            
+</div></body></html>

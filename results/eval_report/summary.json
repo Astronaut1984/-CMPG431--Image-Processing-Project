@@ -1,0 +1,2372 @@
+{
+  "model": "/home/goldenhero/Desktop/study/image_processing/traffic_detection/code/model.joblib",
+  "elapsed_seconds": 65.0523853302002,
+  "overall": {
+    "n_images": 54056,
+    "errors": 4464,
+    "accuracy": 0.9174189729169749,
+    "weighted_f1": 0.9167593257465297,
+    "macro_f1": 0.9023728730558809,
+    "stage1_errors": 5018,
+    "stage2_fixed": 605,
+    "stage2_broke": 51,
+    "worst_class": 0,
+    "worst_class_f1": 0.8263447691656078,
+    "top_confusion": {
+      "count": 703,
+      "true": 1,
+      "pred": 2
+    },
+    "confusion_matrix": [
+      [
+        1951,
+        629,
+        70,
+        27,
+        70
+      ],
+      [
+        20,
+        14983,
+        703,
+        420,
+        332
+      ],
+      [
+        3,
+        207,
+        14102,
+        318,
+        477
+      ],
+      [
+        1,
+        89,
+        418,
+        9511,
+        198
+      ],
+      [
+        0,
+        75,
+        236,
+        171,
+        9045
+      ]
+    ],
+    "per_class": {
+      "0": {
+        "name": "Speed limit 20",
+        "precision": 0.9878481012658228,
+        "recall": 0.7102293410993812,
+        "f1": 0.8263447691656078,
+        "support": 2747
+      },
+      "1": {
+        "name": "Speed limit 30",
+        "precision": 0.9374335231183132,
+        "recall": 0.910377931704946,
+        "f1": 0.9237076538947628,
+        "support": 16458
+      },
+      "2": {
+        "name": "No heavy trucks",
+        "precision": 0.908107411938953,
+        "recall": 0.9334745482226783,
+        "f1": 0.9206162684423554,
+        "support": 15107
+      },
+      "3": {
+        "name": "Priority at intersection",
+        "precision": 0.9104049009284962,
+        "recall": 0.930899481256729,
+        "f1": 0.9205381339527681,
+        "support": 10217
+      },
+      "4": {
+        "name": "Go straight",
+        "precision": 0.8935981031416717,
+        "recall": 0.9494069486721948,
+        "f1": 0.9206575398239096,
+        "support": 9527
+      }
+    }
+  },
+  "suites": {
+    "gtsrb_original_train": {
+      "aggregate": {
+        "n_images": 6960,
+        "errors": 0,
+        "accuracy": 1.0,
+        "weighted_f1": 1.0,
+        "macro_f1": 1.0,
+        "stage1_errors": 0,
+        "stage2_fixed": 0,
+        "stage2_broke": 0,
+        "worst_class": 0,
+        "worst_class_f1": 1.0,
+        "top_confusion": null,
+        "confusion_matrix": [
+          [
+            210,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2220,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2010,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1320,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1200
+          ]
+        ],
+        "per_class": {
+          "0": {
+            "name": "Speed limit 20",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 210
+          },
+          "1": {
+            "name": "Speed limit 30",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2220
+          },
+          "2": {
+            "name": "No heavy trucks",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2010
+          },
+          "3": {
+            "name": "Priority at intersection",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1320
+          },
+          "4": {
+            "name": "Go straight",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1200
+          }
+        }
+      },
+      "datasets": {
+        "gtsrb_original_train": {
+          "n_images": 6960,
+          "errors": 0,
+          "accuracy": 1.0,
+          "weighted_f1": 1.0,
+          "macro_f1": 1.0,
+          "stage1_errors": 0,
+          "stage2_fixed": 0,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 1.0,
+          "top_confusion": null,
+          "confusion_matrix": [
+            [
+              210,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2220,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2010,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1320,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1200
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 210
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2220
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2010
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1320
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1200
+            }
+          }
+        }
+      }
+    },
+    "outside_tests": {
+      "aggregate": {
+        "n_images": 33750,
+        "errors": 3477,
+        "accuracy": 0.8969777777777778,
+        "weighted_f1": 0.896924096314388,
+        "macro_f1": 0.8769812452822059,
+        "stage1_errors": 3735,
+        "stage2_fixed": 271,
+        "stage2_broke": 13,
+        "worst_class": 0,
+        "worst_class_f1": 0.797634691195795,
+        "top_confusion": {
+          "count": 600,
+          "true": 1,
+          "pred": 2
+        },
+        "confusion_matrix": [
+          [
+            607,
+            178,
+            41,
+            26,
+            48
+          ],
+          [
+            12,
+            9462,
+            600,
+            415,
+            311
+          ],
+          [
+            2,
+            129,
+            9036,
+            307,
+            426
+          ],
+          [
+            1,
+            63,
+            328,
+            5738,
+            170
+          ],
+          [
+            0,
+            64,
+            186,
+            170,
+            5430
+          ]
+        ],
+        "per_class": {
+          "0": {
+            "name": "Speed limit 20",
+            "precision": 0.9758842443729904,
+            "recall": 0.6744444444444444,
+            "f1": 0.797634691195795,
+            "support": 900
+          },
+          "1": {
+            "name": "Speed limit 30",
+            "precision": 0.956143896523848,
+            "recall": 0.8761111111111111,
+            "f1": 0.9143795902589873,
+            "support": 10800
+          },
+          "2": {
+            "name": "No heavy trucks",
+            "precision": 0.8866647041507212,
+            "recall": 0.9127272727272727,
+            "f1": 0.8995072420486785,
+            "support": 9900
+          },
+          "3": {
+            "name": "Priority at intersection",
+            "precision": 0.8620793269230769,
+            "recall": 0.9107936507936508,
+            "f1": 0.8857672121025008,
+            "support": 6300
+          },
+          "4": {
+            "name": "Go straight",
+            "precision": 0.8504306969459671,
+            "recall": 0.9282051282051282,
+            "f1": 0.8876174908050675,
+            "support": 5850
+          }
+        }
+      },
+      "datasets": {
+        "clean": {
+          "n_images": 2250,
+          "errors": 3,
+          "accuracy": 0.9986666666666667,
+          "weighted_f1": 0.9986670182790137,
+          "macro_f1": 0.998807829384172,
+          "stage1_errors": 13,
+          "stage2_fixed": 10,
+          "stage2_broke": 0,
+          "worst_class": 4,
+          "worst_class_f1": 0.9974424552429667,
+          "top_confusion": {
+            "count": 1,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              720,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              658,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9986130374479889,
+              "recall": 1.0,
+              "f1": 0.9993060374739764,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.996969696969697,
+              "f1": 0.9984825493171472,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "damaged": {
+          "n_images": 2250,
+          "errors": 16,
+          "accuracy": 0.9928888888888889,
+          "weighted_f1": 0.99275688543608,
+          "macro_f1": 0.9772722810931562,
+          "stage1_errors": 31,
+          "stage2_fixed": 16,
+          "stage2_broke": 1,
+          "worst_class": 0,
+          "worst_class_f1": 0.9026548672566371,
+          "top_confusion": {
+            "count": 9,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              51,
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              717,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              658,
+              0,
+              1
+            ],
+            [
+              0,
+              2,
+              0,
+              418,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.9622641509433962,
+              "recall": 0.85,
+              "f1": 0.9026548672566371,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9835390946502057,
+              "recall": 0.9958333333333333,
+              "f1": 0.989648033126294,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9984825493171472,
+              "recall": 0.996969696969697,
+              "f1": 0.9977255496588324,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9952380952380953,
+              "f1": 0.9976133651551312,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9974424552429667,
+              "recall": 1.0,
+              "f1": 0.998719590268886,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/disc_extreme": {
+          "n_images": 2250,
+          "errors": 95,
+          "accuracy": 0.9577777777777777,
+          "weighted_f1": 0.9571282225206962,
+          "macro_f1": 0.9259349135224854,
+          "stage1_errors": 117,
+          "stage2_fixed": 22,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.7755102040816326,
+          "top_confusion": {
+            "count": 33,
+            "true": 1,
+            "pred": 2
+          },
+          "confusion_matrix": [
+            [
+              38,
+              15,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              685,
+              33,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              657,
+              1,
+              2
+            ],
+            [
+              0,
+              0,
+              10,
+              403,
+              7
+            ],
+            [
+              0,
+              0,
+              18,
+              0,
+              372
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.6333333333333333,
+              "f1": 0.7755102040816326,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9785714285714285,
+              "recall": 0.9513888888888888,
+              "f1": 0.9647887323943662,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9062068965517242,
+              "recall": 0.9954545454545455,
+              "f1": 0.9487364620938629,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.9975247524752475,
+              "recall": 0.9595238095238096,
+              "f1": 0.9781553398058253,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9712793733681462,
+              "recall": 0.9538461538461539,
+              "f1": 0.96248382923674,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/disc_high": {
+          "n_images": 2250,
+          "errors": 5,
+          "accuracy": 0.9977777777777778,
+          "weighted_f1": 0.9977766495836244,
+          "macro_f1": 0.9966980584756356,
+          "stage1_errors": 21,
+          "stage2_fixed": 16,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.9915966386554622,
+          "top_confusion": {
+            "count": 2,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              59,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              720,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              657,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.9833333333333333,
+              "f1": 0.9915966386554622,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.995850622406639,
+              "recall": 1.0,
+              "f1": 0.997920997920998,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9954545454545455,
+              "f1": 0.9977220956719818,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/disc_medium": {
+          "n_images": 2250,
+          "errors": 4,
+          "accuracy": 0.9982222222222222,
+          "weighted_f1": 0.9982221918681159,
+          "macro_f1": 0.9985171386499415,
+          "stage1_errors": 19,
+          "stage2_fixed": 15,
+          "stage2_broke": 0,
+          "worst_class": 4,
+          "worst_class_f1": 0.9974424552429667,
+          "top_confusion": {
+            "count": 2,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              720,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              657,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.997229916897507,
+              "recall": 1.0,
+              "f1": 0.9986130374479889,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9954545454545455,
+              "f1": 0.9977220956719818,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/polygon_extreme": {
+          "n_images": 2250,
+          "errors": 52,
+          "accuracy": 0.9768888888888889,
+          "weighted_f1": 0.9741000605479375,
+          "macro_f1": 0.9100006708915356,
+          "stage1_errors": 67,
+          "stage2_fixed": 15,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.6046511627906976,
+          "top_confusion": {
+            "count": 33,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              26,
+              33,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              713,
+              6,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              652,
+              1,
+              5
+            ],
+            [
+              0,
+              1,
+              0,
+              419,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              388
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.43333333333333335,
+              "f1": 0.6046511627906976,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.951935914552737,
+              "recall": 0.9902777777777778,
+              "f1": 0.9707283866575902,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9863842662632375,
+              "recall": 0.9878787878787879,
+              "f1": 0.9871309613928841,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.995249406175772,
+              "recall": 0.9976190476190476,
+              "f1": 0.9964328180737217,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9872773536895675,
+              "recall": 0.9948717948717949,
+              "f1": 0.9910600255427842,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/polygon_high": {
+          "n_images": 2250,
+          "errors": 22,
+          "accuracy": 0.9902222222222222,
+          "weighted_f1": 0.9895765758879824,
+          "macro_f1": 0.9607606874858876,
+          "stage1_errors": 42,
+          "stage2_fixed": 20,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.8235294117647058,
+          "top_confusion": {
+            "count": 18,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              42,
+              18,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              720,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              657,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.7,
+              "f1": 0.8235294117647058,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.972972972972973,
+              "recall": 1.0,
+              "f1": 0.9863013698630136,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9954545454545455,
+              "f1": 0.9977220956719818,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/polygon_medium": {
+          "n_images": 2250,
+          "errors": 29,
+          "accuracy": 0.9871111111111112,
+          "weighted_f1": 0.9863119978185376,
+          "macro_f1": 0.9525541430043827,
+          "stage1_errors": 49,
+          "stage2_fixed": 22,
+          "stage2_broke": 2,
+          "worst_class": 0,
+          "worst_class_f1": 0.7920792079207921,
+          "top_confusion": {
+            "count": 20,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              40,
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              653,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.975609756097561,
+              "recall": 0.6666666666666666,
+              "f1": 0.7920792079207921,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9690026954177897,
+              "recall": 0.9986111111111111,
+              "f1": 0.9835841313269493,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9893939393939394,
+              "f1": 0.9946686976389947,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9873417721518988,
+              "recall": 1.0,
+              "f1": 0.9936305732484076,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/rain_extreme": {
+          "n_images": 2250,
+          "errors": 56,
+          "accuracy": 0.9751111111111112,
+          "weighted_f1": 0.9732519891861029,
+          "macro_f1": 0.9226913871225559,
+          "stage1_errors": 72,
+          "stage2_fixed": 16,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.6813186813186813,
+          "top_confusion": {
+            "count": 29,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              31,
+              29,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              717,
+              2,
+              1,
+              0
+            ],
+            [
+              0,
+              8,
+              640,
+              7,
+              5
+            ],
+            [
+              0,
+              3,
+              0,
+              416,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.5166666666666667,
+              "f1": 0.6813186813186813,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9471598414795245,
+              "recall": 0.9958333333333333,
+              "f1": 0.970886932972241,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9968847352024922,
+              "recall": 0.9696969696969697,
+              "f1": 0.9831029185867896,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.9811320754716981,
+              "recall": 0.9904761904761905,
+              "f1": 0.985781990521327,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9848484848484849,
+              "recall": 1.0,
+              "f1": 0.9923664122137404,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/rain_high": {
+          "n_images": 2250,
+          "errors": 31,
+          "accuracy": 0.9862222222222222,
+          "weighted_f1": 0.9853325828572557,
+          "macro_f1": 0.9498663528548521,
+          "stage1_errors": 45,
+          "stage2_fixed": 16,
+          "stage2_broke": 2,
+          "worst_class": 0,
+          "worst_class_f1": 0.78,
+          "top_confusion": {
+            "count": 21,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              39,
+              21,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              718,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              653,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              419,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.975,
+              "recall": 0.65,
+              "f1": 0.78,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9663526244952894,
+              "recall": 0.9972222222222222,
+              "f1": 0.9815447710184553,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9984709480122325,
+              "recall": 0.9893939393939394,
+              "f1": 0.9939117199391172,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.995249406175772,
+              "recall": 0.9976190476190476,
+              "f1": 0.9964328180737217,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "by_kind/rain_medium": {
+          "n_images": 2250,
+          "errors": 14,
+          "accuracy": 0.9937777777777778,
+          "weighted_f1": 0.9936704448081078,
+          "macro_f1": 0.9810578333367689,
+          "stage1_errors": 31,
+          "stage2_fixed": 18,
+          "stage2_broke": 1,
+          "worst_class": 0,
+          "worst_class_f1": 0.9203539823008849,
+          "top_confusion": {
+            "count": 8,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              52,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              656,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.9811320754716981,
+              "recall": 0.8666666666666667,
+              "f1": 0.9203539823008849,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9849315068493151,
+              "recall": 0.9986111111111111,
+              "f1": 0.9917241379310345,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9939393939393939,
+              "f1": 0.9969604863221885,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        },
+        "corner/corner_mild/clean": {
+          "n_images": 2250,
+          "errors": 31,
+          "accuracy": 0.9862222222222222,
+          "weighted_f1": 0.9862378862171768,
+          "macro_f1": 0.9891986358178041,
+          "stage1_errors": 74,
+          "stage2_fixed": 43,
+          "stage2_broke": 0,
+          "worst_class": 1,
+          "worst_class_f1": 0.9828178694158075,
+          "top_confusion": {
+            "count": 9,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              715,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              647,
+              0,
+              4
+            ],
+            [
+              0,
+              7,
+              1,
+              411,
+              1
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              386
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9727891156462585,
+              "recall": 0.9930555555555556,
+              "f1": 0.9828178694158075,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9908116385911179,
+              "recall": 0.9803030303030303,
+              "f1": 0.9855293221629855,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9785714285714285,
+              "f1": 0.9891696750902527,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9872122762148338,
+              "recall": 0.9897435897435898,
+              "f1": 0.9884763124199744,
+              "support": 390
+            }
+          }
+        },
+        "corner/corner_mild/damaged": {
+          "n_images": 2250,
+          "errors": 94,
+          "accuracy": 0.9582222222222222,
+          "weighted_f1": 0.9579582081660519,
+          "macro_f1": 0.9325367714206741,
+          "stage1_errors": 127,
+          "stage2_fixed": 38,
+          "stage2_broke": 5,
+          "worst_class": 0,
+          "worst_class_f1": 0.8035714285714286,
+          "top_confusion": {
+            "count": 24,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              45,
+              15,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              704,
+              9,
+              2,
+              0
+            ],
+            [
+              1,
+              24,
+              616,
+              5,
+              14
+            ],
+            [
+              1,
+              7,
+              4,
+              407,
+              1
+            ],
+            [
+              0,
+              6,
+              0,
+              0,
+              384
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.8653846153846154,
+              "recall": 0.75,
+              "f1": 0.8035714285714286,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9312169312169312,
+              "recall": 0.9777777777777777,
+              "f1": 0.9539295392953929,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9793322734499205,
+              "recall": 0.9333333333333333,
+              "f1": 0.9557796741660202,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.9830917874396136,
+              "recall": 0.969047619047619,
+              "f1": 0.9760191846522782,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9624060150375939,
+              "recall": 0.9846153846153847,
+              "f1": 0.973384030418251,
+              "support": 390
+            }
+          }
+        },
+        "corner/corner_strong/clean": {
+          "n_images": 2250,
+          "errors": 1499,
+          "accuracy": 0.3337777777777778,
+          "weighted_f1": 0.3051233689045611,
+          "macro_f1": 0.2705644878253077,
+          "stage1_errors": 1501,
+          "stage2_fixed": 2,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.06349206349206349,
+          "top_confusion": {
+            "count": 277,
+            "true": 1,
+            "pred": 2
+          },
+          "confusion_matrix": [
+            [
+              2,
+              7,
+              18,
+              11,
+              22
+            ],
+            [
+              0,
+              76,
+              277,
+              212,
+              155
+            ],
+            [
+              1,
+              32,
+              318,
+              148,
+              161
+            ],
+            [
+              0,
+              21,
+              160,
+              159,
+              80
+            ],
+            [
+              0,
+              25,
+              76,
+              93,
+              196
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.6666666666666666,
+              "recall": 0.03333333333333333,
+              "f1": 0.06349206349206349,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.4720496894409938,
+              "recall": 0.10555555555555556,
+              "f1": 0.17253121452894438,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.3745583038869258,
+              "recall": 0.4818181818181818,
+              "f1": 0.42147117296222664,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.2552166934189406,
+              "recall": 0.37857142857142856,
+              "f1": 0.30488974113135187,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.31921824104234525,
+              "recall": 0.5025641025641026,
+              "f1": 0.3904382470119522,
+              "support": 390
+            }
+          }
+        },
+        "corner/corner_strong/damaged": {
+          "n_images": 2250,
+          "errors": 1526,
+          "accuracy": 0.3217777777777778,
+          "weighted_f1": 0.3020502825405123,
+          "macro_f1": 0.26764676123052666,
+          "stage1_errors": 1526,
+          "stage2_fixed": 2,
+          "stage2_broke": 2,
+          "worst_class": 0,
+          "worst_class_f1": 0.0625,
+          "top_confusion": {
+            "count": 266,
+            "true": 1,
+            "pred": 2
+          },
+          "confusion_matrix": [
+            [
+              2,
+              2,
+              15,
+              15,
+              26
+            ],
+            [
+              2,
+              99,
+              266,
+              199,
+              154
+            ],
+            [
+              0,
+              37,
+              257,
+              143,
+              223
+            ],
+            [
+              0,
+              21,
+              153,
+              172,
+              74
+            ],
+            [
+              0,
+              29,
+              90,
+              77,
+              194
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.5,
+              "recall": 0.03333333333333333,
+              "f1": 0.0625,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.526595744680851,
+              "recall": 0.1375,
+              "f1": 0.21806167400881057,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.3290653008962868,
+              "recall": 0.3893939393939394,
+              "f1": 0.3566967383761277,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.2838283828382838,
+              "recall": 0.4095238095238095,
+              "f1": 0.33528265107212474,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.28912071535022354,
+              "recall": 0.49743589743589745,
+              "f1": 0.3656927426955702,
+              "support": 390
+            }
+          }
+        }
+      }
+    },
+    "amir_test": {
+      "aggregate": {
+        "n_images": 13346,
+        "errors": 987,
+        "accuracy": 0.9260452570058445,
+        "weighted_f1": 0.9244256546293077,
+        "macro_f1": 0.9175268687603058,
+        "stage1_errors": 1283,
+        "stage2_fixed": 334,
+        "stage2_broke": 38,
+        "worst_class": 0,
+        "worst_class_f1": 0.8158273381294964,
+        "top_confusion": {
+          "count": 451,
+          "true": 0,
+          "pred": 1
+        },
+        "confusion_matrix": [
+          [
+            1134,
+            451,
+            29,
+            1,
+            22
+          ],
+          [
+            8,
+            3301,
+            103,
+            5,
+            21
+          ],
+          [
+            1,
+            78,
+            3056,
+            11,
+            51
+          ],
+          [
+            0,
+            26,
+            90,
+            2453,
+            28
+          ],
+          [
+            0,
+            11,
+            50,
+            1,
+            2415
+          ]
+        ],
+        "per_class": {
+          "0": {
+            "name": "Speed limit 20",
+            "precision": 0.9921259842519685,
+            "recall": 0.6927306047648136,
+            "f1": 0.8158273381294964,
+            "support": 1637
+          },
+          "1": {
+            "name": "Speed limit 30",
+            "precision": 0.8536333074734936,
+            "recall": 0.960151250727167,
+            "f1": 0.9037645448323066,
+            "support": 3438
+          },
+          "2": {
+            "name": "No heavy trucks",
+            "precision": 0.9182692307692307,
+            "recall": 0.9558961526431029,
+            "f1": 0.9367049808429119,
+            "support": 3197
+          },
+          "3": {
+            "name": "Priority at intersection",
+            "precision": 0.9927154997976527,
+            "recall": 0.9445514054678475,
+            "f1": 0.968034727703236,
+            "support": 2597
+          },
+          "4": {
+            "name": "Go straight",
+            "precision": 0.9519117067402444,
+            "recall": 0.9749697214372225,
+            "f1": 0.963302752293578,
+            "support": 2477
+          }
+        }
+      },
+      "datasets": {
+        "01_hard_unseen": {
+          "n_images": 36,
+          "errors": 2,
+          "accuracy": 0.9444444444444444,
+          "weighted_f1": 0.9440506116976705,
+          "macro_f1": 0.944132730015083,
+          "stage1_errors": 4,
+          "stage2_fixed": 2,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 0.9230769230769231,
+          "top_confusion": {
+            "count": 1,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              6,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              6
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1": 0.9230769230769231,
+              "support": 7
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.8888888888888888,
+              "recall": 1.0,
+              "f1": 0.9411764705882353,
+              "support": 8
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.875,
+              "recall": 1.0,
+              "f1": 0.9333333333333333,
+              "support": 7
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 7
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1": 0.9230769230769231,
+              "support": 7
+            }
+          }
+        },
+        "02_extreme_hard": {
+          "n_images": 50,
+          "errors": 10,
+          "accuracy": 0.8,
+          "weighted_f1": 0.7846385193753614,
+          "macro_f1": 0.7846385193753614,
+          "stage1_errors": 8,
+          "stage2_fixed": 0,
+          "stage2_broke": 2,
+          "worst_class": 0,
+          "worst_class_f1": 0.46153846153846156,
+          "top_confusion": {
+            "count": 7,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              3,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              9,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              9
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 0.3,
+              "f1": 0.46153846153846156,
+              "support": 10
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.5555555555555556,
+              "recall": 1.0,
+              "f1": 0.7142857142857143,
+              "support": 10
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526315,
+              "support": 10
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.9,
+              "recall": 0.9,
+              "f1": 0.9,
+              "support": 10
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9,
+              "recall": 0.9,
+              "f1": 0.9,
+              "support": 10
+            }
+          }
+        },
+        "03_held_out_clean": {
+          "n_images": 1380,
+          "errors": 0,
+          "accuracy": 1.0,
+          "weighted_f1": 1.0,
+          "macro_f1": 1.0,
+          "stage1_errors": 0,
+          "stage2_fixed": 0,
+          "stage2_broke": 0,
+          "worst_class": 0,
+          "worst_class_f1": 1.0,
+          "top_confusion": null,
+          "confusion_matrix": [
+            [
+              30,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              450,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              390,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              270,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              240
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 30
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 450
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 390
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 270
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 240
+            }
+          }
+        },
+        "04_held_out_degraded": {
+          "n_images": 2880,
+          "errors": 373,
+          "accuracy": 0.8704861111111111,
+          "weighted_f1": 0.8695103217606815,
+          "macro_f1": 0.8534495650052039,
+          "stage1_errors": 380,
+          "stage2_fixed": 24,
+          "stage2_broke": 17,
+          "worst_class": 0,
+          "worst_class_f1": 0.7449664429530202,
+          "top_confusion": {
+            "count": 89,
+            "true": 1,
+            "pred": 2
+          },
+          "confusion_matrix": [
+            [
+              111,
+              51,
+              13,
+              1,
+              4
+            ],
+            [
+              6,
+              780,
+              89,
+              5,
+              20
+            ],
+            [
+              1,
+              26,
+              717,
+              10,
+              26
+            ],
+            [
+              0,
+              11,
+              55,
+              448,
+              26
+            ],
+            [
+              0,
+              8,
+              20,
+              1,
+              451
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.940677966101695,
+              "recall": 0.6166666666666667,
+              "f1": 0.7449664429530202,
+              "support": 180
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.8904109589041096,
+              "recall": 0.8666666666666667,
+              "f1": 0.8783783783783784,
+              "support": 900
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.802013422818792,
+              "recall": 0.9192307692307692,
+              "f1": 0.8566308243727598,
+              "support": 780
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 0.9634408602150538,
+              "recall": 0.8296296296296296,
+              "f1": 0.891542288557214,
+              "support": 540
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.855787476280835,
+              "recall": 0.9395833333333333,
+              "f1": 0.8957298907646475,
+              "support": 480
+            }
+          }
+        },
+        "05_gtsrb_4000_stress": {
+          "n_images": 6750,
+          "errors": 599,
+          "accuracy": 0.9112592592592592,
+          "weighted_f1": 0.9103751395389037,
+          "macro_f1": 0.9103751395389038,
+          "stage1_errors": 878,
+          "stage2_fixed": 298,
+          "stage2_broke": 19,
+          "worst_class": 0,
+          "worst_class_f1": 0.81195079086116,
+          "top_confusion": {
+            "count": 392,
+            "true": 0,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              924,
+              392,
+              16,
+              0,
+              18
+            ],
+            [
+              2,
+              1333,
+              14,
+              0,
+              1
+            ],
+            [
+              0,
+              51,
+              1275,
+              0,
+              24
+            ],
+            [
+              0,
+              15,
+              35,
+              1300,
+              0
+            ],
+            [
+              0,
+              2,
+              29,
+              0,
+              1319
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 0.9978401727861771,
+              "recall": 0.6844444444444444,
+              "f1": 0.81195079086116,
+              "support": 1350
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.743446737311768,
+              "recall": 0.9874074074074074,
+              "f1": 0.8482341711740375,
+              "support": 1350
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 0.9313367421475529,
+              "recall": 0.9444444444444444,
+              "f1": 0.9378447958808386,
+              "support": 1350
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9629629629629629,
+              "f1": 0.9811320754716981,
+              "support": 1350
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9684287812041116,
+              "recall": 0.977037037037037,
+              "f1": 0.9727138643067846,
+              "support": 1350
+            }
+          }
+        },
+        "gtsrb_official_test_2250": {
+          "n_images": 2250,
+          "errors": 3,
+          "accuracy": 0.9986666666666667,
+          "weighted_f1": 0.9986670182790137,
+          "macro_f1": 0.998807829384172,
+          "stage1_errors": 13,
+          "stage2_fixed": 10,
+          "stage2_broke": 0,
+          "worst_class": 4,
+          "worst_class_f1": 0.9974424552429667,
+          "top_confusion": {
+            "count": 1,
+            "true": 2,
+            "pred": 1
+          },
+          "confusion_matrix": [
+            [
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              720,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              658,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              419,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              390
+            ]
+          ],
+          "per_class": {
+            "0": {
+              "name": "Speed limit 20",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 60
+            },
+            "1": {
+              "name": "Speed limit 30",
+              "precision": 0.9986130374479889,
+              "recall": 1.0,
+              "f1": 0.9993060374739764,
+              "support": 720
+            },
+            "2": {
+              "name": "No heavy trucks",
+              "precision": 1.0,
+              "recall": 0.996969696969697,
+              "f1": 0.9984825493171472,
+              "support": 660
+            },
+            "3": {
+              "name": "Priority at intersection",
+              "precision": 1.0,
+              "recall": 0.9976190476190476,
+              "f1": 0.99880810488677,
+              "support": 420
+            },
+            "4": {
+              "name": "Go straight",
+              "precision": 0.9948979591836735,
+              "recall": 1.0,
+              "f1": 0.9974424552429667,
+              "support": 390
+            }
+          }
+        }
+      }
+    }
+  }
+}
