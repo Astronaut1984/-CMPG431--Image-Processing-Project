@@ -24,9 +24,10 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 | Path | What it is |
 |---|---|
 | `predict.py` | Entry point. Loads `model.joblib`, writes the CSV. |
-| `model.joblib` | The trained model M2 (about 11 MB). It was trained on all 6,960 training photos. |
+| `model.joblib` | The trained model M2 (about 11 MB). It was trained on all 6,960 training photos plus the 2,250 clean external photos (`outside_tests/clean`), built by `train_external.py`. |
 | `pipeline/` | The pipeline as modules. `config` holds the shared settings. `images` handles reading, cropping and the redness map. `features` holds the stage-1 and digit features. `m2` holds the model: stage 1, the four digit readers and the judge. `classifier` holds the digit templates (and the previous pipeline F). `augment` and `ta_damage` (+ `ta_damage_pool.json.gz`, the TA's measured damage) make training copies. `data` and `training` load and prepare the training set. |
-| `train.py` | Training. `--all` makes the shipped model. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
+| `train_external.py` | Builds the shipped `model.joblib`: the same M2 recipe on the training set plus the clean external photos. |
+| `train.py` | Training. `--all` makes the model from the training set alone. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
 | `pipeline_explained.ipynb` | The whole pipeline in one notebook, step by step, with the reason behind each choice and a picture of each step. |
 | `results/train_holdout_cv.json` | The stored evaluation run (seed 42): every fold and test score and every prediction. |
 | `check_submission.py`, `samples/` | The self-test above. |
@@ -62,7 +63,8 @@ gives a zip), unzip it at the repository root and **rename `images` to `data`**:
 `predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
 
 ```
-python train.py --data data/training_set --all     # rebuild model.joblib (about 3 min on a laptop CPU)
+python train_external.py --data data/training_set --extra data/outside_tests/clean   # rebuild the shipped model.joblib (about 4 min)
+python train.py --data data/training_set --all     # the older model: training set only (about 3 min)
 python train.py --data data/training_set           # quick check of one split (about 6 min)
 ```
 
@@ -70,7 +72,7 @@ python train.py --data data/training_set           # quick check of one split (a
 
 | | `--all` | without `--all` |
 |---|---|---|
-| What it is for | Builds the model that is submitted | A quick sanity check of the recipe |
+| What it is for | Builds a model from the training set only (the shipped one also adds the external photos, see `train_external.py`) | A quick sanity check of the recipe |
 | Photos | All 6,960 train the model | 20% of the physical signs are held out as a test; the rest are split into 5 folds |
 | Models trained | 1 | 6 (5 fold models + 1 model on all folds, scored on the held-out test) |
 | Writes | `model.joblib` | `results/train_holdout_cv.json` (`model.joblib` is not touched) |
