@@ -31,7 +31,7 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 | Path | What it is |
 |---|---|
 | `predict.py` | Entry point. Loads `model.joblib`, writes the CSV. |
-| `model.joblib` | The trained model M2 (about 13 MB). It was trained on all 6,960 training photos, the 2,250 clean external photos (`outside_tests/clean`), the 1,170 Phase 2 photos (classes 5 and 6) and 360 clean external Phase 2 photos (240 Stop, 120 Uneven Road, official GTSRB test photos), 10,740 photos in all, built by `train_external.py`. |
+| `model.joblib` | The trained model M2 (about 13 MB). It was trained on all 6,960 training photos, the 2,250 clean external photos (`outside_tests/clean`), the 1,170 Phase 2 photos (classes 5 and 6) and 430 clean external Phase 2 photos (270 Stop and 120 Uneven Road from the official GTSRB test set, plus 40 hand-picked two-bump Uneven Road photos from the DFG dataset, white and yellow), 10,810 photos in all, built by `train_external.py`. |
 | `pipeline/` | The pipeline as modules. `config` holds the shared settings. `images` handles reading, cropping and the redness map. `features` holds the stage-1 and digit features. `m2` holds the model: stage 1, the four digit readers and the judge. `classifier` holds the digit templates (and the previous pipeline F). `augment` and `ta_damage` (+ `ta_damage_pool.json.gz`, the TA's measured damage) make training copies. `data` and `training` load and prepare the training set. |
 | `train_external.py` | Builds the shipped `model.joblib`: the same M2 recipe on the training set plus the clean external photos. |
 | `train.py` | Training. `--all` makes the model from the training set alone. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
@@ -47,7 +47,7 @@ The team's Drive folder `images`: https://drive.google.com/drive/folders/1EwUIqa
 It holds:
 - `training_set/`: the 6,960 labelled photos the TA gave us. Folder = class; the file name is `sign_track_frame.png`.
 - `gtsrb_original_train/`: the original GTSRB photos of our 5 classes, before the TA's damage.
-- `outside_tests/`: 2,250 official GTSRB test photos of the 5 classes, from 75 signs we never trained on. For the shipped model, `outside_tests/clean` also holds folders `5/` and `6/`: 360 official GTSRB test photos of Stop and Uneven Road (https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html).
+- `outside_tests/`: 2,250 official GTSRB test photos of the 5 classes, from 75 signs we never trained on. For the shipped model, `outside_tests/clean` also holds folders `5/` and `6/`: 430 clean photos of Stop and Uneven Road (390 official GTSRB test photos + 40 hand-picked DFG photos, CC BY-NC-SA 4.0, Tabernik & Skocaj 2019) (https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html).
   - `clean/`: the photos untouched.
   - `damaged/`: one teacher-style damage per photo (a dark shape, glare or rain).
   - `by_kind/`: each damage kind at medium, high and extreme strength.
