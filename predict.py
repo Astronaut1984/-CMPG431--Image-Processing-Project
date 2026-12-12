@@ -4,7 +4,7 @@ predict.py — entry point run by the autograder.
     python predict.py --input-dir <test images folder> --output-csv predictions.csv
 
 * processes only files whose names end in .png (everything else is ignored)
-* writes header `file_name,class`, one row per .png, integer labels 0-4
+* writes header `file_name,class`, one row per .png, integer labels 0-6
 * never crashes on a bad image: it gets the fallback label, and the run ends
   with a warning saying how many images that happened to
 """
@@ -36,7 +36,7 @@ def main():
 
     files = sorted(p for p in pathlib.Path(args.input_dir).iterdir()
                    if p.is_file() and p.name.endswith(".png"))
-    model = joblib.load(SCRIPT_DIR / "model.joblib")      # pipeline.classifier.TwoStageSignClassifier
+    model = joblib.load(SCRIPT_DIR / "model.joblib")      # pipeline.m2.M2Classifier
 
     labels, failed = {}, 0
     for p in files:

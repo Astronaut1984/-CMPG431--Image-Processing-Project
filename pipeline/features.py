@@ -1,7 +1,7 @@
 """
 features.py — turn one sign image into the numbers the classifiers see.
 
-Stage 1, all 5 classes: 4,544 numbers from the 48 x 48 sign
+Stage 1, all 7 classes: 4,544 numbers from the 48 x 48 sign
     1. signed HOG of the histogram-equalised gray image      1,800
     2. signed HOG of the redness map                         1,800
     3. LBP texture of the equalised gray image                  944

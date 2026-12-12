@@ -12,6 +12,7 @@ import zipfile
 
 import numpy as np
 
+from .config import CLASS_NAMES
 from .images import decode_image
 
 
@@ -21,26 +22,32 @@ def _decode(buf):
     return img
 
 
-def load_training_set(path):
-    """Return (images, labels, groups, names). `path` = zip file or folder."""
+def _items(path):
     path = pathlib.Path(path)
-    items = []                                      # (relative name, bytes)
     if path.is_file() and path.suffix.lower() == ".zip":
         with zipfile.ZipFile(path) as zf:
             for n in sorted(zf.namelist()):
                 if n.lower().endswith(".png"):
-                    items.append((n, zf.read(n)))
+                    yield n, zf.read(n)
     else:
+        if not path.is_dir():
+            raise FileNotFoundError(path)
         for p in sorted(path.rglob("*.png")):
-            items.append((p.relative_to(path).as_posix(), p.read_bytes()))
+            yield p.relative_to(path).as_posix(), p.read_bytes()
 
+
+def load_training_set(path, *extra_paths):
+    """Return (images, labels, groups, names) from labelled folders or ZIP files."""
     images, labels, groups, names = [], [], [], []
-    for n, buf in items:
-        parts = n.split("/")
-        label = int(parts[-2])
-        track = parts[-1].split("_")[1]
-        images.append(_decode(buf))
-        labels.append(label)
-        groups.append(f"{label}_{track}")
-        names.append(parts[-1])
+    for root in (path, *extra_paths):
+        for n, buf in _items(root):
+            parts = n.split("/")
+            label = int(parts[-2])
+            if label not in CLASS_NAMES:
+                raise ValueError(f"Unknown class {label} for {n}")
+            track = parts[-1].split("_")[1]
+            images.append(_decode(buf))
+            labels.append(label)
+            groups.append(f"{label}_{track}")
+            names.append(parts[-1])
     return images, np.array(labels), np.array(groups), names

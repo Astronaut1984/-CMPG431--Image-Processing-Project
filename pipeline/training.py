@@ -61,6 +61,14 @@ def build_augmented(images, y, k_rare=K_RARE, k_defect=K_DEFECT, seed=0, defect_
     return np.array(src), out, np.array(kind)
 
 
-def extract(images, feature_fn, n_jobs=10):
+def extract(images, feature_fn, n_jobs=8, out=None):
     """feature_fn applied to every image -> one row per image (threads; OpenCV releases the GIL)."""
-    return np.stack(Parallel(n_jobs=n_jobs, backend="threading")(delayed(feature_fn)(im) for im in images))
+    with Parallel(n_jobs=n_jobs, backend="threading", return_as="generator") as parallel:
+        rows = parallel(delayed(feature_fn)(im) for im in images)
+        first = next(rows)
+        if out is None:
+            out = np.empty((len(images), *first.shape), dtype=first.dtype)
+        out[0] = first
+        for i, row in enumerate(rows, 1):
+            out[i] = row
+    return out

@@ -10,6 +10,8 @@ CLASS_NAMES = {
     2: "No heavy trucks",
     3: "Priority at intersection",
     4: "Go straight",
+    5: "Stop",
+    6: "Uneven Road",
 }
 
 # ---------------------------------------------------------------- preprocessing

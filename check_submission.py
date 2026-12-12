@@ -5,7 +5,7 @@ check_submission.py - run predict.py exactly as the autograder does, then check 
     python check_submission.py --input-dir <folder> # any folder; scored if it has expected.csv
 
 Checks the brief's rules (section 5): header file_name,class; one row per .png and nothing
-else; full file names; integer labels 0-4; same answers when run twice. If the folder has an
+else; full file names; integer labels 0-6; same answers when run twice. If the folder has an
 expected.csv (file_name,class), it also prints accuracy, weighted F1 and the mistakes.
 Exit code 0 = every check passed.
 """
@@ -51,9 +51,9 @@ def main():
     names = [r[0] for r in rows]
     if sorted(names) != pngs:
         problems.append(f"rows ({len(names)}) do not match the .png files ({len(pngs)})")
-    bad = [r for r in rows if len(r) != 2 or r[1] not in {"0", "1", "2", "3", "4"}]
+    bad = [r for r in rows if len(r) != 2 or r[1] not in {"0", "1", "2", "3", "4", "5", "6"}]
     if bad:
-        problems.append(f"{len(bad)} rows without an integer label 0-4, e.g. {bad[:3]}")
+        problems.append(f"{len(bad)} rows without an integer label 0-6, e.g. {bad[:3]}")
     if not same_twice:
         problems.append("two runs gave different CSV files")
     if warnings:
@@ -67,7 +67,7 @@ def main():
         scored = [(int(truth[n]), int(c)) for n, c in rows if n in truth]
         right = sum(t == p for t, p in scored)
         f1 = 0.0
-        for c in range(5):
+        for c in range(7):
             tp = sum(t == c and p == c for t, p in scored)
             fp = sum(t != c and p == c for t, p in scored)
             fn = sum(t == c and p != c for t, p in scored)

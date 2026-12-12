@@ -1,7 +1,7 @@
 """
 m2.py — the M2 classifier (submitted 10 Dec 2026).
 
-Stage 1 (all 5 classes): an RBF SVM on the 4,544 stage-1 numbers picks the class.
+Stage 1 (all 7 classes): an RBF SVM on the 4,544 stage-1 numbers picks the class.
 Stage 2 (only images stage 1 calls Speed 20 or Speed 30): four digit readers each give an opinion,
 and a logistic "judge" weighs them (plus stage 1's own 20-vs-30 opinion) into the final 20 / 30:
 
@@ -64,16 +64,18 @@ class Prep:
         for s in self.steps:
             name, _, arg = s.partition(":")
             if name == "std":
-                m = StandardScaler()
+                m = StandardScaler(copy=False)
             else:
-                m = PCA(min(int(arg), X.shape[1], X.shape[0] - 1), svd_solver="randomized", random_state=0)
+                m = PCA(min(int(arg), X.shape[1], X.shape[0] - 1), copy=False,
+                        svd_solver="randomized", random_state=0)
             X = np.asarray(m.fit_transform(X, y), np.float32)
             self.fitted.append(m)
         return X
 
     def transform(self, X):
         for m in self.fitted:
-            X = np.asarray(m.transform(X), np.float32)
+            X = np.asarray(m.transform(X, copy=True) if isinstance(m, StandardScaler) else m.transform(X),
+                           np.float32)
         return X
 
 
@@ -127,8 +129,8 @@ class Member:
         """One column, positive = Speed 30."""
         S = np.asarray(self.raw_scores(X), np.float64)
         f = self.spec["family"]
-        if f == "svm" and S.shape[1] == 6:                      # stage 1: its two-class 20-vs-30 machine
-            return -S[:, 5:6]
+        if self.spec["view"] == "s1":                         # last column: 20-vs-30, positive for 20
+            return -S[:, -1:]
         if f in ("qda", "mlp"):
             return np.clip(S[:, 1] - S[:, 0], -CAP, CAP)[:, None]
         return S[:, :1]
@@ -179,17 +181,25 @@ class Rows:
         idx, ce = self.task(task)
         M = self.matrices(spec["view"])
         trg = self.groups[idx][rows]
-        parts, labs, grps = [M["O"][rows]], [self.y[idx][rows]], [trg]
+        parts, labs, grps = [(M["O"], rows)], [self.y[idx][rows]], [trg]
         pol = spec["policy"]
         if pol in ("A", "B"):
             csrc = self.src[ce]
             c = np.isin(self.groups[csrc], trg) & ((self.kind[ce] != "rare") if pol == "B" else True)
             ksrc = np.concatenate([idx, idx])
             k = np.isin(self.groups[ksrc], trg)
-            parts += [M["C"][c], M["K"][k]]
+            parts += [(M["C"], np.flatnonzero(c)), (M["K"], np.flatnonzero(k))]
             labs += [self.y[csrc][c], self.y[ksrc][k]]
             grps += [self.groups[csrc][c], self.groups[ksrc][k]]
-        return np.vstack(parts), np.concatenate(labs), np.concatenate(grps)
+        X = np.empty((sum(len(selected) for _, selected in parts), M["O"].shape[1]), dtype=M["O"].dtype)
+        offset = 0
+        for matrix, selected in parts:
+            # Bound the temporary created by indexing into a shared feature matrix.
+            for start in range(0, len(selected), 256):
+                chunk = selected[start:start + 256]
+                X[offset:offset + len(chunk)] = matrix[chunk]
+                offset += len(chunk)
+        return X, np.concatenate(labs), np.concatenate(grps)
 
     def fit_member(self, spec, task, rows):
         idx, _ = self.task(task)
@@ -245,7 +255,7 @@ class M2Classifier:
         return pred
 
     def predict(self, images):
-        """Raw BGR images in, labels 0-4 out."""
+        """Raw BGR images in, labels 0-6 out."""
         X1 = np.stack([stage1_features(im) for im in images])
 
         def pair_of(rows):

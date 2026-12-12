@@ -1,8 +1,15 @@
 # Traffic-sign recognition (CMPG431 Image Processing)
 
 Classical image processing + classical machine learning (one small neural network with a single hidden layer of 32
-units, inside the 2-3 layers the TA allows). It recognises 5 signs:
-0 Speed 20 · 1 Speed 30 · 2 No heavy trucks · 3 Priority at intersection · 4 Go straight.
+units, inside the 2-3 layers the TA allows). It recognises 7 signs:
+0 Speed 20 · 1 Speed 30 · 2 No heavy trucks · 3 Priority at intersection · 4 Go straight ·
+5 Stop · 6 Uneven Road (5 and 6 added in the Phase 2 extension, 12 Dec 2026).
+
+**Phase 2 in short:** the same pipeline, retrained with the 1,170 Phase 2 photos (780 Stop, 390 Uneven Road). Code
+changes: the label list (`config.py`), loading several labelled folders (`data.py`, `train.py --extra-data`,
+`train_external.py --more`), and the judge reading stage 1's 20-vs-30 score from the last column instead of column 5
+(`m2.py`), plus memory savings. The full table of changes and the checks on the old classes are at the top of
+`pipeline_explained.ipynb`.
 
 ## Run it (what the autograder does)
 
@@ -24,7 +31,7 @@ file), checks the CSV against the brief's rules, runs it twice to confirm the sa
 | Path | What it is |
 |---|---|
 | `predict.py` | Entry point. Loads `model.joblib`, writes the CSV. |
-| `model.joblib` | The trained model M2 (about 11 MB). It was trained on all 6,960 training photos plus the 2,250 clean external photos (`outside_tests/clean`), built by `train_external.py`. |
+| `model.joblib` | The trained model M2 (about 13 MB). It was trained on all 6,960 training photos, the 2,250 clean external photos (`outside_tests/clean`) and the 1,170 Phase 2 photos (classes 5 and 6), built by `train_external.py`. |
 | `pipeline/` | The pipeline as modules. `config` holds the shared settings. `images` handles reading, cropping and the redness map. `features` holds the stage-1 and digit features. `m2` holds the model: stage 1, the four digit readers and the judge. `classifier` holds the digit templates (and the previous pipeline F). `augment` and `ta_damage` (+ `ta_damage_pool.json.gz`, the TA's measured damage) make training copies. `data` and `training` load and prepare the training set. |
 | `train_external.py` | Builds the shipped `model.joblib`: the same M2 recipe on the training set plus the clean external photos. |
 | `train.py` | Training. `--all` makes the model from the training set alone. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
@@ -54,6 +61,7 @@ gives a zip), unzip it at the repository root and **rename `images` to `data`**:
 <repo root>/
   data/                                  <- the Drive folder "images", renamed (git ignores it)
     training_set/0 ... 4/*.png             e.g. data/training_set/0/00000_00000_00000.png
+    phase2_set/5, 6/*.png                  the Phase 2 photos (Stop, Uneven Road), e.g. 00014_00000_00000.png
     gtsrb_original_train/
     outside_tests/
   predict.py
@@ -63,9 +71,9 @@ gives a zip), unzip it at the repository root and **rename `images` to `data`**:
 `predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
 
 ```
-python train_external.py --data data/training_set --extra data/outside_tests/clean   # rebuild the shipped model.joblib (about 4 min)
-python train.py --data data/training_set --all     # the older model: training set only (about 3 min)
-python train.py --data data/training_set           # quick check of one split (about 6 min)
+python train_external.py --data data/training_set --extra data/outside_tests/clean --more data/phase2_set   # rebuild the shipped model.joblib (about 4 min)
+python train.py --data data/training_set --extra-data data/phase2_set --all     # training set + Phase 2 only (about 3 min)
+python train.py --data data/training_set --extra-data data/phase2_set           # quick check of one split (about 7 min)
 ```
 
 **The two commands are not the same thing:**
@@ -73,7 +81,7 @@ python train.py --data data/training_set           # quick check of one split (a
 | | `--all` | without `--all` |
 |---|---|---|
 | What it is for | Builds a model from the training set only (the shipped one also adds the external photos, see `train_external.py`) | A quick sanity check of the recipe |
-| Photos | All 6,960 train the model | 20% of the physical signs are held out as a test; the rest are split into 5 folds |
+| Photos | All given photos (6,960 + 1,170 Phase 2 with `--extra-data`) train the model | 20% of the physical signs are held out as a test; the rest are split into 5 folds |
 | Models trained | 1 | 6 (5 fold models + 1 model on all folds, scored on the held-out test) |
 | Writes | `model.joblib` | `results/train_holdout_cv.json` (`model.joblib` is not touched) |
 

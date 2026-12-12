@@ -1,8 +1,11 @@
 """Train the shipped model.joblib on the training set PLUS clean external photos (10 Dec 2026).
 
-    python train_external.py --data data/training_set --extra data/external_clean
+    python train_external.py --data data/training_set --extra data/external_clean --more "data/Training Set phase 2"
 
---extra: a folder with one sub-folder per class (0-4) of clean photos (we used the 2,250 GTSRB
+--more (12 Dec 2026, Phase 2): labelled sets named like the training set (class folders,
+sign_track_frame.png), e.g. the Phase 2 Stop (5) and Uneven Road (6) photos. Their real sign ids are kept.
+
+--extra: a folder with one sub-folder per class of clean photos (we used the 2,250 GTSRB
 test photos of our five classes). They go through exactly the same training recipe as the
 training photos: M2 makes its damaged copies and crops from them (pipeline/training.py).
 
@@ -29,8 +32,10 @@ from train import HERE, fit_model, save_model, training_rows
 def load_extra(path):
     """Clean photos in <path>/<label>/*.png -> (images, labels, pseudo-sign groups)."""
     images, labels, groups = [], [], []
-    for label in range(5):
+    for label in range(7):
         files = sorted((pathlib.Path(path) / str(label)).glob("*.png"))
+        if not files:
+            continue
         ims = [decode_image(f.read_bytes()) for f in files]
         thumbs = []
         for im in ims:
@@ -50,11 +55,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="the training set (class folders, sign_track_frame.png)")
     ap.add_argument("--extra", required=True, help="clean external photos (class folders)")
+    ap.add_argument("--more", action="append", default=[], help="more labelled sets with sign ids (Phase 2: classes 5, 6)")
     ap.add_argument("--out", type=pathlib.Path, default=HERE / "model.joblib")
     args = ap.parse_args()
 
     t0 = time.time()
-    images, y, groups, _ = load_training_set(args.data)
+    images, y, groups, _ = load_training_set(args.data, *args.more)
     ext_images, ext_y, ext_groups = load_extra(args.extra)
     images, y, groups = images + ext_images, np.concatenate([y, ext_y]), np.concatenate([groups, ext_groups])
     print(f"{len(y) - len(ext_y)} training photos + {len(ext_y)} external photos "
