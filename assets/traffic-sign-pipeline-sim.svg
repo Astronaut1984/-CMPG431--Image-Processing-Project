@@ -38,7 +38,7 @@
     <animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/>
   </circle>
   <text x="54" y="36" class="title">MODEL M2 · TWO-STAGE TRAFFIC SIGN RECOGNITION PIPELINE</text>
-  <text x="54" y="51" class="sub">1ST PLACE / 16 · ZERO DEEP CNNs · CPU ~5 ms/IMG · 99.93% HELD-OUT · 98.13% HEAVY DAMAGE</text>
+  <text x="54" y="51" class="sub">MODEL M2 · ZERO DEEP CNNs · CPU ~5 ms/IMG · 99.93% HELD-OUT · 98.13% HEAVY DAMAGE</text>
   <rect x="838" y="25" width="128" height="26" rx="6" fill="#064E3B" stroke="#34D399"/>
   <text x="902" y="42" class="lbl" text-anchor="middle" fill="#A7F3D0">7 SIGN CLASSES</text>
 

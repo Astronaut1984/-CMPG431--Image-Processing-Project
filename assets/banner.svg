@@ -27,5 +27,5 @@
   <path d="M 0 132 Q 250 112 500 132 T 1000 132 L 1000 164 L 0 164 Z" fill="#34D399" opacity="0.06"/>
   <text x="500" y="76" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="2.5" fill="#F8FAFC" text-anchor="middle">TRAFFIC SIGN RECOGNITION (M2)</text>
   <line x1="220" y1="94" x2="780" y2="94" stroke="url(#accent)" stroke-width="2"/>
-  <text x="500" y="124" font-family="JetBrains Mono, Courier New, monospace" font-size="13.5" font-weight="600" fill="#34D399" text-anchor="middle">1st Place / 16 · Classical Image Processing &amp; Two-Stage ML Ensemble (CMPG431)</text>
+  <text x="500" y="124" font-family="JetBrains Mono, Courier New, monospace" font-size="13.5" font-weight="600" fill="#34D399" text-anchor="middle">Model M2 · Classical Image Processing &amp; Two-Stage ML Ensemble (CMPG431)</text>
 </svg>

@@ -3,21 +3,18 @@
 <img src="./assets/banner.svg" width="100%" alt="TRAFFIC SIGN RECOGNITION (M2)"/>
 
 <a href="https://github.com/Astronaut1984/-CMPG431--Image-Processing-Project">
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1100&color=34D399&center=true&vCenter=true&width=880&height=36&lines=1st+Place+%2F+16+Teams+%7C+CMPG431+Image+Processing+%40+Cairo+University;99.93%25+Held-Out+Accuracy+%7C+98.08%25+F1+under+Heavy+Damage;CPU-Only+%7E5+ms%2Fimage+%7C+HOG+%2B+Redness+Map+%2B+LBP+%2B+Digit+Ensemble" alt="Typing animation"/>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1100&color=34D399&center=true&vCenter=true&width=880&height=36&lines=Model+M2+Two-Stage+Pipeline+%7C+CMPG431+Image+Processing+%40+Cairo+University;99.93%25+Held-Out+Accuracy+%7C+98.08%25+F1+under+Heavy+Damage;CPU-Only+%7E5+ms%2Fimage+%7C+HOG+%2B+Redness+Map+%2B+LBP+%2B+Digit+Ensemble" alt="Typing animation"/>
 </a>
 
 <br/>
 
-<img src="https://img.shields.io/badge/Rank-1st%20Place%20(1%2F16)-F59E0B?style=for-the-badge" alt="1st Place"/>
-<img src="https://img.shields.io/badge/Python-3.13%20CPU--Only-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-<img src="https://img.shields.io/badge/OpenCV-Classical%20IP-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV"/>
-<img src="https://img.shields.io/badge/Scikit--Learn-SVM%20%7C%20QDA%20%7C%20MLP-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn"/>
+<img src="./assets/badges.svg" width="88%" alt="7 Traffic Sign Classes · Python 3.13 CPU-Only · OpenCV Classical IP · Scikit-Learn SVM QDA MLP"/>
 
 <br/>
 
 <table align="center">
 <tr>
-<td align="center"><h2>1st / 16</h2><sub>Course Ranking<br/>Cairo University</sub></td>
+<td align="center"><h2>7 Classes</h2><sub>Phase 1 + Phase 2<br/>Zero Deep CNNs</sub></td>
 <td align="center"><h2>99.93%</h2><sub>Held-Out Test<br/>1 Mistake / 1,410</sub></td>
 <td align="center"><h2>99.91%</h2><sub>Clean Outside Test<br/>2 Mistakes / 2,250</sub></td>
 <td align="center"><h2>98.13%</h2><sub>Heavy Damage Test<br/>4,500 Damaged Photos</sub></td>
@@ -40,7 +37,7 @@
 <a id="overview"></a>
 ## Overview
 
-A fast, CPU-only **classical image processing + classical machine learning** traffic-sign recognition pipeline built for **CMPG431 (Introduction to Image Processing)** at Cairo University — achieving **1st Place out of 16 teams**.
+A fast, CPU-only **classical image processing + classical machine learning** traffic-sign recognition pipeline built for **CMPG431 (Introduction to Image Processing)** at Cairo University.
 
 Model **M2** classifies **7 traffic sign classes** (extended in Phase 2 on 12 Dec 2026) under severe real-world and synthetic degradation (occluding polygons, glare, blur, darkness, off-center crops, and rain) using **zero deep CNNs** — combining handcrafted features (`HOG`, redness-map `HOG`, `LBP`, PCA), an RBF SVM stage-1 classifier, and a dedicated 4-reader + logistic-judge digit disambiguation ensemble for the hardest pair (**Speed 20 vs. Speed 30**).
 
@@ -241,7 +238,7 @@ python train.py --data data/training_set --extra-data data/phase2_set
 ---
 
 <a id="team"></a>
-## Team (Team 16 · 1st Place / 16)
+## Team (Team 16)
 
 <div align="center">
 <table>
@@ -257,5 +254,5 @@ python train.py --data data/training_set --extra-data data/phase2_set
 ---
 
 <div align="center">
-<sub>CMPG431 Introduction to Image Processing · Faculty of Engineering, Cairo University (Fall 2026) · Ranked 1st / 16</sub>
+<sub>CMPG431 Introduction to Image Processing · Faculty of Engineering, Cairo University (Fall 2026)</sub>
 </div>
