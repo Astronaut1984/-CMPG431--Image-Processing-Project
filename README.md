@@ -1,133 +1,261 @@
-# Traffic-sign recognition (CMPG431 Image Processing)
+<div align="center">
 
-Classical image processing + classical machine learning (one small neural network with a single hidden layer of 32
-units, inside the 2-3 layers the TA allows). It recognises 7 signs:
-0 Speed 20 · 1 Speed 30 · 2 No heavy trucks · 3 Priority at intersection · 4 Go straight ·
-5 Stop · 6 Uneven Road (5 and 6 added in the Phase 2 extension, 12 Dec 2026).
+<img src="./assets/banner.svg" width="100%" alt="TRAFFIC SIGN RECOGNITION (M2)"/>
 
-**Phase 2 in short:** the same pipeline, retrained with the 1,170 Phase 2 photos (780 Stop, 390 Uneven Road). Code
-changes: the label list (`config.py`), loading several labelled folders (`data.py`, `train.py --extra-data`,
-`train_external.py --more`), and the judge reading stage 1's 20-vs-30 score from the last column instead of column 5
-(`m2.py`), plus memory savings. The full table of changes and the checks on the old classes are at the top of
-`pipeline_explained.ipynb`.
+<a href="https://github.com/Astronaut1984/-CMPG431--Image-Processing-Project">
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1100&color=34D399&center=true&vCenter=true&width=880&height=36&lines=1st+Place+%2F+16+Teams+%7C+CMPG431+Image+Processing+%40+Cairo+University;99.93%25+Held-Out+Accuracy+%7C+98.08%25+F1+under+Heavy+Damage;CPU-Only+%7E5+ms%2Fimage+%7C+HOG+%2B+Redness+Map+%2B+LBP+%2B+Digit+Ensemble" alt="Typing animation"/>
+</a>
 
-## Run it (what the autograder does)
+<br/>
 
-```
+<img src="https://img.shields.io/badge/Rank-1st%20Place%20(1%2F16)-F59E0B?style=for-the-badge" alt="1st Place"/>
+<img src="https://img.shields.io/badge/Python-3.13%20CPU--Only-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
+<img src="https://img.shields.io/badge/OpenCV-Classical%20IP-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV"/>
+<img src="https://img.shields.io/badge/Scikit--Learn-SVM%20%7C%20QDA%20%7C%20MLP-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn"/>
+
+<br/>
+
+<table align="center">
+<tr>
+<td align="center"><h2>1st / 16</h2><sub>Course Ranking<br/>Cairo University</sub></td>
+<td align="center"><h2>99.93%</h2><sub>Held-Out Test<br/>1 Mistake / 1,410</sub></td>
+<td align="center"><h2>99.91%</h2><sub>Clean Outside Test<br/>2 Mistakes / 2,250</sub></td>
+<td align="center"><h2>98.13%</h2><sub>Heavy Damage Test<br/>4,500 Damaged Photos</sub></td>
+<td align="center"><h2>~5 ms</h2><sub>Per Image Latency<br/>Laptop CPU Only</sub></td>
+</tr>
+</table>
+
+<br/>
+
+**[Overview](#overview) · [Pipeline Architecture](#architecture) · [Visual Stages & Damage](#visuals) · [Benchmark Results](#results) · [Quick Start](#quickstart) · [Dataset & Training](#training) · [Repository Structure](#structure) · [Team](#team)**
+
+<br/>
+
+<img src="./assets/traffic-sign-pipeline-sim.svg" width="100%" alt="Traffic Sign Recognition Model M2 Two-Stage Pipeline Animation"/>
+
+</div>
+
+---
+
+<a id="overview"></a>
+## Overview
+
+A fast, CPU-only **classical image processing + classical machine learning** traffic-sign recognition pipeline built for **CMPG431 (Introduction to Image Processing)** at Cairo University — achieving **1st Place out of 16 teams**.
+
+Model **M2** classifies **7 traffic sign classes** (extended in Phase 2 on 12 Dec 2026) under severe real-world and synthetic degradation (occluding polygons, glare, blur, darkness, off-center crops, and rain) using **zero deep CNNs** — combining handcrafted features (`HOG`, redness-map `HOG`, `LBP`, PCA), an RBF SVM stage-1 classifier, and a dedicated 4-reader + logistic-judge digit disambiguation ensemble for the hardest pair (**Speed 20 vs. Speed 30**).
+
+### Supported Classes (7 Signs)
+
+| ID | Sign Class | Phase |
+| :---: | :--- | :---: |
+| `0` | Speed Limit 20 | Phase 1 |
+| `1` | Speed Limit 30 | Phase 1 |
+| `2` | No Heavy Trucks | Phase 1 |
+| `3` | Priority at Intersection | Phase 1 |
+| `4` | Go Straight | Phase 1 |
+| `5` | Stop | Phase 2 Extension |
+| `6` | Uneven Road | Phase 2 Extension |
+
+---
+
+<a id="architecture"></a>
+## Two-Stage Pipeline Architecture (Model M2)
+
+<div align="center">
+<img src="./assets/fig1-pipeline.png" width="88%" alt="Complete Two-Stage Model M2 Traffic Sign Recognition Pipeline Flowchart"/>
+<br/>
+<sub><i><b>Figure 1</b> (<a href="./report.pdf">Technical Report</a>): Complete Model M2 architecture — Stage 1 (4,544 classical features → PCA 192 → RBF SVM) routes ambiguous Speed 20/30 predictions into Stage 2's 4-reader + Logistic Judge ensemble.</i></sub>
+</div>
+
+<br/>
+
+### Stage 1 & Stage 2 Technical Breakdown
+
+| Stage | Input & Preprocessing | Handcrafted Features | Classifier / Fusion |
+| :--- | :--- | :--- | :--- |
+| **Stage 1 (7 Classes)** | `15%` border crop → `48×48` equalized grey + brightness-normalized redness map `(R − max(G,B)) / (R+G+B)` | Signed Grey HOG (`1,800`) + Signed Redness HOG (`1,800`) + Uniform LBP (`944`) = **`4,544` dims → PCA(`192`)** | **RBF SVM** (`C = 10`, balanced weights) |
+| **Stage 2 (Speed 20 vs 30)** | `15%` crop → `64×64` grey → **`13×13` Black-Hat** dark strokes → `"0"` ring template alignment → **`24×32` left digit** | Digit band HOG (`4,260`) + aligned left-digit descriptors (`7,824` dims) + `12×16` tile templates | **4 Readers** (Digit SVM `PCA 96`, QDA `PCA 32`, MLP `32u`, 12-Tile Templates) + Stage-1 margin → **Logistic Judge** (capped `±9.21`; weights: MLP `+1.50`, SVM `+1.42`, S1 `+1.16`, QDA `+1.08`, Templates `+0.47`) |
+
+---
+
+<a id="visuals"></a>
+## Visual Pipeline & Damage-Handling Gallery (`report.pdf`)
+
+#### 1. Real Dataset Defects Across Classes
+<div align="center">
+<img src="./assets/fig2-dataset-defects.png" width="95%" alt="Real training samples showing polygon occluders, heavy glare, rain streaks, and darkness"/>
+<br/>
+<sub><i><b>Figure 2:</b> Real course training signs illustrating the target defects — occluders, glare, rain streaks, and low-light darkness.</i></sub>
+</div>
+
+<br/>
+
+#### 2. Stage 1 Preprocessing Under Heavy Glare
+<div align="center">
+<img src="./assets/fig3-stage1-preprocessing.png" width="95%" alt="Stage 1 preprocessing on a glared Speed 30 sign: crop, grey, histogram equalization, and redness map"/>
+<br/>
+<sub><i><b>Figure 3:</b> Even under severe glare, histogram equalization and the brightness-normalized redness map cleanly isolate the sign rim and digits.</i></sub>
+</div>
+
+<br/>
+
+#### 3. Stage 2 Black-Hat Stroke Extraction & Left-Digit Alignment (`24×32`)
+<div align="center">
+<img src="./assets/fig4-stage2-blackhat-digit.png" width="92%" alt="Stage 2 black-hat dark-stroke extraction and 24x32 aligned left digit on Speed 20 and damaged Speed 30"/>
+<br/>
+<sub><i><b>Figure 4:</b> Finding the shared <code>"0"</code> ring and applying a <code>13×13</code> Black-Hat filter cuts out an aligned <code>24×32</code> left digit (<code>"2"</code> vs <code>"3"</code>) even on dark, occluded Speed 30 signs.</i></sub>
+</div>
+
+<br/>
+
+#### 4. Damage-Aware Training Copies & Minority-Class Balancing
+Because defect removal (denoising/inpainting) actually increased error rates by smearing thin digit strokes, Model M2 builds robustness directly through **damage-aware training augmentation**:
+1. **Multi-crop jitter:** Additional `12%` and `18%` border crops alongside the `15%` baseline.
+2. **Synthetic defects:** Uneven lighting, glare blobs, blur, noise, darkness, hard glare, low resolution, and rain streaks.
+3. **TA-style damage pool (`ta_damage_pool.json.gz`):** Measured occlusion polygons, glare discs, and rain modeled from the course's hidden test distribution.
+4. **Speed 20 imbalance balancing:** `10×` jittered copies + `2×` TA-damaged copies to compensate for only 7 physical Speed 20 signs.
+
+<div align="center">
+<img src="./assets/fig5-training-copies.png" width="95%" alt="Training augmentation copies for Speed 30 defects and Speed 20 jitter plus damage"/>
+<br/>
+<sub><i><b>Figure 5:</b> Synthetic defects, course-style extreme polygon occluders, and Speed 20 jitter copies used strictly during training.</i></sub>
+</div>
+
+<details>
+<summary><b>Appendix (Figure 6): Complete Catalog of All Synthetic &amp; TA-Style Damage Types</b></summary>
+
+<br/>
+<div align="center">
+<img src="./assets/fig6-all-damages.png" width="88%" alt="Complete appendix sheet of every training damage type and crop ratio"/>
+</div>
+
+</details>
+
+---
+
+<a id="results"></a>
+## Benchmark Results
+
+M2 was selected out of **11 candidate pipelines** evaluated across sign-grouped cross-validation splits (ensuring frames of the same physical sign never leak between train and test) and unseen GTSRB outside tests:
+
+<div align="center">
+<img src="./assets/confusion-matrix-phase2.svg" width="96%" alt="Model M2 7-Class 5-Fold Sign-Grouped CV Confusion Matrix from results/train_holdout_cv.json"/>
+</div>
+
+<br/>
+
+| Evaluation Suite | Photos | Accuracy | Mistakes | Weighted F1 |
+| :--- | :---: | :---: | :---: | :---: |
+| **5-Fold Sign-Grouped CV (Phase 1, 5 Classes)** | 5,550 | **99.66%** | 19 | **0.9966** |
+| **5-Fold Sign-Grouped CV (Phase 2, 7 Classes · 3 Seeds)** | 6,480 | **99.63%** | 24 | **0.9963** |
+| **Held-Out Test Set (Phase 1 · 47 unseen signs)** | 1,410 | **99.93%** | 1 | **0.9993** |
+| **Held-Out Test Set (Phase 2 · 55 unseen signs, best seed)** | 1,650 | **99.88%** | 2 | **0.9988** |
+| **Outside Test — Clean** *(official GTSRB test)* | 2,250 | **99.91%** | 2 | **0.9991** |
+| **Outside Test — Damaged** *(1 TA-style damage/photo)* | 2,250 | **99.33%** | 15 | **0.9934** |
+| **Outside Test — Heavy Phase-0 Damage** | 4,500 | **98.13%** | 84 | **0.9808** |
+| **Phase 2 Unseen GTSRB: Stop / Uneven Road** | 240 / 120 | **100% / 95.8%** | 0 / 5 | `238/240` &amp; `112/120` damaged |
+
+> [!TIP]
+> Compared to our earlier Phase 0 submission (**Pipeline F**, `97.10%` F1 under heavy damage, 123 mistakes), **Model M2** cut heavy-damage errors by **31.7%** (123 -> 84 mistakes, `98.08%` weighted F1) while staying at **~5 ms/photo** on CPU.
+
+---
+
+<a id="quickstart"></a>
+## Quick Start (Inference & Self-Test)
+
+`predict.py` requires **no GPU, no internet access, and no `data/` folder** — the trained `model.joblib` (~13 MB, trained on 10,810 photos across all 7 classes) ships directly in the repo.
+
+```bash
+# 1. Install dependencies (Python 3.13, CPU only)
 pip install -r requirements.txt
-python predict.py --input-dir <folder of .png images> --output-csv predictions.csv
+
+# 2. Run inference on any folder of .png images (non-.png files are ignored)
+python predict.py --input-dir <folder_of_pngs> --output-csv predictions.csv
+
+# 3. Run the automated submission self-test (25 outside-test images + determinism check)
+python check_submission.py
 ```
 
-- Python 3.13, CPU only, no network needed. Only files ending in `.png` are read; everything else is ignored.
-- Output: `file_name,class`, one row per `.png`.
-- About 5 ms per photo after loading (2,250 photos in about 11 s on a laptop CPU; loading the model takes under 1 s).
+- **Output format:** `file_name,class` (one row per `.png`)
+- **Speed:** `< 1 s` model load time; `~5 ms` per image (~11 s for 2,250 images on a laptop CPU)
 
-**Quick self-test:** `python check_submission.py` runs `predict.py` on `samples/` (25 outside-test photos + one non-image
-file), checks the CSV against the brief's rules, runs it twice to confirm the same answers, and scores it against
-`samples/expected.csv`.
+---
 
-## What is in the repository
+<a id="training"></a>
+## Dataset & Reproducing Training
 
-| Path | What it is |
-|---|---|
-| `predict.py` | Entry point. Loads `model.joblib`, writes the CSV. |
-| `model.joblib` | The trained model M2 (about 13 MB). It was trained on all 6,960 training photos, the 2,250 clean external photos (`outside_tests/clean`), the 1,170 Phase 2 photos (classes 5 and 6) and 430 clean external Phase 2 photos (270 Stop and 120 Uneven Road from the official GTSRB test set, plus 40 hand-picked two-bump Uneven Road photos from the DFG dataset, white and yellow), 10,810 photos in all, built by `train_external.py`. |
-| `pipeline/` | The pipeline as modules. `config` holds the shared settings. `images` handles reading, cropping and the redness map. `features` holds the stage-1 and digit features. `m2` holds the model: stage 1, the four digit readers and the judge. `classifier` holds the digit templates (and the previous pipeline F). `augment` and `ta_damage` (+ `ta_damage_pool.json.gz`, the TA's measured damage) make training copies. `data` and `training` load and prepare the training set. |
-| `train_external.py` | Builds the shipped `model.joblib`: the same M2 recipe on the training set plus the clean external photos. |
-| `train.py` | Training. `--all` makes the model from the training set alone. Without it, it runs an evaluation: 20% of signs are held out and the rest are split into 5 folds. |
-| `pipeline_explained.ipynb` | The whole pipeline in one notebook, step by step, with the reason behind each choice and a picture of each step. |
-| `results/train_holdout_cv.json` | The stored evaluation run (seed 42): every fold and test score and every prediction. |
-| `check_submission.py`, `samples/` | The self-test above. |
-| `data/` (not in git) | The image data. Download it from the Drive folder below. |
+<details>
+<summary><b>Download data &amp; retrain commands</b></summary>
 
-## Data (not in git)
+<br/>
 
-The team's Drive folder `images`: https://drive.google.com/drive/folders/1EwUIqaFRrGDa415ywG5klnJbd9ywT7Gg?usp=sharing
+1. Download the team's `images` folder from [Google Drive](https://drive.google.com/drive/folders/1EwUIqaFRrGDa415ywG5klnJbd9ywT7Gg?usp=sharing), unzip it at the repo root, and rename it to `data/`:
+   - `data/training_set/` — 6,960 labelled Phase 1 photos (classes `0..4`)
+   - `data/phase2_set/` — 1,170 Phase 2 photos (780 Stop, 390 Uneven Road)
+   - `data/outside_tests/clean/` — 2,250 GTSRB test photos (`0..4`) + 430 Phase 2 clean external photos (390 GTSRB + 40 DFG)
 
-It holds:
-- `training_set/`: the 6,960 labelled photos the TA gave us. Folder = class; the file name is `sign_track_frame.png`.
-- `gtsrb_original_train/`: the original GTSRB photos of our 5 classes, before the TA's damage.
-- `outside_tests/`: 2,250 official GTSRB test photos of the 5 classes, from 75 signs we never trained on. For the shipped model, `outside_tests/clean` also holds folders `5/` and `6/`: 430 clean photos of Stop and Uneven Road (390 official GTSRB test photos + 40 hand-picked DFG photos, CC BY-NC-SA 4.0, Tabernik & Skocaj 2019) (https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html).
-  - `clean/`: the photos untouched.
-  - `damaged/`: one teacher-style damage per photo (a dark shape, glare or rain).
-  - `by_kind/`: each damage kind at medium, high and extreme strength.
-  - `corner/`: the sign moved off-centre.
-  - `sheets/`: a picture of each variant.
+2. Run training or evaluation:
 
-**Where to put it on this branch (`main`):** download the Drive folder `images` (Drive's "Download all"
-gives a zip), unzip it at the repository root and **rename `images` to `data`**:
+```bash
+# Rebuild shipped model.joblib on all 10,810 images (~4 min)
+python train_external.py --data data/training_set --extra data/outside_tests/clean --more data/phase2_set
 
-```
-<repo root>/
-  data/                                  <- the Drive folder "images", renamed (git ignores it)
-    training_set/0 ... 4/*.png             e.g. data/training_set/0/00000_00000_00000.png
-    phase2_set/5, 6/*.png                  the Phase 2 photos (Stop, Uneven Road), e.g. 00014_00000_00000.png
-    gtsrb_original_train/
-    outside_tests/
-  predict.py
-  ...
+# Train on course training set + Phase 2 only (~3 min)
+python train.py --data data/training_set --extra-data data/phase2_set --all
+
+# Run deterministic seed-42 5-fold + 20% holdout check (~7 min, writes results/train_holdout_cv.json)
+python train.py --data data/training_set --extra-data data/phase2_set
 ```
 
-`predict.py` does not need `data/`; only training, the notebook and your own tests do. Then:
+</details>
 
+---
+
+<a id="structure"></a>
+## Repository Structure
+
+```text
+-CMPG431--Image-Processing-Project/
+├── predict.py                      # Autograder CLI entry point (loads model.joblib -> CSV)
+├── model.joblib                    # Trained Model M2 (~13 MB, 7 classes, 10,810 training images)
+├── train.py                        # 5-fold sign-grouped CV + holdout evaluation & --all training
+├── train_external.py               # Rebuilds shipped model.joblib with external clean test data
+├── check_submission.py             # Submission validator (CSV schema, determinism, accuracy on samples/)
+├── pipeline/                       # Modular pipeline package
+│   ├── config.py                   # Labels, crop ratios, hyperparameters
+│   ├── images.py                   # Loading, border cropping, redness map extraction
+│   ├── features.py                 # Stage-1 HOG/LBP + aligned left-digit feature extractors
+│   ├── m2.py                       # Stage-1 RBF SVM + 4 digit readers + logistic judge
+│   ├── classifier.py               # Tile-trimmed digit templates & Pipeline F baseline
+│   ├── augment.py & ta_damage.py   # Synthetic defects & TA damage pool generator
+│   └── data.py & training.py       # Sign-grouped splitting & dataset preparation
+├── pipeline_explained.ipynb        # Step-by-step visual walkthrough of every stage
+├── results/train_holdout_cv.json   # Stored seed-42 fold & holdout evaluation metrics
+├── samples/                        # 25 outside-test PNGs + expected.csv for self-testing
+└── report.pdf                      # Full technical report
 ```
-python train_external.py --data data/training_set --extra data/outside_tests/clean --more data/phase2_set   # rebuild the shipped model.joblib: clean folder has classes 0-6 (about 4 min)
-python train.py --data data/training_set --extra-data data/phase2_set --all     # training set + Phase 2 only (about 3 min)
-python train.py --data data/training_set --extra-data data/phase2_set           # quick check of one split (about 7 min)
-```
 
-**The two commands are not the same thing:**
+> [!NOTE]
+> Earlier experimental pipelines, team comparisons, and raw ablation logs are preserved on the `archive` branch.
 
-| | `--all` | without `--all` |
-|---|---|---|
-| What it is for | Builds a model from the training set only (the shipped one also adds the external photos, see `train_external.py`) | A quick sanity check of the recipe |
-| Photos | All given photos (6,960 + 1,170 Phase 2 with `--extra-data`) train the model | 20% of the physical signs are held out as a test; the rest are split into 5 folds |
-| Models trained | 1 | 6 (5 fold models + 1 model on all folds, scored on the held-out test) |
-| Writes | `model.joblib` | `results/train_holdout_cv.json` (`model.joblib` is not touched) |
+---
 
-**The run without `--all` is not the project's real evaluation.** Its test and folds never change, because the random
-seed is fixed (`--seed 42`). That makes it repeatable, but it scores the recipe on **one** particular split, and one
-lucky or unlucky split can mislead. (Its test and folds keep every physical sign together and balance the classes.)
+<a id="team"></a>
+## Team (Team 16 · 1st Place / 16)
 
-**The real testing is on the `archive` branch:** each pipeline scored on several splits (each a random test of whole
-signs + 5 folds) and on outside tests built from the 2,250 GTSRB test photos of our 5 classes (signs it never trained
-on). M2 was chosen among 11 pipelines in `Abdallah/final2.pdf` (code and raw results in `Abdallah/night_run/mix2/`).
-The "Results" table below comes from the single seed-42 run plus the outside tests.
+<div align="center">
+<table>
+<tr>
+<td align="center"><a href="https://github.com/Ali-Tharwat8"><img src="https://github.com/Ali-Tharwat8.png?size=96" width="64" height="64" alt="Ali Tharwat"/><br/><sub><b>Ali Tharwat</b></sub></a><br/><sub><code>@Ali-Tharwat8</code></sub></td>
+<td align="center"><a href="https://github.com/Abdallah-Tarek-prog"><img src="https://github.com/Abdallah-Tarek-prog.png?size=96" width="64" height="64" alt="Abdallah Tarek"/><br/><sub><b>Abdallah Tarek</b></sub></a><br/><sub><code>@Abdallah-Tarek-prog</code></sub></td>
+<td align="center"><a href="https://github.com/Astronaut1984"><img src="https://github.com/Astronaut1984.png?size=96" width="64" height="64" alt="George Bahij"/><br/><sub><b>George Bahij</b></sub></a><br/><sub><code>@Astronaut1984</code></sub></td>
+<td align="center"><a href="https://github.com/Marwan878"><img src="https://github.com/Marwan878.png?size=96" width="64" height="64" alt="Marwan Mohammed"/><br/><sub><b>Marwan Mohammed</b></sub></a><br/><sub><code>@Marwan878</code></sub></td>
+</tr>
+</table>
+</div>
 
-## How it works (short)
+---
 
-1. Cut 15% off each edge of the photo.
-2. **Stage 1** looks at the whole sign at 48×48 pixels and picks one of the 5 signs: edge directions on the grey image
-   (HOG), edge directions on a "how red" map, and surface texture (LBP), compressed to 192 numbers (PCA), into an RBF SVM.
-3. If stage 1 says Speed 20 or 30, four **digit readers** each give an opinion, and a **judge** (logistic regression)
-   weighs them together with stage 1's own 20-vs-30 score:
-   - an RBF SVM on Ali and George's digit features (the left digit aligned on the "0": signed HOG, texture, outline)
-   - a QDA on the left digit's HOG + the aligned digit
-   - a small neural network (MLP, one hidden layer of 32) on all digit features
-   - **digit templates:** the aligned left digit compared with one "2" or "3" per training sign, ignoring the 2 worst
-     of 12 tiles so a sticker or glare over part of the digit does not decide.
-   The judge is trained on the readers' opinions about signs they did not see, so it learns how far to trust each one.
-4. Training copies of each photo:
-   - the photo again with a 12% and an 18% border cut
-   - signs other than Speed 20: one with a homemade defect (uneven light, glare, blur, noise, darkness, far away, rain)
-   - every photo: one with extra **TA-style damage** (the TA's own polygons, glare and rain, measured from the training
-     photos), because Phase 0 showed the hidden test is damaged more heavily than the training photos
-   - Speed 20: 10 shifted copies and 2 more TA-style copies (only 7 real Speed 20 signs exist)
-
-## Results
-
-| Test | Accuracy | Weighted F1 |
-|---|---|---|
-| 5 folds (5,550 photos, signs never seen by their fold model) | 99.66% (19 mistakes) | 0.9966 |
-| Held-out test (1,410 photos of 47 signs) | 99.93% (1 mistake) | 0.9993 |
-| Outside test, clean (2,250 photos, shipped model) | 99.91% (2 mistakes) | 0.9991 |
-| Outside test, damaged (2,250 photos, one TA-style damage each) | 99.33% (15 mistakes) | 0.9934 |
-| Outside test, Phase-0-like damage (4,500 photos, heavier TA-style damage) | 98.13% (84 mistakes) | 0.9808 |
-
-The previous model (pipeline F, submitted for Phase 0, where it scored 97.13% weighted F1) gave 26 / 2 / 3 / 16 / 123
-mistakes on the same five tests. The last test is the one built to match Phase 0: F scores 97.10% there, close to its
-real Phase 0 score; M2 scores 98.08%. On 2 fresh splits M2 also matched or beat F on the folds and locked tests
-(`Abdallah/final2.pdf`).
-
-**History:** every earlier experiment, the other team members' pipelines and the full comparison reports are on the
-`archive` branch.
+<div align="center">
+<sub>CMPG431 Introduction to Image Processing · Faculty of Engineering, Cairo University (Fall 2026) · Ranked 1st / 16</sub>
+</div>

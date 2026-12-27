@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="410" viewBox="0 0 980 410" role="img" aria-label="Model M2 7-Class 5-Fold Sign-Grouped CV Confusion Matrix from results/train_holdout_cv.json">
+  <defs>
+    <style>
+      .t { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; fill: #F8FAFC; }
+      .s { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: #94A3B8; }
+      .hdr { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #CBD5E1; }
+      .cell { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; }
+      .f1 { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #34D399; }
+    </style>
+  </defs>
+  <rect width="980" height="410" rx="12" fill="#0B101B" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="0" y="0" width="980" height="54" rx="12" fill="#111827"/>
+  <rect x="0" y="42" width="980" height="12" fill="#111827"/>
+  <line x1="0" y1="54" x2="980" y2="54" stroke="#1E293B" stroke-width="1"/>
+  <text x="24" y="25" class="t">MODEL M2 · 7-CLASS 5-FOLD SIGN-GROUPED CV CONFUSION MATRIX (seed=42)</text>
+  <text x="24" y="43" class="s">Exact results/train_holdout_cv.json  ·  6,480 photos  ·  99.63% accuracy  ·  0.9963 weighted F1  ·  24 total errors</text>
+
+  <text x="372.0" y="70" class="hdr" text-anchor="middle">PREDICTED CLASS</text>
+  <text x="180.0" y="86" class="hdr" text-anchor="middle">S20</text>
+  <text x="244.0" y="86" class="hdr" text-anchor="middle">S30</text>
+  <text x="308.0" y="86" class="hdr" text-anchor="middle">Trk</text>
+  <text x="372.0" y="86" class="hdr" text-anchor="middle">Pri</text>
+  <text x="436.0" y="86" class="hdr" text-anchor="middle">Str</text>
+  <text x="500.0" y="86" class="hdr" text-anchor="middle">Stp</text>
+  <text x="564.0" y="86" class="hdr" text-anchor="middle">Unv</text>
+  <text x="640" y="76" class="hdr">PER-CLASS 5-FOLD CV RECALL &amp; F1</text>
+  <text x="136" y="114" class="hdr" text-anchor="end">0: Speed 20</text>
+  <rect x="150" y="94" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="114" class="cell" fill="#ECFDF5" text-anchor="middle">174</text>
+  <rect x="214" y="94" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="114" class="cell" fill="#FECACA" text-anchor="middle">6</text>
+  <rect x="278" y="94" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="114" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="342" y="94" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="114" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="406" y="94" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="114" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="470" y="94" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="114" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="94" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="114" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="640" y="101" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="101" width="205.3" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="113" class="f1">F1 97.75%</text>
+  <text x="136" y="150" class="hdr" text-anchor="end">1: Speed 30</text>
+  <rect x="150" y="130" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="150" class="cell" fill="#FECACA" text-anchor="middle">2</text>
+  <rect x="214" y="130" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="150" class="cell" fill="#ECFDF5" text-anchor="middle">1764</text>
+  <rect x="278" y="130" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="150" class="cell" fill="#FECACA" text-anchor="middle">4</text>
+  <rect x="342" y="130" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="150" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="406" y="130" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="150" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="470" y="130" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="150" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="130" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="150" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="640" y="137" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="137" width="209.0" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="149" class="f1">F1 99.52%</text>
+  <text x="136" y="186" class="hdr" text-anchor="end">2: No Trucks</text>
+  <rect x="150" y="166" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="186" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="214" y="166" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="186" class="cell" fill="#FECACA" text-anchor="middle">3</text>
+  <rect x="278" y="166" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="186" class="cell" fill="#ECFDF5" text-anchor="middle">1586</text>
+  <rect x="342" y="166" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="186" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="406" y="166" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="186" class="cell" fill="#FECACA" text-anchor="middle">1</text>
+  <rect x="470" y="166" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="186" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="166" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="186" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="640" y="173" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="173" width="209.4" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="185" class="f1">F1 99.72%</text>
+  <text x="136" y="222" class="hdr" text-anchor="end">3: Priority</text>
+  <rect x="150" y="202" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="222" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="214" y="202" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="222" class="cell" fill="#FECACA" text-anchor="middle">2</text>
+  <rect x="278" y="202" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="222" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="342" y="202" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="222" class="cell" fill="#ECFDF5" text-anchor="middle">1045</text>
+  <rect x="406" y="202" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="222" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="470" y="202" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="222" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="202" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="222" class="cell" fill="#FECACA" text-anchor="middle">3</text>
+  <rect x="640" y="209" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="209" width="209.3" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="221" class="f1">F1 99.67%</text>
+  <text x="136" y="258" class="hdr" text-anchor="end">4: Straight</text>
+  <rect x="150" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="214" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="278" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="342" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="406" y="238" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="258" class="cell" fill="#ECFDF5" text-anchor="middle">960</text>
+  <rect x="470" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="238" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="258" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="640" y="245" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="245" width="209.9" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="257" class="f1">F1 99.95%</text>
+  <text x="136" y="294" class="hdr" text-anchor="end">5: Stop</text>
+  <rect x="150" y="274" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="294" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="214" y="274" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="294" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="278" y="274" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="294" class="cell" fill="#FECACA" text-anchor="middle">1</text>
+  <rect x="342" y="274" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="294" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="406" y="274" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="294" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="470" y="274" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="294" class="cell" fill="#ECFDF5" text-anchor="middle">629</text>
+  <rect x="534" y="274" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="294" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="640" y="281" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="281" width="209.8" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="293" class="f1">F1 99.92%</text>
+  <text x="136" y="330" class="hdr" text-anchor="end">6: Uneven</text>
+  <rect x="150" y="310" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="180.0" y="330" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="214" y="310" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="244.0" y="330" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="278" y="310" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="308.0" y="330" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="342" y="310" width="60" height="32" rx="4" fill="#7F1D1D" stroke="#1E293B" stroke-width="1"/>
+  <text x="372.0" y="330" class="cell" fill="#FECACA" text-anchor="middle">2</text>
+  <rect x="406" y="310" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="436.0" y="330" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="470" y="310" width="60" height="32" rx="4" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="500.0" y="330" class="cell" fill="#334155" text-anchor="middle">0</text>
+  <rect x="534" y="310" width="60" height="32" rx="4" fill="#065F46" stroke="#1E293B" stroke-width="1"/>
+  <text x="564.0" y="330" class="cell" fill="#ECFDF5" text-anchor="middle">298</text>
+  <rect x="640" y="317" width="210" height="16" rx="4" fill="#141C2B"/>
+  <rect x="640" y="317" width="208.3" height="16" rx="4" fill="#34D399" fill-opacity="0.85"/>
+  <text x="860" y="329" class="f1">F1 99.17%</text>
+  <rect x="20" y="362" width="940" height="32" rx="6" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="34" y="382" class="s"><tspan fill="#34D399" font-weight="700">Seed-42 Held-Out (1,650 photos):</tspan> 99.58% (7 errors)   <tspan fill="#F59E0B" font-weight="700">Damaged Holdout:</tspan> 97.15% (47 errors)   <tspan fill="#38BDF8" font-weight="700">Macro F1:</tspan> 0.9938</text>
+</svg>
